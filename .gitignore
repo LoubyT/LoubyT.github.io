@@ -1,2 +1,4 @@
 node_modules
 /elf-companion-private/
+/work-menu/menu.json
+/work-menu/menu.local.json

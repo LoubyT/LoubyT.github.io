@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+/* Encrypt a Lunchpad menu JSON file into menu.enc.
+ *
+ * The PIN comes from the environment (LUNCHPAD_PIN), never from arguments.
+ * Cipher and KDF match what work-menu/app.js decrypts. Keep these in sync:
+ *   AES-256-GCM, 12-byte IV, 16-byte tag appended to the ciphertext
+ *   AAD UTF-8 "lunchpad:menu:v1"
+ *   PBKDF2-SHA256, 600000 iterations, 16-byte salt, 32-byte key
+ *   PIN normalized like family-dashboard: NFKC, trim, collapsed spaces, lowercase
+ *
+ * Usage (from anywhere):
+ *   LUNCHPAD_PIN=1234 node work-menu/tools/encrypt-menu /path/to/menu.json
+ *   LUNCHPAD_PIN=1234 node work-menu/tools/encrypt-menu /path/to/menu.json /path/to/menu.enc
+ *
+ * Default output is work-menu/menu.enc next to this tool.
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const AAD = Buffer.from('lunchpad:menu:v1', 'utf8');
+const ITERATIONS = 600000;
+const ROTATIONS = new Set(['daily', 'weekly', 'biweekly']);
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function fail(msg) {
+  console.error(msg);
+  process.exit(1);
+}
+
+function normPin(p) {
+  return String(p).normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function checkDate(label, value) {
+  if (value == null || value === '') return;
+  if (typeof value !== 'string' || !DATE.test(value)) fail(label + ' must be YYYY-MM-DD.');
+}
+
+function checkItems(label, items) {
+  if (items == null) return;
+  if (!Array.isArray(items)) fail(label + ' items must be an array.');
+  items.forEach((item, n) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) fail(label + ' item ' + n + ' must be an object.');
+    if (item.name != null && typeof item.name !== 'string') fail(label + ' item ' + n + ' name must be a string.');
+  });
+}
+
+function checkSection(label, section) {
+  if (!section || typeof section !== 'object' || Array.isArray(section)) fail(label + ' must be an object.');
+  checkItems(label, section.items);
+  if (section.sections == null) return;
+  if (!Array.isArray(section.sections)) fail(label + ' sections must be an array.');
+  section.sections.forEach((sub, n) => checkSection(label + ' section ' + n, sub));
+}
+
+function validate(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) fail('Menu JSON must be an object.');
+  if (!Array.isArray(data.spots) || data.spots.length === 0) fail('Menu JSON needs a non-empty spots array.');
+  data.spots.forEach((spot, i) => {
+    const where = 'spots[' + i + ']';
+    if (!spot || typeof spot !== 'object') fail(where + ' must be an object.');
+    if (typeof spot.name !== 'string' || !spot.name.trim()) fail(where + ' needs a name.');
+    if (spot.special != null) {
+      if (typeof spot.special !== 'object' || Array.isArray(spot.special)) fail(spot.name + ' special must be an object.');
+      if (spot.special.rotation != null && !ROTATIONS.has(spot.special.rotation)) {
+        fail(spot.name + ' special.rotation must be daily, weekly, or biweekly.');
+      }
+      checkDate(spot.name + ' special.updated', spot.special.updated);
+    }
+    if (spot.meals != null) {
+      if (typeof spot.meals !== 'object' || Array.isArray(spot.meals)) fail(spot.name + ' meals must be an object.');
+      checkDate(spot.name + ' meals.updated', spot.meals.updated);
+      checkItems(spot.name + ' meals', spot.meals.items);
+    }
+    if (spot.sections != null) {
+      if (!Array.isArray(spot.sections)) fail(spot.name + ' sections must be an array.');
+      spot.sections.forEach((section, n) => checkSection(spot.name + ' section ' + n, section));
+    }
+  });
+}
+
+async function assertRoundTrip(pin, env, original) {
+  const subtle = globalThis.crypto.subtle;
+  const base = await subtle.importKey('raw', Buffer.from(normPin(pin), 'utf8'), 'PBKDF2', false, ['deriveKey']);
+  const key = await subtle.deriveKey(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: Buffer.from(env.salt, 'base64'), iterations: env.iterations },
+    base,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['decrypt']
+  );
+  const pt = await subtle.decrypt(
+    { name: 'AES-GCM', iv: Buffer.from(env.iv, 'base64'), additionalData: AAD },
+    key,
+    Buffer.from(env.ct, 'base64')
+  );
+  const parsed = JSON.parse(Buffer.from(pt).toString('utf8'));
+  if (JSON.stringify(parsed) !== JSON.stringify(original)) fail('Encrypt check failed: decrypted menu did not match.');
+
+  const badBase = await subtle.importKey('raw', Buffer.from('0000' === normPin(pin) ? '9999' : '0000', 'utf8'), 'PBKDF2', false, ['deriveKey']);
+  const badKey = await subtle.deriveKey(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: Buffer.from(env.salt, 'base64'), iterations: env.iterations },
+    badBase,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['decrypt']
+  );
+  let blocked = false;
+  try {
+    await subtle.decrypt(
+      { name: 'AES-GCM', iv: Buffer.from(env.iv, 'base64'), additionalData: AAD },
+      badKey,
+      Buffer.from(env.ct, 'base64')
+    );
+  } catch (e) {
+    blocked = true;
+  }
+  if (!blocked) fail('Encrypt check failed: a different PIN decrypted the file.');
+}
+
+async function main() {
+  const pin = normPin(process.env.LUNCHPAD_PIN || '');
+  delete process.env.LUNCHPAD_PIN;
+  const inPath = process.argv[2];
+  const outPath = path.resolve(process.argv[3] || path.join(__dirname, '..', 'menu.enc'));
+  if (!pin) fail('Set LUNCHPAD_PIN in the environment. The PIN is not read from arguments.');
+  if (!/^\d{4}$/.test(pin)) fail('LUNCHPAD_PIN must be exactly 4 digits, the same PIN the pad accepts.');
+  if (!inPath) fail('Usage: LUNCHPAD_PIN=…. node work-menu/tools/encrypt-menu <menu.json> [menu.enc]');
+
+  const absIn = path.resolve(inPath);
+  if (absIn === outPath) fail('Input and output paths are the same. Refusing to overwrite the plaintext.');
+  let raw;
+  try { raw = fs.readFileSync(absIn); } catch (e) { fail('Could not read ' + absIn); }
+  if (raw.length >= 3 && raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf) raw = raw.subarray(3);
+  let data;
+  try { data = JSON.parse(raw.toString('utf8')); } catch (e) { fail('Menu file is not valid JSON.'); }
+  validate(data);
+
+  const salt = crypto.randomBytes(16);
+  const iv = crypto.randomBytes(12);
+  const key = crypto.pbkdf2Sync(pin, salt, ITERATIONS, 32, 'sha256');
+  const plain = Buffer.from(JSON.stringify(data), 'utf8');
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  cipher.setAAD(AAD);
+  const ct = Buffer.concat([cipher.update(plain), cipher.final(), cipher.getAuthTag()]);
+  key.fill(0);
+
+  const env = {
+    v: 1,
+    alg: 'AES-256-GCM',
+    kdf: 'PBKDF2-SHA256',
+    iterations: ITERATIONS,
+    salt: salt.toString('base64'),
+    iv: iv.toString('base64'),
+    kid: crypto.createHash('sha256').update(salt).digest('hex').slice(0, 16),
+    ct: ct.toString('base64')
+  };
+
+  await assertRoundTrip(pin, env, data);
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  const tmp = outPath + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(env, null, 2) + '\n');
+  fs.renameSync(tmp, outPath);
+  console.log('Wrote ' + outPath);
+}
+
+main().catch((e) => fail(e && e.message ? e.message : String(e)));
