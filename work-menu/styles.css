@@ -82,7 +82,7 @@ button { -webkit-tap-highlight-color: transparent; }
   min-height: 56px;
   padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 2px max(12px, env(safe-area-inset-left));
 }
-.brand, .today-pill, .tab {
+.brand, .today-pill, .tab, .full-menu {
   border: 0;
   background: transparent;
   color: inherit;
@@ -148,12 +148,39 @@ button { -webkit-tap-highlight-color: transparent; }
   border-radius: 18px;
   padding: 16px 16px 8px;
 }
-.today-card > h2, .sec-head h2, .fold h2 {
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.card-head h2, .sec-head h2, .fold h2 {
   margin: 0;
   font-weight: 720;
   letter-spacing: -0.02em;
 }
-.today-card > h2 { font-size: 22px; }
+.card-head h2 {
+  min-width: 0;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.full-menu {
+  flex: none;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(232, 161, 90, 0.16);
+  color: var(--warm);
+  font-size: 15px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.full-menu:active { background: rgba(232, 161, 90, 0.28); }
+@media (hover: hover) {
+  .full-menu:hover { background: rgba(232, 161, 90, 0.24); }
+}
 .meta { margin: 6px 0 0; color: var(--muted); font-size: 15px; line-height: 1.35; }
 .meta-line { display: block; }
 .price { margin: 3px 0 0; font-size: 16px; font-weight: 680; }

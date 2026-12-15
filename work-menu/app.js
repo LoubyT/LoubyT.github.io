@@ -242,8 +242,19 @@
     const meals = renderMeals(spot.meals);
     const special = renderSpecial(spot.special);
     if (!meals && !special) return null;
+    const name = clean(spot.name) || 'Menu';
+    const full = el('button', {
+      type: 'button',
+      class: 'full-menu',
+      text: 'Full menu',
+      'aria-label': 'Full menu for ' + name
+    });
+    full.addEventListener('click', () => go(spot.id));
     return el('section', { class: 'today-card' }, [
-      el('h2', { text: clean(spot.name) || 'Menu' })
+      el('div', { class: 'card-head' }, [
+        el('h2', { text: name }),
+        full
+      ])
     ].concat(metaBlock(spot), [meals, special]));
   }
   function renderToday(menu) {

@@ -4,7 +4,7 @@
  * Only lunchpad- caches are deleted; other apps on this origin keep theirs.
  */
 const PREFIX = 'lunchpad-';
-const CACHE = PREFIX + 'shell-v1';
+const CACHE = PREFIX + 'shell-v2';
 const DATA_CACHE = PREFIX + 'data';
 const SHELL = [
   './',
