@@ -185,13 +185,40 @@ function render() {
   /* budget (current calendar month) */
   const mStart = new Date(t.getFullYear(), t.getMonth(), 1), mEnd = new Date(t.getFullYear(), t.getMonth() + 1, 1);
   $('#monthName').textContent = fmtD(t, { month: 'long', year: 'numeric' });
-  let totB = 0, hasPh = false;
+  let totB = 0, hasPh = false, inactivePlan = 0;
   const todayIso = isoDay(t);
-  const catHtml = (d.categories || []).map((c, ci) => {
+  const friendlyAsOf = (v) => {
+    if (typeof v !== 'string' || !v) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return fmtD(parseD(v), { weekday: 'short', month: 'short', day: 'numeric' });
+    const dt = new Date(v); if (isNaN(dt)) return v;
+    return `${fmtD(dt, { weekday: 'short', month: 'short', day: 'numeric' })} at ${dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+  };
+  const inactiveOf = (c) => {
+    const note = String(c.note || '');
+    const start = c.starts_on ? parseD(c.starts_on) : null;
+    const paused = /paused/i.test(note);
+    if (start && start > t) {
+      const when = fmtD(start, { month: 'short', day: 'numeric' });
+      return { kind: paused ? 'paused' : 'later', label: paused ? `Paused · back ${when}` : `Starts ${when}` };
+    }
+    const resumes = note.match(/resumes\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
+    if (/skipped/i.test(note) && resumes) {
+      const rd = new Date(+resumes[3], +resumes[1] - 1, +resumes[2]);
+      if (t < rd) return { kind: 'skipped', label: `Skipped · resumes ${fmtD(rd, { month: 'short', day: 'numeric' })}` };
+    }
+    if (/Nov\+Dec 2026/.test(note) && /shifted/i.test(note) && t >= new Date(2026, 10, 1) && t < new Date(2027, 0, 1)) {
+      return { kind: 'shifted', label: 'Not planned for Nov–Dec · protected from January 2027' };
+    }
+    return null;
+  };
+  const rentBill = (d.bills || []).find((b) => /^rent\b/i.test(b.name || ''));
+  const activeRows = [], laterRows = [];
+  let activeSpentC = 0, activePlanC = 0, activeLines = 0, asOfSeen = '';
+  const infoBits = [];
+  (d.categories || []).forEach((c, ci) => {
     const s = c.starts_on ? parseD(c.starts_on) : null, e = c.ends_on ? parseD(c.ends_on) : null;
     const actStart = s && s > mStart ? s : mStart, actEnd = e && e < mEnd ? new Date(e.getTime() + DAY) : mEnd;
     const activeDays = Math.max(0, daysBetween(actStart, actEnd));
-    const notYet = s && s > t;
     let budget = null;
     if (c.amount != null) {
       if (c.period === 'week') budget = c.amount * activeDays / 7;
@@ -201,49 +228,89 @@ function render() {
     }
     if (budget != null) totB += budget; else hasPh = true;
     const per = c.period === 'week' ? '/week' : c.period === 'month' ? '/month' : '/paycheck';
-    const meta = (c.amount != null ? usdSmart(c.amount) + per : 'Amount TBD') + (notYet ? ` · starts ${fmtD(s)}` : '');
     const st = actualStatus(c, todayIso);
-    const head = `<div class="info"><h3>${esc(c.icon ? c.icon + ' ' : '')}${esc(c.name)}${badges(c)}</h3><div class="meta">${meta}</div>${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}`;
-    if (st) {
-      const f = st.frac, col = f > 1 ? ['#ff5d6c', '#ff8a5d'] : f > .8 ? ['#ffb84d', '#ff8a5d'] : ['#2ee6c5', '#4da3ff'];
-      const pctTxt = st.plan ? Math.round(f * 100) + '%' : '—';
-      return `<article class="card cat tap reveal${st.stale ? ' stale' : ''}" data-cat="${ci}" role="button" tabindex="0" aria-label="${esc(c.name)} — see purchases">
-        ${ring(84, 9, f, col, `<div class="pct">${pctTxt}<small>used</small></div>`)}
-        ${head}<div class="nums"><span>Spent <b>${esc(exactMoney(st.spent))}</b></span>${st.left != null ? `<span>Left <b class="${st.left < 0 ? 'over' : ''}">${esc(exactMoney(st.left))}</b></span>${st.plan != null ? `<span>of ${esc(exactMoney(st.plan))}</span>` : ''}` : ''}</div>
-        ${st.note ? `<div class="act-note">${esc(st.note)}</div>` : ''}
-        <div class="asof">as of ${esc(asOfTxt(c.actual.as_of))}</div>
-        ${st.stale ? `<div class="stale-note">${staleTxt(st, c.actual, c.period)}</div>` : ''}</div>
-        <span class="chev cat-chev" aria-hidden="true">›</span></article>`;
+    const off = inactiveOf(c);
+    if (off && budget) inactivePlan += budget;
+    if (c.actual && c.actual.as_of && (!asOfSeen || String(c.actual.as_of) > asOfSeen)) asOfSeen = c.actual.as_of;
+    const periodWord = c.period === 'week' ? 'This week' : c.period === 'month' ? 'This month' : 'This period';
+    const rate = c.amount != null ? usdSmart(c.amount) + per : 'Amount TBD';
+    let sub = `${periodWord} · ${rate}`;
+    if (/^rent\b/i.test(c.name || '') && rentBill && rentBill.due_day === 1) sub = `${rate} · due the 1st`;
+    if (st && typeof st.plan === 'number' && st.plan === 0 && !off) sub = `${periodWord} · plan ${exactMoney(0)}`;
+    const tap = st ? ` data-cat="${ci}" role="button" tabindex="0" aria-label="${esc(c.name)} — see purchases"` : '';
+    const tag = st ? 'button type="button"' : 'div';
+    let detail = '';
+    let side = '';
+    let bar = '';
+    if (off) {
+      detail = `<div class="sub">${esc(off.label)}</div>`;
+      if (st && typeof st.spent === 'number') detail += `<div class="sub">Spent ${esc(exactMoney(st.spent))}${plainNote(st.note) ? ` · ${esc(plainNote(st.note))}` : ''}</div>`;
+      side = `<span class="pill plan">${esc(off.kind === 'paused' ? 'Paused' : off.kind === 'skipped' ? 'Skipped' : 'Later')}</span>`;
+      if (st && typeof st.spent === 'number' && st.spent) infoBits.push(`${c.name} spent ${exactMoney(st.spent)}. ${off.label}. Not counted as current ${fmtD(t, { month: 'long' })} spending.`);
+    } else if (st) {
+      const planBit = st.plan != null ? ` of ${esc(exactMoney(st.plan))}` : '';
+      detail = `<div class="sub">Spent <b>${esc(exactMoney(st.spent))}</b>${st.left != null ? ` · Left <b class="${st.left < 0 ? 'over' : ''}">${esc(exactMoney(st.left))}</b>${planBit}` : ''}</div>`;
+      if (plainNote(st.note)) detail += `<div class="sub">${esc(plainNote(st.note))}</div>`;
+      if (st.stale) detail += `<div class="stale-note">${esc(staleTxt(st, c.actual, c.period))}</div>`;
+      if (st.left != null) side = `<span class="month-amt">${esc(exactMoney(st.left))}<small>left</small></span>`;
+      else side = `<span class="month-amt">${esc(exactMoney(st.spent))}<small>spent</small></span>`;
+      if (st.plan) {
+        const pct = Math.max(0, Math.min(100, (st.spent / st.plan) * 100));
+        bar = `<div class="month-bar" aria-hidden="true"><i class="${st.spent > st.plan ? 'over' : ''}" data-w="${pct}"></i></div>`;
+      }
+      if (!st.stale && !st.upcoming && typeof st.spent === 'number') {
+        activeLines++;
+        activeSpentC += Math.round(st.spent * 100);
+        if (st.plan != null) activePlanC += Math.round(st.plan * 100);
+      }
+    } else {
+      detail = `<div class="sub">${budget == null ? 'Plan amount TBD' : `Planned this month <b>${usd(budget)}</b>`}</div>`;
+      side = budget == null ? '' : `<span class="month-amt">${usd(budget)}<small>planned</small></span>`;
     }
-    return `<article class="card cat plan-only reveal ${notYet && activeDays === 0 ? 'inactive' : ''}">
-      ${ring(84, 9, 0, ['#2ee6c5', '#4da3ff'], `<div class="pct">${budget == null ? '—' : esc(usd(budget))}<small>plan</small></div>`)}
-      ${head}<div class="nums">${notYet && activeDays === 0 ? `<span>Starts ${fmtD(s, { month: 'long', day: 'numeric' })}</span>` : budget == null ? '<span>Plan amount TBD</span>' : `<span>Planned this month <b>${usd(budget)}</b></span>`}</div></div></article>`;
-  }).join('');
-  $('#cats').innerHTML = catHtml;
-  const tr = trackedTotals(d.categories, todayIso), tf = tr.plan ? tr.spent / tr.plan : 0;
-  $('#summary').innerHTML = `${ring(104, 11, tf, tf > 1 ? ['#ff5d6c', '#ff8a5d'] : ['#8b7bff', '#ff6fb5'], `<div class="pct">${tr.lines && tr.plan ? Math.round(tf * 100) + '%' : '—'}<small>used</small></div>`)}
-    <div><div class="lbl">Planned this month</div><div class="big" data-money="${totB}">${usd(0)}</div>
-    ${!tr.lines && tr.upcoming ? `<div class="lbl" style="margin-top:8px">Tracking starts ${esc(rawDate(tr.nextStart))} · from the budget tracker</div>` : ''}
-    ${tr.lines ? `<div class="bar3"><div>Spent so far<b>${esc(exactMoney(tr.spent))}</b></div><div>Of plan<b>${esc(exactMoney(tr.plan))}</b></div></div>
-      <div class="lbl" style="margin-top:8px">From the budget tracker · ${tr.lines} ${tr.lines === 1 ? 'line' : 'lines'} tracked</div>`
-      : tr.upcoming ? '' : '<div class="lbl" style="margin-top:8px">Spending will show here once the budget tracker sends it.</div>'}
-    ${hasPh ? '<div class="lbl" style="margin-top:8px">Some amounts are still placeholders.</div>' : ''}</div>`;
+    const row = `<${tag} class="row month-row${st ? ' tap' : ''}${off ? ' later' : ''}"${tap}>
+      <div class="emoji">${FDLogos.logoHtml(c.name, c.icon)}</div>
+      <div class="grow"><div class="name">${esc(c.name)}${badges(c)}</div><div class="sub">${esc(sub)}</div>${detail}${bar}</div>
+      ${side}${st ? '<span class="chev" aria-hidden="true">›</span>' : ''}</${st ? 'button' : 'div'}>`;
+    (off ? laterRows : activeRows).push(row);
+  });
+  $('#cats').innerHTML = `${activeRows.length ? `<div class="card list month-list reveal">${activeRows.join('')}</div>` : ''}
+    ${asOfSeen ? `<p class="month-asof">Spending updated ${esc(friendlyAsOf(asOfSeen))}</p>` : ''}
+    ${laterRows.length ? `<div class="month-group"><h2 class="sec-title">Not active this month</h2><div class="card list month-list reveal">${laterRows.join('')}</div></div>` : ''}`;
+  const activeSpent = activeSpentC / 100, activePlan = activePlanC / 100;
+  $('#summary').innerHTML = `<div class="month-sum-copy">
+      <div class="furn-lbl">Planned this month</div>
+      <div class="furn-big" data-money="${totB}">${usd(0)}</div>
+      ${activeLines ? `<div class="furn-stats month-stats"><div class="furn-stat"><span>Spent so far</span><b>${esc(exactMoney(activeSpent))}</b></div><div class="furn-stat"><span>Of plan</span><b>${esc(exactMoney(activePlan))}</b></div></div>` : '<div class="lbl" style="margin-top:8px">No current spending is tracked for this month yet.</div>'}
+      ${infoBits.length ? `<div class="month-info">${infoBits.map((x) => esc(x)).join(' ')}</div>` : ''}
+      ${inactivePlan ? `<div class="month-info">The planned total still includes ${usd(inactivePlan)} for lines that are skipped or not active this month.</div>` : ''}
+      ${hasPh ? '<div class="lbl" style="margin-top:8px">Some amounts are still placeholders.</div>' : ''}
+    </div>`;
   $('#summary').classList.add('reveal');
 
   /* savings goal (its name and emoji come from the data) */
   const df = d.savings_goal;
   $('#goalSec').hidden = !df;
+  if (df && $('#hGoal') && df.name) $('#hGoal').textContent = df.name;
   if (df) {
-    const bal = df.balance ?? 0, goal = df.goal, td = parseD(df.target_date);
-    const daysLeft = Math.max(0, daysBetween(t, td)), weeks = Math.max(1, daysLeft / 7), months = Math.max(1, daysLeft / 30.44);
+    const bal = df.balance ?? 0;
+    const dated = !!df.target_date;
+    // No deadline: the goal steps up after the current goal is reached.
+    const step = 500;
+    const goal = dated ? df.goal : step * (Math.floor(Math.max(0, bal) / step) + 1);
+    const td = dated ? parseD(df.target_date) : null;
+    const daysLeft = dated ? Math.max(0, daysBetween(t, td)) : 0;
+    const weeks = Math.max(1, daysLeft / 7), months = Math.max(1, daysLeft / 30.44);
     const need = Math.max(0, goal - bal), frac = goal ? bal / goal : 0;
+    const pace = dated
+      ? `<div class="pace"><div>Still needed<b>${usd(need)}</b></div><div>Per week<b>${usdSmart(Math.ceil(need / weeks * 100) / 100)}</b></div><div>Per month<b>${usd(Math.ceil(need / months))}</b></div><div>Days left<b>${daysLeft}</b></div></div>`
+      : `<div class="pace"><div>Still needed<b>${usd(need)}</b></div></div>`;
     $('#goal').innerHTML = `<h3>${df.icon ? esc(df.icon) + ' ' : ''}${esc(df.name || 'Savings goal')}${df.placeholder ? '<span class="badge ph">Balance TBD</span>' : ''}</h3>
-      <div class="sub">Goal ${usd(goal)} by ${fmtD(td, { month: 'long', day: 'numeric', year: 'numeric' })}</div>
+      <div class="sub">Goal ${usd(goal)}${dated ? ' by ' + fmtD(td, { month: 'long', day: 'numeric', year: 'numeric' }) : ''}</div>
       <div class="amt"><b data-money="${bal}">${usd(0)}</b><span>saved of ${usd(goal)}</span></div>
       <div class="track"><i data-w="${Math.min(100, frac * 100)}"></i></div>
       <div class="ticks"><span>${usd(0)}</span><span>${usd(goal / 2)}</span><span>${usd(goal)}</span></div>
-      <div class="pace"><div>Still needed<b>${usd(need)}</b></div><div>Per week<b>${usdSmart(Math.ceil(need / weeks * 100) / 100)}</b></div><div>Per month<b>${usd(Math.ceil(need / months))}</b></div><div>Days left<b>${daysLeft}</b></div></div>
-      ${df.note ? `<div class="sub" style="margin-top:10px">${esc(df.note)}</div>` : ''}`;
+      ${pace}
+      ${dated && df.note ? `<div class="sub" style="margin-top:10px">${esc(df.note)}</div>` : ''}`;
     $('#goal').classList.add('reveal');
   }
 
@@ -456,9 +523,22 @@ function pcHiddenNet(p) {
   if (typeof p.left_over !== 'number' || typeof p.total_out !== 'number' || p.amount == null) return 0;
   return pcCents(p.amount) + pcOtherIncome(p) - pcCents(p.total_out) - pcCents(p.left_over);
 }
+function pcLeftShown(p) {
+  const end = p && p.period_end;
+  const tl = (DATA && DATA.timeline) || [];
+  if (end && tl.length) {
+    let last = null;
+    for (const e of tl) {
+      if (e.date && e.date <= end && typeof e.balance_after === 'number') last = e.balance_after;
+    }
+    if (typeof last === 'number') return last;
+  }
+  return p.left_over;
+}
 function pcStats(p) {
+  const left = pcLeftShown(p);
   return `<div class="pc-stats">${p.amount != null ? `<div>Amount<b>${esc(exactMoney(p.amount))}</b></div>` : ''}
-    ${typeof p.left_over === 'number' ? `<div class="${p.left_over < 0 ? 'neg' : 'pos'}">Left over<b>${esc(signed(p.left_over))}</b></div>` : ''}</div>`;
+    ${typeof left === 'number' ? `<div class="${left < 0 ? 'neg' : 'pos'}">Left over<b>${esc(signed(left))}</b></div>` : ''}</div>`;
 }
 function renderPayNow(t) {
   const list = payList(), i = pickCurrentPaycheck(list, isoDay(t));
@@ -514,7 +594,7 @@ function openPaycheck(i) {
     ${rows ? `<h4 class="ev-h">${doneRows ? 'Still to pay' : 'Where it goes'}</h4><ul class="ev-items">${rows}</ul>` : ''}
     ${doneRows ? `<h4 class="ev-h done-h">${rows ? 'Already paid' : 'All paid'}</h4><ul class="ev-items">${doneRows}</ul>` : ''}
     <div class="pc-sum">
-      ${typeof p.left_over === 'number' ? `<div class="${p.left_over < 0 ? 'neg' : 'pos'}"><span>Left over</span><b>${esc(signed(p.left_over))}</b></div>` : ''}
+      ${typeof pcLeftShown(p) === 'number' ? `<div class="${pcLeftShown(p) < 0 ? 'neg' : 'pos'}"><span>Left over</span><b>${esc(signed(pcLeftShown(p)))}</b></div>` : ''}
     </div>
     ${oi ? `<h4 class="ev-h">Other income</h4><ul class="ev-items">${oi}</ul>` : ''}`;
   showSheet();
@@ -532,25 +612,40 @@ function staleTxt(st, a, period) {
   return st.stale === 'ended' ? `These numbers are from the previous ${PER_WORD[period] || 'period'} (ended ${esc(rawDate(a.period_end))}).`
     : `These numbers are from the previous period. Last update was before ${esc(rawDate(a.period_start))}.`;
 }
+function friendlyMonthDate(v) {
+  if (typeof v !== 'string' || !v) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return fmtD(parseD(v), { weekday: 'short', month: 'short', day: 'numeric' });
+  const d = new Date(v); if (isNaN(d)) return v;
+  return `${fmtD(d, { weekday: 'short', month: 'short', day: 'numeric' })} at ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+}
+
+function plainNote(note) {
+  if (!note) return '';
+  return String(note).replace(/;?\s*shown for info only/ig, '').replace(/\s{2,}/g, ' ').trim();
+}
+function plainFurnitureNote(note) {
+  if (!note) return '';
+  return String(note).replace(/,?\s*after the 12\/13\s+\S+\s+cash couch/i, '').replace(/\s{2,}/g, ' ').trim();
+}
 function openCategory(i) {
   const c = DATA && DATA.categories && DATA.categories[i];
   const st = actualStatus(c, isoDay(today0())); if (!st) return;
   const a = c.actual;
   const rows = st.transactions.map((x) => `<li><div class="bi-main"><span class="bi-name">${esc(x.merchant)}</span><span class="bi-amt">${x.amount == null ? 'TBD' : esc(exactMoney(x.amount))}</span></div>
-    <div class="bi-sub">${esc([rawDate(x.date), x.account].filter(Boolean).join(' · '))}</div></li>`).join('');
+    <div class="bi-sub">${esc([friendlyMonthDate(x.date), x.account].filter(Boolean).join(' · '))}</div></li>`).join('');
+  const staleFriendly = st.stale ? staleTxt(st, a, c.period).replace(/\d{4}-\d{2}-\d{2} \([A-Za-z]{3}\)/g, (m) => friendlyMonthDate(m)) : '';
   $('#evBody').innerHTML = `<h3 id="evTitle">${esc(c.icon ? c.icon + ' ' : '')}${esc(c.name)}</h3>
-    <p class="ev-date">${esc(rawDate(a.period_start))} → ${esc(rawDate(a.period_end))}</p>
+    <p class="ev-date">${esc(friendlyMonthDate(a.period_start))} – ${esc(friendlyMonthDate(a.period_end))}</p>
     <div class="ev-total"><span>Spent</span><b>${esc(exactMoney(st.spent))}</b></div>
     <div class="pc-sum">
       ${st.plan != null ? `<div><span>Plan</span><b>${esc(exactMoney(st.plan))}</b></div>` : ''}
       ${st.left != null ? `<div class="${st.left < 0 ? 'neg' : 'pos'}"><span>Left</span><b>${esc(exactMoney(st.left))}</b></div>` : ''}
     </div>
-    ${st.note ? `<p class="act-note sheet">${esc(st.note)}</p>` : ''}
-    <p class="cat-asof">as of ${esc(asOfTxt(a.as_of))}</p>
-    ${st.stale ? `<p class="stale-note">${staleTxt(st, a, c.period)}</p>` : ''}
+    ${plainNote(st.note) ? `<p class="act-note sheet">${esc(plainNote(st.note))}</p>` : ''}
+    <p class="cat-asof">Updated ${esc(friendlyMonthDate(a.as_of))}</p>
+    ${st.stale ? `<p class="stale-note">${staleFriendly}</p>` : ''}
     <h4 class="ev-h">Purchases</h4>
-    ${rows ? `<ul class="ev-items">${rows}</ul>` : `<p class="bi-sub" style="margin:0 4px 8px">${st.upcoming ? 'This period hasn’t started yet.' : 'No purchases yet this period.'}</p>`}
-    <p class="ev-foot">From the budget tracker.</p>`;
+    ${rows ? `<ul class="ev-items">${rows}</ul>` : `<p class="bi-sub" style="margin:0 4px 8px">${st.upcoming ? 'This period hasn’t started yet.' : 'No purchases yet this period.'}</p>`}`;
   showSheet();
 }
 let pcScroll = 0;
@@ -623,7 +718,8 @@ function renderFurniture() {
     '<div class="' + (over ? 'over' : 'pos') + '"><span>Left</span><b>' + esc(exactMoney(rem)) + '</b></div></div>'
     : '<div class="empty">No furniture purchases recorded yet.</div>';
   const noteEl = $('#furnNote');
-  if (f.note) { noteEl.textContent = f.note; noteEl.hidden = false; } else { noteEl.hidden = true; }
+  const furnNote = plainFurnitureNote(f.note);
+  if (furnNote) { noteEl.textContent = furnNote; noteEl.hidden = false; } else { noteEl.hidden = true; }
 }
 let furnScroll = 0;
 function showFurniture(on) { applyDashTab(on ? 'furniture' : tabFromHash()); }
