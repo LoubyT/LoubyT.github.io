@@ -93,6 +93,16 @@ function ring(size, stroke, frac, colors, inner) {
 
 /* ---------------- render ---------------- */
 let DATA = null;
+
+function renderLiveBalances(d) {
+  const sec = $('#liveBalSec');
+  const box = $('#liveBals');
+  if (!sec || !box) return;
+  const items = d && d.live_balances && Array.isArray(d.live_balances.items) ? d.live_balances.items : [];
+  sec.hidden = !items.length;
+  box.innerHTML = items.map((x) => `<div class="live-bal"><span>${esc(x.name)}</span><strong>${usdSmart(x.amount)}</strong></div>`).join('');
+}
+
 function render() {
   FDLogos.setRules(DATA && DATA.logo_rules); // private payee marks travel in the encrypted data (none in demo)
   const d = DATA, t = today0(), now = new Date();
@@ -117,6 +127,7 @@ function render() {
     const amt = hit ? hit.amount : d.paychecks.placeholder ? undefined : d.paychecks.amount;
     if (pd) cds.push({ id: 'payday', name: d.paychecks.label || 'Next payday', when: pd, days: daysBetween(t, pd), icon: '💵', kind: 'pay', budget: amt, note: amt != null ? 'take-home' : '' });
   }
+  renderLiveBalances(d);
   renderMoneyCard(d, t);
   renderPayNow(t);
   renderFurnitureCard(d);

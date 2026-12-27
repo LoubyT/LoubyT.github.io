@@ -469,3 +469,7 @@ body[data-view] #app > section[data-panel] { }
   .tab-btn span{font-size:11px;line-height:1.1;white-space:nowrap}
 }
 .pc-stats b{white-space:nowrap}
+
+.live-bals { display: grid; gap: 10px; padding: 14px 16px; }
+.live-bal { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 1.02rem; }
+.live-bal strong { font-variant-numeric: tabular-nums; }
