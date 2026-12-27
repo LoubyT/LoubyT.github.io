@@ -311,7 +311,7 @@ div.pc-card{cursor:default}
 .icon-btn.lr-busy svg{animation:spin 1.6s linear infinite;opacity:1}
 .icon-btn.lr-busy{opacity:.8}
 
-/* paycheck sheet: paid items crossed out and moved to the bottom */
+/* pay-period detail: paid items crossed out and moved to the bottom */
 .ev-items li.done .bi-name,.ev-items li.done .bi-amt{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.5}
 .ev-items li.done .bi-sub{opacity:.6}
 .done-tag{color:#7bd88f;font-weight:600}
@@ -337,3 +337,135 @@ div.pc-card{cursor:default}
 .sw-spent{background:#f0a14a}.sw-left{background:var(--green)}
 .dn-leg .neg .sw-left{background:var(--red)}
 .dn-leg p{margin:0;font-size:12px;color:var(--dim)}
+
+
+/* ---------- design polish & tab navigation (v23) ---------- */
+:root{
+  --bg:#0a0d16;
+  --card:rgba(255,255,255,.055);
+  --card-b:rgba(255,255,255,.10);
+  --r:20px;
+}
+.bg i{opacity:.20}
+.app{max-width:960px;padding-bottom:calc(92px + var(--safe-b))}
+section{margin-top:26px}
+.sec-title{color:#a8afc5;letter-spacing:.11em;margin:0 4px 10px}
+.card{box-shadow:0 4px 24px rgba(0,0,0,.22)}
+.tap{transition:background-color .18s var(--ease),border-color .18s var(--ease),transform .15s var(--ease)}
+.tap:hover{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.16)}
+.tap:active{transform:scale(.992)}
+.cd .num,.big,.amt b,.bi-amt,.pill,.furn-big,.furn-stat b,.furn-amt,.furn-mini-right b,.furn-foot b{font-variant-numeric:tabular-nums}
+
+/* tab bar: fixed bottom on phones, floating top pill on desktop */
+.tab-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:18;
+  display:flex;gap:4px;justify-content:space-around;
+  padding:6px 8px calc(8px + var(--safe-b));
+  background:rgba(13,17,28,.90);
+  border-top:1px solid rgba(255,255,255,.10);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+.tab-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:48px;padding:6px 8px;border-radius:14px;
+  color:var(--dim);font-size:11px;font-weight:650;letter-spacing:.01em;
+  transition:color .18s var(--ease),background-color .18s var(--ease);
+}
+.tab-btn svg{flex:none;opacity:.85}
+.tab-btn:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+.tab-btn.active{color:#fff;background:rgba(139,123,255,.20)}
+.tab-btn.active svg{color:#b8adff;opacity:1}
+
+@media (min-width:760px){
+  .app{padding-bottom:calc(40px + var(--safe-b))}
+  .tab-bar{
+    position:sticky;top:12px;bottom:auto;left:auto;right:auto;
+    max-width:520px;margin:12px auto 0;padding:5px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.12);
+    background:rgba(16,20,34,.88);
+    box-shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  .tab-btn{
+    flex-direction:row;gap:7px;min-height:40px;padding:8px 14px;border-radius:999px;font-size:14px;
+  }
+}
+
+/* furniture summary card on Overview */
+.furn-mini{width:100%;text-align:left;padding:16px 16px 14px;display:block}
+.furn-mini-top{display:flex;align-items:center;gap:14px}
+.furn-mini-title{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.furn-mini-right{text-align:right;flex:none;line-height:1.15}
+.furn-mini-right b{display:block;font-size:19px}
+.furn-mini-right b.pos{color:var(--green)}
+.furn-mini-right b.over{color:var(--red)}
+.furn-mini-right span{font-size:12px;color:var(--dim)}
+.furn-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:12px}
+.furn-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f0a14a,#ffb84d);transition:width .6s var(--ease)}
+.furn-bar i.over{background:var(--red)}
+
+/* dedicated Furniture tab view */
+.furn-hero{padding:20px}
+.furn-hero-main{display:flex;align-items:center;gap:20px}
+.furn-hero-copy{flex:1;min-width:0}
+.furn-lbl{font-size:13px;font-weight:650;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.furn-big{font-size:36px;font-weight:800;letter-spacing:-.03em;margin-top:4px;line-height:1.05}
+.furn-big.pos{color:var(--green)}
+.furn-big.over{color:var(--red)}
+.furn-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.furn-stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:10px 12px}
+.furn-stat span{display:block;font-size:12px;color:var(--dim)}
+.furn-stat b{display:block;font-size:17px;margin-top:3px;color:var(--txt)}
+.furn-stat b.spent-val{color:#f6b467}
+.furn-stat b.pos{color:var(--green)}
+.furn-stat b.over{color:var(--red)}
+.furn-items-sec{margin-top:24px}
+.furn-row{align-items:flex-start}
+.furn-date{flex:none;min-width:58px;font-size:12px;font-weight:700;color:#b8adff;background:rgba(139,123,255,.14);border-radius:10px;padding:6px 8px;text-align:center;margin-top:2px}
+.furn-amt{flex:none;font-size:16px;font-weight:750;color:var(--txt);white-space:nowrap;padding-top:2px}
+.acct-pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.09);color:#cfd4e6;margin-right:4px}
+.furn-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.03);border-radius:0 0 var(--r) var(--r)}
+.furn-foot div{display:flex;align-items:baseline;gap:8px}
+.furn-foot span{font-size:13px;color:var(--dim)}
+.furn-foot b{font-size:17px}
+.furn-foot .pos b{color:var(--green)}
+.furn-foot .over b{color:var(--red)}
+@media (max-width:440px){
+  .furn-hero-main{gap:14px}
+  .furn-big{font-size:30px}
+  .furn-stats{grid-template-columns:1fr}
+}
+
+/* ---- one screen per bottom tab ---- */
+body[data-view="home"] #app > section[data-panel]:not([data-panel="home"]),
+body[data-view="upcoming"] #app > section[data-panel]:not([data-panel="upcoming"]),
+body[data-view="bills"] #app > section[data-panel]:not([data-panel="bills"]),
+body[data-view="month"] #app > section[data-panel]:not([data-panel="month"]),
+body[data-view="savings"] #app > section[data-panel]:not([data-panel="savings"]) { display: none !important; }
+body[data-view="upcoming"] #app > section[data-panel="upcoming"]:first-of-type,
+body[data-view] #app > section[data-panel] { }
+.view-title{font-size:26px;font-weight:750;letter-spacing:-.02em;margin:18px 4px 0}
+.view-title + section{margin-top:14px}
+.pc-recon{margin:10px 4px 0;font-size:12.5px;color:var(--dim);line-height:1.4}
+.pc-stats b.neg{color:var(--red)}
+.pc-stats b.pos{color:var(--green)}
+
+/* phone: two rows of four so every tab is fully visible */
+@media (max-width:759px){
+  .app{padding-bottom:calc(132px + var(--safe-b))}
+  .tab-bar{
+    display:grid;
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    justify-content:stretch;
+    overflow:visible;
+    gap:4px;
+    padding:6px 6px calc(6px + var(--safe-b));
+  }
+  .tab-btn{
+    flex:none;
+    min-width:0;
+    width:100%;
+    padding:6px 2px;
+  }
+  .tab-btn span{font-size:11px;line-height:1.1;white-space:nowrap}
+}
+.pc-stats b{white-space:nowrap}

@@ -119,6 +119,7 @@ function render() {
   }
   renderMoneyCard(d, t);
   renderPayNow(t);
+  renderFurnitureCard(d);
   plans.sort((a, b) => a.when - b.when);
   const soon = plans.filter((x) => x.days <= 120 || x.always_show);
   $('#plansSec').hidden = !soon.length;
@@ -276,7 +277,7 @@ function countUp(el, to, fmt) {
  */
 const TL_ICON = { income: '💵', bill: '🧾', spending: '🛒', savings: '🐷', transfer: '⇄', event: 'ⓘ' };
 const { tlBucket, tlTotals, exactMoney, breakdownCheck } = FDCalc;
-const upcoming = (d, t) => (d.timeline || []).filter((e) => parseD(e.end_date || e.date) >= t);
+const upcoming = (d, t) => (d.timeline || []).filter((e) => e.amount !== 0 && parseD(e.end_date || e.date) >= t); // zero-amount (skipped) lines are hidden
 const hasBreakdown = (e) => e && e.type === 'event' && Array.isArray(e.breakdown) && e.breakdown.length > 0;
 function tlRow(e, opts = {}) {
   const b = tlBucket(e), cls = e.type === 'event' ? 'info' : e.type === 'transfer' ? 'move' : b === 'in' ? 'in' : 'out';
@@ -349,12 +350,8 @@ function renderTimeline() {
   $('#tlMore').hidden = !more; $('#tlEnd').hidden = more || !up.length;
 }
 let tlScroll = 0;
-function showTimeline(on) {
-  if (on && !DATA) return;
-  if (on) { tlScroll = scrollY; tlWeeks = 3; renderTimeline(); $('#app').hidden = true; $('#tlView').hidden = false; scrollTo(0, 0); }
-  else if (!$('#tlView').hidden) { $('#tlView').hidden = true; $('#app').hidden = false; scrollTo(0, tlScroll); }
-}
-addEventListener('hashchange', () => showTimeline(location.hash === '#timeline'));
+function showTimeline(on) { applyDashTab(on ? 'timeline' : tabFromHash()); }
+addEventListener('hashchange', () => applyDashTab(tabFromHash()));
 $('#tlBack').addEventListener('click', () => { if (location.hash === '#timeline') history.back(); else showTimeline(false); });
 $('#tlMore').addEventListener('click', () => { tlWeeks += 3; renderTimeline(); });
 if ('IntersectionObserver' in window) {
@@ -369,14 +366,15 @@ function openEvent(idx) {
   const e = DATA && DATA.timeline && DATA.timeline[idx];
   if (!hasBreakdown(e)) return;
   const chk = breakdownCheck(e);
-  // paid items: crossed out and moved to the bottom (same look as the paycheck sheet); totals check stays on planned amounts
+  // paid items: crossed out and moved to the bottom (same look as the pay-period detail); totals check stays on planned amounts
   const bRow = (it) => {
     const dn = it.paid === true, rest = [it.when ? rawDate(it.when) : '', it.note || ''].filter(Boolean).join(' · ');
     const paidTxt = dn ? `<span class="done-tag">✓ Paid ${esc(exactMoney(typeof it.actual === 'number' ? it.actual : it.amount))}</span>${typeof it.actual === 'number' ? ` (plan ${esc(exactMoney(it.amount))})` : ''}` : '';
     const sub = [paidTxt, esc(rest)].filter(Boolean).join(' · ');
     return `<li class="${dn ? 'done' : ''}"><div class="bi-main"><span class="bi-name">${esc(it.item)}</span><span class="bi-amt">${esc(exactMoney(it.amount))}</span></div>${sub ? `<div class="bi-sub">${sub}</div>` : ''}</li>`;
   };
-  const items = e.breakdown.filter((it) => it.paid !== true).map(bRow).join('') + e.breakdown.filter((it) => it.paid === true).map(bRow).join('');
+  const shown = e.breakdown.filter((it) => it.amount !== 0 || it.paid === true);
+  const items = shown.filter((it) => it.paid !== true).map(bRow).join('') + shown.filter((it) => it.paid === true).map(bRow).join('');
   const rem = typeof e.remaining === 'number' ? e.remaining : (typeof e.spent === 'number' && typeof e.amount === 'number' ? Math.round((e.amount - e.spent) * 100) / 100 : null);
   // spent vs remaining donut (replaces the "Paid with" text when spending is tracked)
   const spentBox = (() => {
@@ -435,9 +433,20 @@ const payList = () => (DATA && DATA.paychecks && DATA.paychecks.frequency === 'l
 const pcHasDetail = (p) => p && (Array.isArray(p.items) || typeof p.total_out === 'number' || typeof p.left_over === 'number');
 const PC_TYPE = { bill: 'Bill', spending: 'Spending', savings: 'Savings', transfer: 'Moving money', event: 'Event', fee: 'Fee' };
 const signed = (n) => (typeof n === 'number' ? exactMoney(n) : '—');
+const pcCents = (n) => Math.round((Number(n) || 0) * 100);
+function pcOtherIncome(p) {
+  return (p.other_income || []).reduce((a, o) => a + pcCents(o.amount), 0);
+}
+/* Left over is based on the full paycheck. Some rows are not shown on the dashboard, so
+ * Amount + visible other income - visible total out can miss the stored left over.
+ * Show the visible pieces plus one net line for what is not listed, so the numbers add up
+ * without itemizing those rows. left_over itself is never changed. */
+function pcHiddenNet(p) {
+  if (typeof p.left_over !== 'number' || typeof p.total_out !== 'number' || p.amount == null) return 0;
+  return pcCents(p.amount) + pcOtherIncome(p) - pcCents(p.total_out) - pcCents(p.left_over);
+}
 function pcStats(p) {
   return `<div class="pc-stats">${p.amount != null ? `<div>Amount<b>${esc(exactMoney(p.amount))}</b></div>` : ''}
-    ${typeof p.total_out === 'number' ? `<div>Total out<b>${esc(exactMoney(p.total_out))}</b></div>` : ''}
     ${typeof p.left_over === 'number' ? `<div class="${p.left_over < 0 ? 'neg' : 'pos'}">Left over<b>${esc(signed(p.left_over))}</b></div>` : ''}</div>`;
 }
 function renderPayNow(t) {
@@ -451,7 +460,6 @@ function renderPayNow(t) {
       <div class="pc-head"><span class="pc-date">💵 ${esc(rawDate(p.date))}${p.label ? ` <span class="pc-label">Check ${esc(p.label)}</span>` : ''}</span>${detail ? '<span class="chev" aria-hidden="true">›</span>' : ''}</div>
       ${p.period_end ? `<div class="pc-period">Covers through ${esc(rawDate(p.period_end))}</div>` : ''}
       ${pcStats(p)}
-      ${p.low_point ? `<div class="pc-low">Low point: <b>${esc(exactMoney(p.low_point.balance))}</b> on ${esc(rawDate(p.low_point.date))}</div>` : ''}
     ${detail ? '</button>' : '</div>'}
     <button class="see-all" type="button" data-paychecks>All paychecks →</button>`;
   $('#payNow').classList.add('reveal');
@@ -472,7 +480,7 @@ function openPaycheck(i) {
   const chk = paycheckCheck(p), today = isoDay(today0());
   // done = marked paid, or dated before today (unless marked paid:false). Still-to-pay first (by date), done at the bottom.
   const isDone = (it) => it.paid === true || (it.paid !== false && it.date < today);
-  const tagged = (p.items || []).map((it, k) => ({ it, k, done: isDone(it) }));
+  const tagged = (p.items || []).filter((it) => it.amount !== 0).map((it, k) => ({ it, k, done: isDone(it) }));
   const byDate = (a, b) => a.it.date.localeCompare(b.it.date) || a.k - b.k;
   const open = tagged.filter((x) => !x.done).sort(byDate), done = tagged.filter((x) => x.done).sort(byDate);
   const row = ({ it, done: dn }) => {
@@ -495,11 +503,8 @@ function openPaycheck(i) {
     ${rows ? `<h4 class="ev-h">${doneRows ? 'Still to pay' : 'Where it goes'}</h4><ul class="ev-items">${rows}</ul>` : ''}
     ${doneRows ? `<h4 class="ev-h done-h">${rows ? 'Already paid' : 'All paid'}</h4><ul class="ev-items">${doneRows}</ul>` : ''}
     <div class="pc-sum">
-      ${typeof p.total_out === 'number' ? `<div><span>Total out</span><b>${esc(exactMoney(p.total_out))}</b></div>` : ''}
       ${typeof p.left_over === 'number' ? `<div class="${p.left_over < 0 ? 'neg' : 'pos'}"><span>Left over</span><b>${esc(signed(p.left_over))}</b></div>` : ''}
-      ${p.low_point ? `<div><span>Low point</span><b>${esc(exactMoney(p.low_point.balance))}<small>${esc(rawDate(p.low_point.date))}${p.low_point.account ? ' · ' + esc(p.low_point.account) : ''}</small></b></div>` : ''}
     </div>
-    ${diff}
     ${oi ? `<h4 class="ev-h">Other income</h4><ul class="ev-items">${oi}</ul>` : ''}`;
   showSheet();
 }
@@ -538,15 +543,121 @@ function openCategory(i) {
   showSheet();
 }
 let pcScroll = 0;
-function showPaychecks(on) {
-  if (on && !DATA) return;
-  if (on) {
-    pcScroll = scrollY; const cur = renderPaychecks(); $('#app').hidden = true; $('#tlView').hidden = true; $('#pcView').hidden = false;
-    requestAnimationFrame(() => { const el = $('#pc-' + cur); if (el && cur > 0) { const y = el.getBoundingClientRect().top + scrollY - 80; scrollTo(0, Math.max(0, y)); } else scrollTo(0, 0); });
-  } else if (!$('#pcView').hidden) { $('#pcView').hidden = true; $('#app').hidden = false; scrollTo(0, pcScroll); }
-}
+function showPaychecks(on) { applyDashTab(on ? 'paychecks' : tabFromHash()); }
 $('#pcBack').addEventListener('click', () => { if (location.hash === '#paychecks') history.back(); else showPaychecks(false); });
 addEventListener('hashchange', () => showPaychecks(location.hash === '#paychecks'));
+
+/* ---------------- furniture view & tab bar ---------------- */
+function setActiveTab(tab) {
+  document.querySelectorAll('#tabBar [data-tab]').forEach((btn) => {
+    const on = btn.dataset.tab === tab;
+    btn.classList.toggle('active', on);
+    if (on) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+  });
+}
+function renderFurnitureCard(d) {
+  const f = d && d.furniture_fund;
+  const sec = $('#furnSec'), tabBtn = $('#tabFurn');
+  if (tabBtn) tabBtn.hidden = !f;
+  if (!sec) return;
+  sec.hidden = !f;
+  if (!f) return;
+  const start = typeof f.starting === 'number' ? f.starting : 0;
+  const spent = typeof f.spent === 'number' ? f.spent : 0;
+  const rem = typeof f.remaining === 'number' ? f.remaining : Math.round((start - spent) * 100) / 100;
+  const pct = start > 0 ? Math.min(100, Math.round((spent / start) * 100)) : 0;
+  const over = rem < 0;
+  const cnt = (f.items || []).length;
+  $('#furnMini').innerHTML = '<div class="furn-mini-top">' +
+    '<div class="emoji">' + esc(f.icon || '🛋️') + '</div>' +
+    '<div class="grow"><div class="furn-mini-title">' + esc(f.name || 'Furniture') + '</div>' +
+    '<div class="sub">Spent ' + esc(exactMoney(spent)) + ' of ' + esc(exactMoney(start)) + ' · ' + cnt + ' ' + (cnt === 1 ? 'item' : 'items') + '</div></div>' +
+    '<div class="furn-mini-right"><b class="' + (over ? 'over' : 'pos') + '">' + esc(exactMoney(Math.abs(rem))) + '</b><span>' + (over ? 'over' : 'left') + '</span></div>' +
+    '<span class="chev" aria-hidden="true">›</span></div>' +
+    '<div class="furn-bar"><i style="width:' + pct + '%" class="' + (over ? 'over' : '') + '"></i></div>';
+}
+function renderFurniture() {
+  const f = DATA && DATA.furniture_fund;
+  if (!f) return;
+  const start = typeof f.starting === 'number' ? f.starting : 0;
+  const spent = typeof f.spent === 'number' ? f.spent : 0;
+  const rem = typeof f.remaining === 'number' ? f.remaining : Math.round((start - spent) * 100) / 100;
+  const over = rem < 0;
+  const frac = start > 0 ? Math.min(spent / start, 1) : 0;
+  const pct = Math.round(frac * 100);
+  const C = 2 * Math.PI * 42;
+  $('#furnTitle').textContent = f.name || 'Furniture';
+  const hFurn = $('#hFurn'); if (hFurn) hFurn.textContent = f.name || 'Furniture';
+  const arc = frac > 0 ? '<circle cx="50" cy="50" r="42" class="dn-spent' + (over ? ' over' : '') + '" stroke-dasharray="' + (frac * C).toFixed(2) + ' ' + C.toFixed(2) + '" transform="rotate(-90 50 50)"/>' : '';
+  const donut = '<svg class="ev-donut" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="dn-bg"/>' + arc + '</svg>';
+  $('#furnHero').innerHTML = '<div class="furn-hero-main">' +
+    '<div class="dn-wrap">' + donut + '<div class="dn-mid"><b>' + pct + '%</b><span>used</span></div></div>' +
+    '<div class="furn-hero-copy"><div class="furn-lbl">' + (over ? 'Over budget' : 'Left in fund') + '</div>' +
+    '<div class="furn-big ' + (over ? 'over' : 'pos') + '">' + esc(exactMoney(Math.abs(rem))) + '</div>' +
+    (f.as_of ? '<div class="asof">as of ' + esc(asOfTxt(f.as_of)) + '</div>' : '') + '</div></div>' +
+    '<div class="furn-stats">' +
+    '<div class="furn-stat"><span>Started with</span><b>' + esc(exactMoney(start)) + '</b></div>' +
+    '<div class="furn-stat"><span>Total spent</span><b class="spent-val">' + esc(exactMoney(spent)) + '</b></div>' +
+    '<div class="furn-stat"><span>Remaining</span><b class="' + (over ? 'over' : 'pos') + '">' + esc(exactMoney(rem)) + '</b></div></div>';
+  const items = f.items || [];
+  $('#furnCount').textContent = items.length + ' ' + (items.length === 1 ? 'purchase' : 'purchases');
+  $('#furnList').innerHTML = items.length ? items.map((it) => {
+    const dt = fmtD(parseD(it.date), { month: 'short', day: 'numeric' });
+    const acct = it.account ? '<span class="acct-pill">' + esc(it.account) + '</span> ' : '';
+    return '<div class="row furn-row"><div class="furn-date">' + esc(dt) + '</div>' +
+      '<div class="grow"><div class="name">' + esc(it.item) + '</div>' +
+      '<div class="sub">' + acct + (it.note ? esc(it.note) : '') + '</div></div>' +
+      '<div class="furn-amt">' + esc(exactMoney(it.amount)) + '</div></div>';
+  }).join('') + '<div class="furn-foot"><div><span>Total spent</span><b>' + esc(exactMoney(spent)) + '</b></div>' +
+    '<div class="' + (over ? 'over' : 'pos') + '"><span>Left</span><b>' + esc(exactMoney(rem)) + '</b></div></div>'
+    : '<div class="empty">No furniture purchases recorded yet.</div>';
+  const noteEl = $('#furnNote');
+  if (f.note) { noteEl.textContent = f.note; noteEl.hidden = false; } else { noteEl.hidden = true; }
+}
+let furnScroll = 0;
+function showFurniture(on) { applyDashTab(on ? 'furniture' : tabFromHash()); }
+$('#furnBack').addEventListener('click', () => { if (location.hash === '#furniture') history.back(); else showFurniture(false); });
+$('#furnMini').addEventListener('click', () => { location.hash = '#furniture'; });
+$('#tabBar').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  const tab = b.dataset.tab;
+  if (tab === 'home') {
+    if (location.hash && location.hash !== '#') history.pushState(null, '', location.pathname + location.search);
+    applyDashTab('home');
+  } else if (location.hash === '#' + tab) {
+    applyDashTab(tab);
+  } else {
+    location.hash = '#' + tab;
+  }
+});
+
+/* One screen per bottom tab. Sections inside #app are tagged data-panel; CSS hides the ones that belong to another tab. */
+const DASH_TABS = ['home', 'furniture', 'paychecks', 'upcoming', 'bills', 'month', 'savings', 'timeline'];
+const VIEW_TITLES = { upcoming: 'Upcoming events', bills: 'Bills due', month: 'This month', savings: 'Savings goal' };
+function tabFromHash() {
+  const h = (location.hash || '').replace(/^#/, '');
+  return DASH_TABS.includes(h) && h !== 'home' ? h : 'home';
+}
+function applyDashTab(tab) {
+  if (!DATA) return;
+  if (!DASH_TABS.includes(tab)) tab = 'home';
+  if (tab === 'furniture' && !DATA.furniture_fund) tab = 'home';
+  const separate = tab === 'timeline' || tab === 'paychecks' || tab === 'furniture';
+  $('#tlView').hidden = tab !== 'timeline';
+  $('#pcView').hidden = tab !== 'paychecks';
+  $('#furnView').hidden = tab !== 'furniture';
+  $('#app').hidden = separate;
+  document.body.dataset.view = tab;
+  let cur = -1;
+  if (tab === 'timeline') { tlWeeks = 3; renderTimeline(); }
+  if (tab === 'paychecks') cur = renderPaychecks();
+  if (tab === 'furniture') renderFurniture();
+  setActiveTab(tab);
+  scrollTo(0, 0);
+  if (tab === 'paychecks') requestAnimationFrame(() => { const el = $('#pc-' + cur); if (el && cur > 0) { const y = el.getBoundingClientRect().top + scrollY - 80; scrollTo(0, Math.max(0, y)); } });
+  const btn = document.querySelector('#tabBar [data-tab="' + tab + '"]');
+  if (btn && btn.scrollIntoView) btn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+}
 
 let toastT;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200); }
@@ -556,11 +667,11 @@ document.addEventListener('click', (e) => {
   if ('timeline' in t.dataset) { location.hash = '#timeline'; }
   else if ('more' in t.dataset) { render.allBills = !render.allBills; refreshView(); }
 });
-function refreshView() { const y = scrollY; render(); if (!$('#tlView').hidden) renderTimeline(); if (!$('#pcView').hidden) renderPaychecks(); scrollTo(0, y); }
+function refreshView() { const y = scrollY; render(); if (!$('#tlView').hidden) renderTimeline(); if (!$('#pcView').hidden) renderPaychecks(); if (!$('#furnView').hidden) renderFurniture(); scrollTo(0, y); }
 
 /* ---------------- boot / lock (4-digit PIN, checked by the relay; see pin-gate.js) ---------------- */
 function showLock() { location.reload(); } // the key changed or got lost: start over (asks for the PIN again)
-function showApp() { $('#app').hidden = false; render(); if (location.hash === '#timeline') showTimeline(true); else if (location.hash === '#paychecks') showPaychecks(true); }
+function showApp() { $('#app').hidden = false; $('#tabBar').hidden = false; render(); applyDashTab(tabFromHash()); }
 
 function boot() {
   PinGate.start({
