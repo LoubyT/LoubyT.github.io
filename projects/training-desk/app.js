@@ -9,6 +9,7 @@
   var cohortCursor = 0;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var showAllPeople = false;
+  var weekOpen = false;
   var dueWindow = data.recertWindowDays || 21;
 
   function pct(n, d) { return d ? Math.round((n / d) * 100) : 0; }
@@ -693,7 +694,7 @@
         score: 100 + overdue.length,
         title: "Recover overdue recerts",
         text: plural(overdue.length, "person", "people") + " cannot take a full assignment until the annual recert is current.",
-        meta: "Owner: site coaches. Close check: overdue recert count returns to zero.",
+        meta: "Owner: site coaches. Done when the overdue recert count is back to zero.",
         active: filters.status === "overdue"
       });
     }
@@ -711,7 +712,7 @@
         score: 80 + deviceHole.length,
         title: "Run a device-check clinic",
         text: plural(deviceHole.length, "person", "people") + (deviceHole.length === 1 ? " is" : " are") + " missing a current device check." + siteNote,
-        meta: "Owner: " + deviceOwner + ". Close check: device-check currency is back at 100% for this group.",
+        meta: "Owner: " + deviceOwner + ". Done when every device check in this group is current.",
         active: filters.skill === "device"
       });
     }
@@ -727,7 +728,7 @@
         score: 70 + waiting.length,
         title: "Book observed sign-off shifts",
         text: plural(waiting.length, "person has", "people have") + " current certifications and still need a coach sign-off." + capNote,
-        meta: "Owner: site coaches. Close check: waiting-on-coach count falls and those people move to ready.",
+        meta: "Owner: site coaches. Done when those people have a coach sign-off and can take a full assignment.",
         active: filters.status === "coaching"
       });
     }
@@ -743,7 +744,7 @@
         score: 60 + due.length,
         title: "Schedule recerts due in 21 days",
         text: dueText,
-        meta: "Owner: training lead with site coaches. Close check: no current recert is inside the 21-day window without a booked date.",
+        meta: "Owner: training lead with site coaches. Done when every recert due in 21 days has a booked date.",
         active: filters.status === "due"
       });
     }
@@ -753,7 +754,7 @@
         score: 50 + docsHole.length,
         title: "Clear documentation checks",
         text: plural(docsHole.length, "person", "people") + (docsHole.length === 1 ? " still needs" : " still need") + " a current documentation check.",
-        meta: "Owner: site coaches. Close check: documentation currency is back at 100% for this group.",
+        meta: "Owner: site coaches. Done when every documentation check in this group is current.",
         active: filters.skill === "docs"
       });
     }
@@ -763,7 +764,7 @@
         score: 40 + courseOpen.length,
         title: "Finish open courses",
         text: plural(courseOpen.length, "person has", "people have") + " not finished the core course.",
-        meta: "Owner: site coaches. Close check: every person in this view has a course completion date.",
+        meta: "Owner: site coaches. Done when every person in this view has finished the core course.",
         active: false
       });
     }
@@ -777,7 +778,7 @@
             score: 120,
             title: "Brief West clinic first",
             text: "West clinic is at " + pct(westReady, west.length) + "% ready. Device check and recert are the two largest gaps.",
-            meta: "Owner: Owen Blake with the West operations partner. Close check: West ready-to-work rate moves up after the clinic and recert recovery.",
+            meta: "Owner: Owen Blake with the West operations partner. Done when the West ready-to-work rate moves up after the clinic and recert recovery.",
             active: false
           });
         }
@@ -804,7 +805,7 @@
           if (waitingCount > site.signoffSlots) bits.push(waitingCount + " sign-offs against " + site.signoffSlots + " slots");
           return site.coach + " has " + bits.join(" and ");
         }).join(". ") + ".",
-        meta: "Owner: training lead. Close check: this week's clinic and sign-off demand fits the available slots, or the extra work is moved to another coach.",
+        meta: "Owner: training lead. Done when this week's clinic and sign-off demand fits the available slots, or the extra work moves to another coach.",
         active: false
       });
     }
@@ -848,14 +849,32 @@
     var week = document.getElementById("week-actions");
     if (!rows.length && !compareRows().length) {
       week.innerHTML = '<p class="empty">No one matches the current filters.</p>';
+      document.getElementById("week-card").classList.remove("is-collapsed");
       return;
     }
     var items = buildActions(rows);
     if (!items.length) {
-      week.innerHTML = '<p class="empty">This view is inside the ready-to-work band. Keep the weekly check on recerts and coach sign-off.</p>';
+      week.innerHTML = '<p class="empty">Everyone in this view can take a full assignment. Keep the weekly check on recerts and coach sign-off.</p>';
+      document.getElementById("week-card").classList.remove("is-collapsed");
       return;
     }
     week.innerHTML = items.map(actionHtml).join("");
+    var phone = window.matchMedia("(max-width: 860px)").matches;
+    var card = document.getElementById("week-card");
+    if (phone && items.length > 1) {
+      var more = document.createElement("button");
+      more.type = "button";
+      more.className = "btn week-more";
+      more.textContent = weekOpen ? "Show fewer moves" : "Show the other " + (items.length - 1) + " moves";
+      more.addEventListener("click", function () {
+        weekOpen = !weekOpen;
+        render();
+      });
+      week.appendChild(more);
+      card.classList.toggle("is-collapsed", !weekOpen);
+    } else {
+      card.classList.remove("is-collapsed");
+    }
     bindJumps(week);
   }
 
@@ -1052,7 +1071,7 @@
     var dock = document.getElementById("filter-dock");
     var open = dock.classList.toggle("is-open");
     this.setAttribute("aria-expanded", open ? "true" : "false");
-    this.textContent = open ? "Hide filters" : "Filter the desk";
+    this.textContent = open ? "Hide filters" : (activeBits().length ? "Filter the desk · " + activeBits().length + " on" : "Filter the desk");
   });
   document.getElementById("people-search").addEventListener("input", function () {
     search = this.value;

@@ -236,6 +236,7 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
 .action strong { display: block; }
 .action span { display: block; overflow-wrap: anywhere; color: #d5dee6; }
 .action small { display: block; margin-top: 4px; color: var(--mute); }
+.week-more { display: none; }
 .rank {
   display: inline-block; min-width: 1.4rem; margin-right: 6px; color: var(--gold); font-family: var(--mono);
 }
@@ -314,13 +315,15 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
   .hero { order: 1; margin-bottom: 8px; }
   .compare-caption { order: 2; }
   .metrics { order: 3; grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
-  .filter-status { order: 4; }
-  .ops { order: 5; display: flex; flex-direction: column-reverse; }
-  .charts { order: 6; }
-  .filter-dock { order: 7; }
+  .filter-dock { order: 4; }
+  .filter-status { order: 5; }
+  .ops { order: 6; display: flex; flex-direction: column-reverse; }
+  .charts { order: 7; }
   .split { order: 8; }
   .wrap > .card { order: 9; }
   .plan-split { order: 10; }
+  .week-more { display: inline-flex; margin-top: 8px; }
+  #week-card.is-collapsed .action:nth-child(n+2) { display: none; }
   .metric { min-height: 0; padding: 10px; }
   .metric p { display: none; }
   .ready-def { font-size: 0.8rem; margin-bottom: 0; }
