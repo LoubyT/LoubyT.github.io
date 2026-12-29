@@ -507,8 +507,7 @@
       react: "All right. I'll tell Eli we can keep 7."
     },
     review: {
-      risk: "named", listOpen: true, shared: "identified", starter: "starts-630",
-      note: "The call slows down. You now have a list, not a promise.",
+      note: "The call slows down. Mara is about to open the list.",
       insight: "Two unsigned accounts are not the same problem. One is a shared login. One is a person who starts tomorrow.",
       reactWho: "mara",
       react: "I'll pull the list up."
@@ -521,7 +520,7 @@
       react: "Then I'm bringing Eli in. He will want a reason."
     },
     "hold-open": {
-      trust: "strained", launch: "in-question", eliIn: true, listOpen: true,
+      trust: "strained", launch: "in-question", eliIn: true,
       note: "Eli is coming in with the list already open. He will want a plan, not a surprise.",
       insight: "Bringing Eli in after the list is open is a different conversation from bringing him in on a feeling.",
       reactWho: "mara",
@@ -1036,6 +1035,12 @@
     var proposed = clockFor(node);
     if (proposed) state.clock = laterClock(state.clock, proposed);
     if ((node.scene || "dusk") === "night") state.sawNight = true;
+    if ((id === "review" || id === "jules-list") && !state.listOpen) {
+      state.listOpen = true;
+      state.shared = "identified";
+      state.starter = "starts-630";
+      state.risk = "named";
+    }
     if (id === "night-ping" && !state.listOpen) {
       state.shared = "overnight-asking";
       state.starter = "starts-630";
