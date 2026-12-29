@@ -678,6 +678,11 @@
     return '<button type="button" class="action' + active + '" data-jump="' + item.id + '"><strong><span class="rank">' + (index + 1) + "</span>" + item.title + "</strong><span>" + item.text + "</span><small>" + item.meta + "</small></button>";
   }
 
+  function withTarget(item, day) {
+    item.meta = "Target: " + day + ", week 12. " + item.meta;
+    return item;
+  }
+
   function buildActions(rows) {
     var compare = compareRows();
     var source = groupActive() ? rows : compare;
@@ -689,14 +694,14 @@
     var courseOpen = source.filter(function (p) { return !p.courseComplete; });
     var items = [];
     if (overdue.length) {
-      items.push({
+      items.push(withTarget({
         id: "overdue",
         score: 100 + overdue.length,
         title: "Recover overdue recerts",
         text: plural(overdue.length, "person", "people") + " cannot take a full assignment until the annual recert is current.",
         meta: "Owner: site coaches. Done when the overdue recert count is back to zero.",
         active: filters.status === "overdue"
-      });
+      }, "Wednesday"));
     }
     if (deviceHole.length) {
       var site = holeSite(source, "device");
@@ -707,14 +712,14 @@
           : " " + site.missing + " of them are at " + site.name + ".";
       }
       var deviceOwner = filters.site !== "all" ? siteById(filters.site).coach : (site && site.missing ? siteById(site.id).coach : "site coaches");
-      items.push({
+      items.push(withTarget({
         id: "device",
         score: 80 + deviceHole.length,
         title: "Run a device-check clinic",
         text: plural(deviceHole.length, "person", "people") + (deviceHole.length === 1 ? " is" : " are") + " missing a current device check." + siteNote,
         meta: "Owner: " + deviceOwner + ". Done when every device check in this group is current.",
         active: filters.skill === "device"
-      });
+      }, "Thursday"));
     }
     if (waiting.length) {
       var over = data.sites.filter(function (site) {
@@ -723,14 +728,14 @@
         return load > site.signoffSlots;
       });
       var capNote = over.length ? " " + over.map(function (s) { return s.coach; }).join(" and ") + " " + (over.length === 1 ? "is" : "are") + " over this week's sign-off slots." : "";
-      items.push({
+      items.push(withTarget({
         id: "coaching",
         score: 70 + waiting.length,
         title: "Book observed sign-off shifts",
         text: plural(waiting.length, "person has", "people have") + " current certifications and still need a coach sign-off." + capNote,
         meta: "Owner: site coaches. Done when those people have a coach sign-off and can take a full assignment.",
         active: filters.status === "coaching"
-      });
+      }, "Friday"));
     }
     if (due.length) {
       var dueReady = due.filter(function (p) { return p.status === "ready"; }).length;
@@ -739,48 +744,48 @@
       if (!dueNot) dueText = plural(due.length, "person", "people") + " can work today and will lose that clearance if the annual recert lapses.";
       else if (!dueReady) dueText = plural(due.length, "person", "people") + " already cannot take a full assignment, and the annual recert is due within 21 days.";
       else dueText = dueReady + " can work today. " + dueNot + " already cannot. All " + due.length + " need the annual recert booked within 21 days.";
-      items.push({
+      items.push(withTarget({
         id: "due",
         score: 60 + due.length,
         title: "Schedule recerts due in 21 days",
         text: dueText,
         meta: "Owner: training lead with site coaches. Done when every recert due in 21 days has a booked date.",
         active: filters.status === "due"
-      });
+      }, "Friday"));
     }
     if (docsHole.length) {
-      items.push({
+      items.push(withTarget({
         id: "docs",
         score: 50 + docsHole.length,
         title: "Clear documentation checks",
         text: plural(docsHole.length, "person", "people") + (docsHole.length === 1 ? " still needs" : " still need") + " a current documentation check.",
         meta: "Owner: site coaches. Done when every documentation check in this group is current.",
         active: filters.skill === "docs"
-      });
+      }, "Friday"));
     }
     if (courseOpen.length) {
-      items.push({
+      items.push(withTarget({
         id: "course",
         score: 40 + courseOpen.length,
         title: "Finish open courses",
         text: plural(courseOpen.length, "person has", "people have") + " not finished the core course.",
         meta: "Owner: site coaches. Done when every person in this view has finished the core course.",
         active: false
-      });
+      }, "Friday"));
     }
     if (filters.site === "all" && !groupActive()) {
       var west = compare.filter(function (p) { return p.site === "west"; });
       if (west.length) {
         var westReady = west.filter(function (p) { return p.status === "ready"; }).length;
         if (pct(westReady, west.length) <= 35) {
-          items.push({
+          items.push(withTarget({
             id: "west",
             score: 120,
             title: "Brief West clinic first",
             text: "West clinic is at " + pct(westReady, west.length) + "% ready. Device check and recert are the two largest gaps.",
             meta: "Owner: Owen Blake with the West operations partner. Done when the West ready-to-work rate moves up after the clinic and recert recovery.",
             active: false
-          });
+          }, "Monday"));
         }
       }
     }
@@ -792,7 +797,7 @@
       return waitingCount > site.signoffSlots || clinicCount > site.clinicSlots;
     });
     if (overloaded.length && !groupActive()) {
-      items.push({
+      items.push(withTarget({
         id: "capacity",
         score: 115,
         title: "Rebalance coach load this week",
@@ -807,7 +812,7 @@
         }).join(". ") + ".",
         meta: "Owner: training lead. Done when this week's clinic and sign-off demand fits the available slots, or the extra work moves to another coach.",
         active: false
-      });
+      }, "Tuesday"));
     }
     items.sort(function (a, b) { return b.score - a.score; });
     return items;
