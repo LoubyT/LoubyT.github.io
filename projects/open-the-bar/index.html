@@ -23,16 +23,17 @@
 
   <main id="stage">
     <section class="intro" id="intro">
-      <img class="intro-bg" src="art/bar-cold.webp" alt="A morning espresso bar with a two-group machine and a grinder">
+      <img class="intro-bg" src="art/bar-cold.webp" alt="A cold espresso bar with a single-group machine, brew and boiler gauges, and a grinder">
       <div class="intro-copy">
         <p class="kicker">Visual inspection · about 8 minutes</p>
         <h1>Open the bar</h1>
-        <p>You are opening at Aperture Coffee Roasters, a fictional cafe. The machine has to be ready before the first ticket. Look closely, operate the controls, and make the call from what you can see.</p>
+        <p>You are opening Aperture Coffee Roasters, a fictional cafe. The bar can take tickets only when six stations meet the standard. Operate the machine, read each close-up, and make the opening call from what you see.</p>
         <div class="mode-row">
           <button type="button" class="btn primary" id="start-practice">Guided practice</button>
           <button type="button" class="btn ghost" id="start-assess">Assessment</button>
           <button type="button" class="about-link" id="open-about">About this design</button>
         </div>
+        <p class="mode-help">Practice walks one teaching bar with a coach. Assessment removes the coach, changes the faults, and scores the calls.</p>
       </div>
     </section>
 
@@ -40,58 +41,49 @@
       <div class="work-head">
         <div>
           <p class="kicker" id="mode-label">Guided practice</p>
-          <h2 id="step-title">Walk the bar</h2>
+          <h2 id="step-title" tabindex="-1">Step 1 of 6 · Power</h2>
         </div>
-        <p class="progress" id="progress">0 of 6 stations checked</p>
+        <p class="progress" id="progress">0 of 6 stations called</p>
       </div>
+
+      <p class="guide" id="guide" aria-live="polite">Open the power panel. Switch the machine on, then wait for heat.</p>
+      <div class="heat-track" id="heat-track" hidden aria-hidden="true"><span id="heat-fill"></span></div>
+      <p class="machine-state" id="machine-state" aria-live="polite">The machine is cold. Both needles sit at 0.</p>
 
       <div class="layout">
         <div class="bar-col">
           <div class="bar-stage">
-            <img id="room-photo" src="art/bar-cold.webp" alt="Espresso bar with a grinder, group heads, steam wands, drip tray, and a brew gauge. Choose a station to inspect.">
-            <button type="button" class="hot hot-gauge" data-station="gauge" aria-label="Brew gauge"><span class="pin">2</span><span class="lbl">Gauge</span></button>
-            <button type="button" class="hot hot-group" data-station="group" aria-label="Group head"><span class="pin">3</span><span class="lbl">Group</span></button>
-            <button type="button" class="hot hot-wand" data-station="wand" aria-label="Steam wand"><span class="pin">4</span><span class="lbl">Wand</span></button>
-            <button type="button" class="hot hot-tray" data-station="tray" aria-label="Drip tray"><span class="pin">5</span><span class="lbl">Tray</span></button>
-            <button type="button" class="hot hot-grinder" data-station="grinder" aria-label="Grinder"><span class="pin">6</span><span class="lbl">Grinder</span></button>
+            <img id="room-photo" src="art/bar-cold.webp" alt="Espresso bar with a grinder, a two-group machine, steam wands, drip tray, and brew and boiler gauges. Choose a station to inspect.">
+            <img id="overlay-tray" class="fault-overlay" src="art/overlay-tray.webp" alt="" hidden>
+            <img id="overlay-beans" class="fault-overlay" src="art/overlay-beans.webp" alt="" hidden>
+            <button type="button" class="hot hot-gauge" data-station="gauge" aria-label="Station 2, gauges"><span class="pin">2</span></button>
+            <button type="button" class="hot hot-group" data-station="group" aria-label="Station 3, group head"><span class="pin">3</span></button>
+            <button type="button" class="hot hot-wand" data-station="wand" aria-label="Station 4, steam wand"><span class="pin">4</span></button>
+            <button type="button" class="hot hot-tray" data-station="tray" aria-label="Station 5, drip tray"><span class="pin">5</span></button>
+            <button type="button" class="hot hot-grinder" data-station="grinder" aria-label="Station 6, grinder"><span class="pin">6</span></button>
           </div>
           <button type="button" class="power-dock" id="power-dock" data-station="power">
-            <img id="power-dock-img" src="art/power-off.webp" alt="Power panel close-up. Open it to read the switch and the lamps.">
-            <span>1 · Power panel</span>
+            <img id="power-dock-img" src="art/power-off.webp" alt="">
+            <span><strong>1 · Power panel</strong><em id="power-dock-state">Machine is off</em></span>
           </button>
-          <ol class="legend" aria-label="Stations">
-            <li><span>1</span> Power</li>
-            <li><span>2</span> Gauge</li>
-            <li><span>3</span> Group</li>
-            <li><span>4</span> Wand</li>
-            <li><span>5</span> Tray</li>
-            <li><span>6</span> Grinder</li>
-          </ol>
+          <div class="chips" id="station-chips" aria-label="Stations"></div>
+          <p class="key-hint">Keys 1 to 6 open a station.</p>
         </div>
 
         <aside class="panel">
-          <p class="guide" id="guide">Open the power panel. Look at the switch and the three lamps.</p>
-          <p class="machine-state">The job aid states the standard. The close-ups show this bar.</p>
           <details class="aid">
             <summary>Job aid</summary>
             <ul>
-              <li>Power on, then wait for heat. Ready means the POWER and READY lamps are lit, and HEAT is dark.</li>
-              <li>After heat-up, the brew needle should sit between 8 and 10 bar.</li>
-              <li>Purge the group. The gasket and rim should be free of packed coffee oils and grounds.</li>
-              <li>Purge the wand. The steel should be free of milk film, drips, and dried milk.</li>
-              <li>The drip tray grate should be visible, not sitting in old coffee.</li>
-              <li>Beans stay in the hopper. The counter around the grinder stays clear.</li>
+              <li>Power on, then wait for heat. Ready means POWER and READY are lit, and HEAT is dark.</li>
+              <li>After heat-up, the boiler dial sits in the green band, 1.0 to 1.5 bar.</li>
+              <li>Purge the group, then read the brew dial. During the flush it sits in the green band, 8 to 10 bar. At rest, brew pressure sits at 0.</li>
+              <li>After the purge, the gasket and rim are free of packed coffee oils and grounds.</li>
+              <li>Purge the wand. The steel is free of milk film, drips, and dried milk.</li>
+              <li>The drip tray grate is visible. Empty the tray if old coffee covers it.</li>
+              <li>Beans stay in the hopper. Clear the counter if beans have spilled.</li>
             </ul>
           </details>
           <div class="stations" id="station-list"></div>
-          <div class="controls">
-            <button type="button" class="btn" id="act-power">Power on</button>
-            <button type="button" class="btn" id="act-heat">Wait for heat</button>
-            <button type="button" class="btn" id="act-purge">Purge the group</button>
-            <button type="button" class="btn" id="act-steam">Purge the wand</button>
-            <button type="button" class="btn" id="act-tray">Empty the tray</button>
-            <button type="button" class="btn" id="act-clear">Clear the counter</button>
-          </div>
           <div class="final" id="final-box">
             <button type="button" class="btn primary" id="final-call" disabled>Make the opening call</button>
             <div class="final-choices" id="final-choices" hidden>
@@ -108,25 +100,30 @@
         <button type="button" class="btn ghost" id="close-inspect">Back to the bar</button>
         <p id="inspect-title">Station</p>
         <label class="zoom">Zoom
-          <input type="range" id="zoom" min="1" max="2.4" step="0.1" value="1">
+          <input type="range" id="zoom" min="1" max="2.2" step="0.1" value="1">
         </label>
       </div>
       <div class="inspect-frame" id="inspect-frame">
         <img id="inspect-img" alt="">
       </div>
+      <div class="heat-track inspect-heat" id="inspect-heat" hidden aria-hidden="true"><span id="inspect-heat-fill"></span></div>
       <div class="inspect-actions" id="inspect-actions"></div>
-      <p class="inspect-note" id="inspect-note"></p>
+      <p class="inspect-note" id="inspect-note" aria-live="polite"></p>
     </section>
 
     <section class="result" id="result" hidden>
       <div class="result-wrap">
         <p class="kicker" id="result-kicker">Opening call</p>
-        <h2 id="result-title"></h2>
+        <h2 id="result-title" tabindex="-1"></h2>
         <p id="result-lede"></p>
+        <div class="competencies" id="competencies"></div>
         <div class="score" id="score"></div>
+        <p class="next-practice" id="next-practice"></p>
+        <h3 class="findings-head">Station evidence</h3>
         <ul class="findings" id="findings"></ul>
         <div class="end-row">
-          <button type="button" class="btn primary" id="again">Try another bar</button>
+          <button type="button" class="btn primary" id="again">Open another bar</button>
+          <button type="button" class="btn ghost" id="change-mode">Change mode</button>
           <button type="button" class="btn ghost" id="open-about-2">About this design</button>
           <a class="btn ghost" href="../../index.html#station-5">Back to the board</a>
         </div>
@@ -136,12 +133,19 @@
 
   <dialog class="about" id="about">
     <form method="dialog">
+      <div class="about-body">
       <p class="kicker">About this design</p>
-      <h2>Open the Bar</h2>
-      <p><strong>Audience.</strong> New cafe openers who have watched a shift and now have to decide whether the bar can take tickets.</p>
-      <p><strong>Objective.</strong> Practice looking, zooming, and operating the machine before calling the bar open. The decision comes from the close-up, not from a sentence that names the fault.</p>
-      <p><strong>Design choices.</strong> Practice names where to look and explains after the call. Assessment randomizes the faults and scores missed problems and false alarms. The job aid states the standard. It does not point at tonight's defect.</p>
+      <h2 id="about-title" tabindex="-1">Open the Bar</h2>
+      <p><strong>Problem.</strong> A new opener can finish a checklist and still release a bar that fails a close look. The costly error is a ready call made from habit, before the machine has been operated and the stations have been read.</p>
+      <p><strong>Audience.</strong> Cafe openers who have shadowed a shift and are about to open without a coach beside them. The sample assumes they can run the machine. It trains the judgment that decides whether the bar can take tickets.</p>
+      <p><strong>Needs analysis.</strong> The gap is matching a written standard to what the bar actually shows: the lamps, boiler pressure, brew pressure under a flush, a purged group, a purged wand, the drip tray, and the grinder counter.</p>
+      <p><strong>Performance outcome.</strong> The opener inspects six stations, operates the machine where the standard requires it, and makes an opening call that matches the bar.</p>
+      <p><strong>Why this approach.</strong> The job aid states the standard. It does not name the defect. The learner heats the machine, reads the boiler dial, flushes the group, and reads brew pressure under load. Practice uses one teaching bar: boiler pressure low, a dirty group, and a flooded tray. A coach names the next step and sends a miss back to the close-up. Assessment removes the coach, changes the faults, and records the first call on each station.</p>
+      <p><strong>Tradeoff.</strong> Practice allows another look after a miss, because that stage is for learning the standard. Assessment keeps the first call, including a ready call made before the required operation, because that stage is for independent judgment. A missed fault costs more than a cautious hold, because opening on a bad station is the error that reaches the guest.</p>
+      <p><strong>How success would be measured.</strong> Three competencies: equipment operation, station judgment, and the opening decision. The evidence is skipped operations, missed faults, false alarms, and whether the opening call matched the bar. On a live rollout, the same measures would be tracked on observed opens, along with time to solo and coach hours per new opener. This sample reports no field results.</p>
+      <p><strong>Scale and coaching.</strong> One visual standard can travel across stores. Coach time can move from repeating the walk-through to reviewing the misses, the false alarms, and the holds.</p>
       <p>Aperture Coffee Roasters is fictional. This is concept sample work, not a brand procedure.</p>
+      </div>
       <button class="btn primary" value="close">Close</button>
     </form>
   </dialog>
