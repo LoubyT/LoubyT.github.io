@@ -9,29 +9,74 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
-body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.45; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.45;
+}
+img { max-width: 100%; display: block; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .skip {
-  position: absolute; left: 12px; top: -48px; background: var(--ink); color: #111;
+  position: absolute; left: 12px; top: -48px; z-index: 8;
+  background: var(--ink); color: #111;
   padding: 8px 12px; font-weight: 700; text-decoration: none;
 }
 .skip:focus { top: 8px; }
 .top {
-  display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between;
-  padding: 14px 16px; border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: rgba(9, 9, 11, 0.92);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
 }
 .back { color: var(--gold); font-weight: 700; text-decoration: none; }
 .brand, .concept, .kicker, .slot-meta {
   margin: 0; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute);
 }
 .concept, .slot-meta { color: var(--gold); }
-.wrap { max-width: 920px; margin: 0 auto; padding: 22px 16px 48px; }
+.concept-short { display: none; }
+.hero {
+  position: relative;
+  min-height: min(72dvh, 560px);
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center 40%;
+}
+.hero::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(9,9,11,0.18), rgba(9,9,11,0.82) 72%, #09090b);
+}
+.hero-copy {
+  position: relative; z-index: 1;
+  max-width: 920px; width: 100%;
+  margin: 0 auto; padding: 48px 16px 28px;
+}
 h1, h2 { font-family: var(--display); margin: 8px 0 10px; }
 h1 { font-size: clamp(2rem, 6vw, 3.2rem); }
 h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
-.lede { color: #ddd6c8; }
-.slots { display: grid; gap: 22px; margin-top: 18px; }
-.slot { border: 1px solid var(--line); background: #121216; padding: 14px; }
+.lede { color: #ddd6c8; max-width: 40rem; }
+.hero-actions {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 10px 14px;
+  background: #2a2418; color: var(--ink);
+  border: 1px solid var(--gold); text-decoration: none; font-weight: 700;
+}
+.btn.ghost { background: transparent; color: var(--gold); }
+.wrap { max-width: 920px; margin: 0 auto; padding: 8px 16px 48px; }
+.slots { display: grid; gap: 22px; margin-top: 8px; }
+.slot {
+  border: 1px solid var(--line); background: #121216; padding: 14px;
+  scroll-margin-top: 72px;
+}
 .frame {
   position: relative; background: #000; aspect-ratio: 16 / 9;
   display: grid; place-items: center; overflow: hidden;
@@ -53,7 +98,7 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
   margin-top: 12px; padding: 12px 12px 4px;
   border-top: 1px solid var(--line); color: #ddd6c8; font-size: 0.95rem;
 }
-.credits p { margin: 0 0 8px; }
+.credits p { margin: 0 0 8px; overflow-wrap: anywhere; }
 .credits a { color: var(--gold); }
 .about-line { margin-top: 18px; }
 .about-link, .about-close {
@@ -64,11 +109,18 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
   background: #121216; color: var(--ink); padding: 18px;
 }
 .about::backdrop { background: rgba(0,0,0,0.62); }
+@media (min-width: 860px) {
+  .notes { grid-template-columns: 1fr; }
+  .slot { padding: 18px; }
+}
 @media (max-width: 640px) {
+  .top { padding: 10px 12px; }
+  .concept-full { display: none; }
+  .concept-short { display: inline; }
+  .hero { min-height: 58dvh; }
+  .hero-copy { padding: 28px 16px 20px; }
+  .hero-actions .btn { flex: 1 1 100%; }
   .wrap { padding-left: 0; padding-right: 0; }
-  .wrap > .kicker,
-  .wrap > h1,
-  .wrap > .lede,
   .about-line { padding-left: 16px; padding-right: 16px; }
   .slot {
     padding: 12px 0 10px;
