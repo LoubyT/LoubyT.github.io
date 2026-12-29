@@ -86,6 +86,7 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
 .machine-state { margin: 0 0 8px; }
 .btn.call { min-width: 7.5rem; }
 .btn.call.miss { border-color: #e08a6a; }
+.hot-gauge { left: 61.0%; top: 12.2%; }
 .hot.done { border-color: #8fbf7a; }
 .hot.now, .power-dock.now, .station-row.now {
   border-color: var(--wood);
@@ -150,6 +151,7 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
 @media (max-width: 860px) {
   .layout { grid-template-columns: 1fr; }
   .hot { width: 32px; height: 32px; min-height: 32px; }
+  .hot-gauge { left: 61.0%; top: 8.0%; }
   .hot .lbl { display: none; }
   .legend { grid-template-columns: repeat(3, 1fr); }
   .findings li { grid-template-columns: 72px 1fr; }
