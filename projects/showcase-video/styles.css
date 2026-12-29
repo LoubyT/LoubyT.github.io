@@ -37,6 +37,14 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
   display: grid; place-items: center; overflow: hidden;
 }
 .frame video, .frame img { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+.frame video:fullscreen,
+.frame video:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  background: #000;
+}
 .desc { margin: 12px 0 0; color: #ddd6c8; }
 .credits {
   margin-top: 12px; padding: 12px 12px 4px;
@@ -54,7 +62,21 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
 }
 .about::backdrop { background: rgba(0,0,0,0.62); }
 @media (max-width: 640px) {
-  .slot { padding: 10px; }
+  .wrap { padding-left: 0; padding-right: 0; }
+  .wrap > .kicker,
+  .wrap > h1,
+  .wrap > .lede,
+  .about-line { padding-left: 16px; padding-right: 16px; }
+  .slot {
+    padding: 12px 0 10px;
+    border-left: 0;
+    border-right: 0;
+  }
+  .slot-meta,
+  .slot h2,
+  .desc,
+  .credits { padding-left: 16px; padding-right: 16px; }
+  .frame { overflow: visible; }
   .credits { font-size: 0.9rem; }
 }
 @media (prefers-reduced-motion: reduce) {

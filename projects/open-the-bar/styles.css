@@ -87,6 +87,10 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
 .btn.call { min-width: 7.5rem; }
 .btn.call.miss { border-color: #e08a6a; }
 .hot-gauge { left: 61.0%; top: 12.2%; }
+.hot-group { left: 54.2%; top: 49.6%; }
+.hot-wand { left: 73.6%; top: 47.8%; }
+.hot-tray { left: 57.6%; top: 67.2%; }
+.hot-grinder { left: 42.4%; top: 36.8%; }
 .hot.done { border-color: #8fbf7a; }
 .hot.now, .power-dock.now, .station-row.now {
   border-color: var(--wood);
@@ -150,8 +154,23 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
 .about::backdrop { background: rgba(0,0,0,0.62); }
 @media (max-width: 860px) {
   .layout { grid-template-columns: 1fr; }
-  .hot { width: 32px; height: 32px; min-height: 32px; }
-  .hot-gauge { left: 61.0%; top: 8.0%; }
+  .bar-stage { aspect-ratio: 6 / 5; }
+  .bar-stage img {
+    position: absolute;
+    left: -37.2%;
+    top: 4.5%;
+    width: 155%;
+    max-width: none;
+    height: auto;
+  }
+  .hot { width: 44px; height: 44px; min-height: 44px; }
+  .hot-gauge { left: 57.4%; top: 10.3%; }
+  .hot-group { left: 46.8%; top: 56.4%; }
+  .hot-wand { left: 76.9%; top: 54.5%; }
+  .hot-tray { left: 52.1%; top: 77.7%; }
+  .hot-grinder { left: 28.5%; top: 43.0%; }
+  .bar-stage.is-heating::after,
+  .bar-stage.is-hot::after { left: 65.1%; top: 54.7%; }
   .hot .lbl { display: none; }
   .legend { grid-template-columns: repeat(3, 1fr); }
   .findings li { grid-template-columns: 72px 1fr; }
