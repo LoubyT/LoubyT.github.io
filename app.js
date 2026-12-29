@@ -110,9 +110,9 @@
       var choice = btn.getAttribute("data-choice");
       var fb = document.getElementById("fb1");
       if (choice === "handoff") {
-        fb.textContent = "Yes. I start with the work. The modules come after I know where the handoff fails and what a clean one looks like.";
+        fb.textContent = "That is the move I would choose. I watch one live handoff first, then I draft the course around the moment that broke.";
       } else {
-        fb.textContent = "I would not start there. I watch the handoff first, then build the course around the moment that broke.";
+        fb.textContent = "I would not start from the notes alone. A manager's request is useful. I still watch one live handoff before I draft, so the course covers what actually happened.";
       }
     });
   });
@@ -121,6 +121,11 @@
   if (trim) {
     trim.addEventListener("click", function () {
       if (trim.disabled) return;
+      var wf = document.getElementById("wf");
+      if (wf) wf.classList.add("is-cut");
+      document.querySelectorAll("#wf .badge").forEach(function (badge) {
+        badge.hidden = false;
+      });
       var rows = document.querySelectorAll("#wf .cuttable");
       rows.forEach(function (row, i) {
         setTimeout(function () { row.classList.add("cut"); }, reduce ? 0 : 90 * i);
