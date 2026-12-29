@@ -23,11 +23,12 @@
 
   <main id="stage">
     <section class="intro" id="intro">
-      <img class="intro-bg" src="art/bar-cold.webp" alt="A morning espresso bar with a two-group machine and a grinder">
+      <img class="intro-bg" src="art/bar-cold.webp" alt="A morning espresso bar with a two-group machine, dual gauges, and a grinder">
       <div class="intro-copy">
         <p class="kicker">Visual inspection · about 8 minutes</p>
         <h1>Open the bar</h1>
-        <p>You are opening at Aperture Coffee Roasters, a fictional cafe. The machine has to be ready before the first ticket. Look closely, operate the controls, and make the call from what you can see.</p>
+        <p>You are opening at Aperture Coffee Roasters, a fictional cafe. The machine has to be ready before the first ticket. Operate the controls, read the close-ups, and make the opening call from what you can see.</p>
+        <p class="design-note">Design note. A new opener has to decide whether this bar can take tickets. The job aid states the standard. The photograph holds the evidence. Practice coaches the call. Assessment scores missed faults, false alarms, and the opening decision.</p>
         <div class="mode-row">
           <button type="button" class="btn primary" id="start-practice">Guided practice</button>
           <button type="button" class="btn ghost" id="start-assess">Assessment</button>
@@ -40,7 +41,7 @@
       <div class="work-head">
         <div>
           <p class="kicker" id="mode-label">Guided practice</p>
-          <h2 id="step-title">Walk the bar</h2>
+          <h2 id="step-title" tabindex="-1">Walk the bar</h2>
         </div>
         <p class="progress" id="progress">0 of 6 stations checked</p>
       </div>
@@ -48,8 +49,8 @@
       <div class="layout">
         <div class="bar-col">
           <div class="bar-stage">
-            <img id="room-photo" src="art/bar-cold.webp" alt="Espresso bar with a grinder, group heads, steam wands, drip tray, and a brew gauge. Choose a station to inspect.">
-            <button type="button" class="hot hot-gauge" data-station="gauge" aria-label="Brew gauge"><span class="pin">2</span><span class="lbl">Gauge</span></button>
+            <img id="room-photo" src="art/bar-cold.webp" alt="Espresso bar with a grinder, group heads, steam wands, drip tray, and brew and boiler gauges. Choose a station to inspect.">
+            <button type="button" class="hot hot-gauge" data-station="gauge" aria-label="Gauges"><span class="pin">2</span><span class="lbl">Gauges</span></button>
             <button type="button" class="hot hot-group" data-station="group" aria-label="Group head"><span class="pin">3</span><span class="lbl">Group</span></button>
             <button type="button" class="hot hot-wand" data-station="wand" aria-label="Steam wand"><span class="pin">4</span><span class="lbl">Wand</span></button>
             <button type="button" class="hot hot-tray" data-station="tray" aria-label="Drip tray"><span class="pin">5</span><span class="lbl">Tray</span></button>
@@ -61,7 +62,7 @@
           </button>
           <ol class="legend" aria-label="Stations">
             <li><span>1</span> Power</li>
-            <li><span>2</span> Gauge</li>
+            <li><span>2</span> Gauges</li>
             <li><span>3</span> Group</li>
             <li><span>4</span> Wand</li>
             <li><span>5</span> Tray</li>
@@ -70,27 +71,28 @@
         </div>
 
         <aside class="panel">
-          <p class="guide" id="guide">Open the power panel. Look at the switch and the three lamps.</p>
-          <p class="machine-state">The job aid states the standard. The close-ups show this bar.</p>
+          <p class="guide" id="guide" aria-live="polite">Open the power panel. Switch the machine on, then wait for heat.</p>
+          <p class="machine-state" id="machine-state" aria-live="polite">The machine is cold. Both needles sit at 0.</p>
           <details class="aid">
             <summary>Job aid</summary>
             <ul>
               <li>Power on, then wait for heat. Ready means the POWER and READY lamps are lit, and HEAT is dark.</li>
-              <li>After heat-up, the brew needle should sit between 8 and 10 bar.</li>
-              <li>Purge the group. The gasket and rim should be free of packed coffee oils and grounds.</li>
+              <li>After heat-up, the boiler dial should sit in the green band, 1.0 to 1.5 bar.</li>
+              <li>Purge the group, then read the brew dial. During the flush it should sit in the green band, 8 to 10 bar. At rest, brew pressure sits at 0.</li>
+              <li>After the purge, the gasket and rim should be free of packed coffee oils and grounds.</li>
               <li>Purge the wand. The steel should be free of milk film, drips, and dried milk.</li>
-              <li>The drip tray grate should be visible, not sitting in old coffee.</li>
+              <li>The drip tray grate should be visible, with the tray clear of old coffee.</li>
               <li>Beans stay in the hopper. The counter around the grinder stays clear.</li>
             </ul>
           </details>
           <div class="stations" id="station-list"></div>
           <div class="controls">
-            <button type="button" class="btn" id="act-power">Power on</button>
-            <button type="button" class="btn" id="act-heat">Wait for heat</button>
-            <button type="button" class="btn" id="act-purge">Purge the group</button>
-            <button type="button" class="btn" id="act-steam">Purge the wand</button>
-            <button type="button" class="btn" id="act-tray">Empty the tray</button>
-            <button type="button" class="btn" id="act-clear">Clear the counter</button>
+            <button type="button" class="btn" id="act-power" aria-pressed="false">Power on</button>
+            <button type="button" class="btn" id="act-heat" aria-pressed="false">Wait for heat</button>
+            <button type="button" class="btn" id="act-purge" aria-pressed="false">Purge the group</button>
+            <button type="button" class="btn" id="act-steam" aria-pressed="false">Purge the wand</button>
+            <button type="button" class="btn" id="act-tray" aria-pressed="false">Empty the tray</button>
+            <button type="button" class="btn" id="act-clear" aria-pressed="false">Clear the counter</button>
           </div>
           <div class="final" id="final-box">
             <button type="button" class="btn primary" id="final-call" disabled>Make the opening call</button>
@@ -115,13 +117,13 @@
         <img id="inspect-img" alt="">
       </div>
       <div class="inspect-actions" id="inspect-actions"></div>
-      <p class="inspect-note" id="inspect-note"></p>
+      <p class="inspect-note" id="inspect-note" aria-live="polite"></p>
     </section>
 
     <section class="result" id="result" hidden>
       <div class="result-wrap">
         <p class="kicker" id="result-kicker">Opening call</p>
-        <h2 id="result-title"></h2>
+        <h2 id="result-title" tabindex="-1"></h2>
         <p id="result-lede"></p>
         <div class="score" id="score"></div>
         <ul class="findings" id="findings"></ul>
@@ -137,10 +139,15 @@
   <dialog class="about" id="about">
     <form method="dialog">
       <p class="kicker">About this design</p>
-      <h2>Open the Bar</h2>
-      <p><strong>Audience.</strong> New cafe openers who have watched a shift and now have to decide whether the bar can take tickets.</p>
-      <p><strong>Objective.</strong> Practice looking, zooming, and operating the machine before calling the bar open. The decision comes from the close-up, not from a sentence that names the fault.</p>
-      <p><strong>Design choices.</strong> Practice names where to look and explains after the call. Assessment randomizes the faults and scores missed problems and false alarms. The job aid states the standard. It does not point at tonight's defect.</p>
+      <h2 id="about-title" tabindex="-1">Open the Bar</h2>
+      <p><strong>Problem.</strong> A new opener can finish a checklist and still release a bar that fails a close look. The costly error is a ready call made from habit, before the machine has been operated and the stations have been read.</p>
+      <p><strong>Audience.</strong> Cafe openers who have shadowed a shift and are about to open without a coach beside them. The sample assumes they can run the machine. It trains the judgment that decides whether the bar can take tickets.</p>
+      <p><strong>Needs analysis.</strong> The gap is matching a written standard to what the bar actually shows: the lamps, boiler pressure, brew pressure under a flush, a purged group, a purged wand, the drip tray, and the grinder counter.</p>
+      <p><strong>Performance outcome.</strong> The opener inspects six stations, operates the machine where the standard requires it, and makes an opening call that matches the bar.</p>
+      <p><strong>Why this approach.</strong> The job aid states the standard. It does not name tonight's defect. The learner has to heat the machine, read the boiler dial, flush the group, and read brew pressure under load. Practice names where to look and coaches a miss. Assessment removes the coach, changes the faults, and scores the decision.</p>
+      <p><strong>Tradeoff.</strong> Practice allows another look after a miss, because that stage is for learning the standard. Assessment records the call, because that stage is for independent judgment. A missed fault costs more than a cautious hold, because opening on a bad station is the error that reaches the guest.</p>
+      <p><strong>How success would be measured.</strong> Missed faults, false alarms, and the opening call. On a live rollout, the same measures would be tracked on observed opens, along with time to solo and coach hours per new opener. This sample reports no field results.</p>
+      <p><strong>Scale and coaching.</strong> One visual standard can travel across stores. Coach time can move from repeating the walk-through to reviewing the misses, the false alarms, and the holds.</p>
       <p>Aperture Coffee Roasters is fictional. This is concept sample work, not a brand procedure.</p>
       <button class="btn primary" value="close">Close</button>
     </form>
