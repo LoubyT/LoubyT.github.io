@@ -507,6 +507,7 @@
       var site = siteById(bar.getAttribute("data-site"));
       var subset = compare.filter(function (p) { return p.site === site.id; });
       var ready = subset.filter(function (p) { return p.status === "ready"; }).length;
+      bar.setAttribute("aria-label", site.name + (subset.length ? ", " + pct(ready, subset.length) + "% ready, " + ready + " of " + subset.length : ", no people") + ". Coach: " + site.coach);
       var html = tipHtml(site.name, subset.length ? pct(ready, subset.length) + "% ready, " + ready + " of " + subset.length + ". Coach: " + site.coach + ". Select to focus this site." : "No people in this comparison.");
       bar.addEventListener("mousemove", function (e) { showTip(e, html); });
       bar.addEventListener("mouseleave", hideTip);
@@ -525,7 +526,7 @@
     var missing = subset.length - current;
     var share = pct(current, subset.length);
     var tone = share >= 85 ? "good" : share >= 70 ? "watch" : "risk";
-    return '<button type="button" class="cell ' + tone + (selected ? " is-selected" : "") + '" data-skill="' + skill.id + '" data-role="' + role.id + '">' +
+    return '<button type="button" class="cell ' + tone + (selected ? " is-selected" : "") + '" data-skill="' + skill.id + '" data-role="' + role.id + '" aria-label="' + role.name + ", " + skill.name + ", " + share + "% current, " + missing + " missing of " + subset.length + '">' +
       share + "%<small>" + missing + " missing · n=" + subset.length + "</small></button>";
   }
 
@@ -571,7 +572,7 @@
           var missing = subset.length - current;
           var share = pct(current, subset.length);
           var tone = share >= 85 ? "good" : share >= 70 ? "watch" : "risk";
-          cards += '<button type="button" class="skill-pill ' + tone + (selected ? " is-selected" : "") + '" data-skill="' + skill.id + '" data-role="' + role.id + '">' +
+          cards += '<button type="button" class="skill-pill ' + tone + (selected ? " is-selected" : "") + '" data-skill="' + skill.id + '" data-role="' + role.id + '" aria-label="' + role.name + ", " + skill.name + ", " + share + "% current, " + missing + " missing of " + subset.length + '">' +
             skill.name + "<small>" + share + "% · " + missing + " missing · n=" + subset.length + "</small></button>";
         }
       });
@@ -1066,6 +1067,77 @@
     if (g) showTip({ currentTarget: this, clientX: 0, clientY: 0 }, tipHtml(g.name, (g.days == null ? "Nobody ready" : "Median " + g.days + " days") + ". " + g.n + " ready, " + g.stalled + " not ready."));
   });
   document.getElementById("chart-cohort").addEventListener("blur", hideTip);
+
+  function focusItem(items, index) {
+    if (!items.length) return;
+    var next = Math.max(0, Math.min(items.length - 1, index));
+    items[next].focus();
+  }
+
+  function onLinearKeys(host, selector) {
+    host.addEventListener("keydown", function (e) {
+      var items = Array.prototype.slice.call(host.querySelectorAll(selector));
+      var index = items.indexOf(document.activeElement);
+      if (index < 0) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        e.preventDefault();
+        focusItem(items, index + 1);
+      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        focusItem(items, index - 1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        focusItem(items, 0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        focusItem(items, items.length - 1);
+      }
+    });
+  }
+
+  function matrixRows(host) {
+    if (host.id === "matrix") {
+      return Array.prototype.map.call(host.querySelectorAll("tbody tr"), function (row) {
+        return Array.prototype.slice.call(row.querySelectorAll(".cell"));
+      }).filter(function (row) { return row.length; });
+    }
+    return Array.prototype.map.call(host.querySelectorAll(".role-card"), function (card) {
+      return Array.prototype.slice.call(card.querySelectorAll(".skill-pill"));
+    }).filter(function (row) { return row.length; });
+  }
+
+  function onMatrixKeys(host) {
+    host.addEventListener("keydown", function (e) {
+      var rows = matrixRows(host);
+      var rowIndex = -1;
+      var colIndex = -1;
+      rows.forEach(function (row, r) {
+        var c = row.indexOf(document.activeElement);
+        if (c !== -1) {
+          rowIndex = r;
+          colIndex = c;
+        }
+      });
+      if (rowIndex < 0) return;
+      var nextRow = rowIndex;
+      var nextCol = colIndex;
+      if (e.key === "ArrowRight") nextCol += 1;
+      else if (e.key === "ArrowLeft") nextCol -= 1;
+      else if (e.key === "ArrowDown") nextRow += 1;
+      else if (e.key === "ArrowUp") nextRow -= 1;
+      else if (e.key === "Home") nextCol = 0;
+      else if (e.key === "End") nextCol = rows[rowIndex].length - 1;
+      else return;
+      e.preventDefault();
+      nextRow = Math.max(0, Math.min(rows.length - 1, nextRow));
+      nextCol = Math.max(0, Math.min(rows[nextRow].length - 1, nextCol));
+      rows[nextRow][nextCol].focus();
+    });
+  }
+
+  onLinearKeys(document.getElementById("chart-site"), ".site-bar");
+  onMatrixKeys(document.getElementById("matrix"));
+  onMatrixKeys(document.getElementById("matrix-cards"));
 
   ["site", "role", "cohort", "status"].forEach(function (key) {
     document.getElementById("f-" + key).addEventListener("change", function () {
