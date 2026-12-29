@@ -1,8 +1,8 @@
 (function () {
   var sites = [
-    { id: "east", name: "East clinic", coach: "Priya Shah" },
-    { id: "west", name: "West clinic", coach: "Owen Blake" },
-    { id: "mobile", name: "Mobile team", coach: "Marisol Vega" }
+    { id: "east", name: "East clinic", coach: "Priya Shah", signoffSlots: 4, clinicSlots: 8 },
+    { id: "west", name: "West clinic", coach: "Owen Blake", signoffSlots: 4, clinicSlots: 8 },
+    { id: "mobile", name: "Mobile team", coach: "Marisol Vega", signoffSlots: 3, clinicSlots: 6 }
   ];
   var roles = [
     { id: "coord", name: "Care coordinator", target: 12 },
@@ -63,16 +63,27 @@
     var recertMiss = site.id === "east" ? 0.04 : site.id === "west" ? 0.14 : 0.10;
     if (hash(i * 19 + 8) < recertMiss) certs.recert = false;
 
+    var recertDueIn;
+    if (!certs.recert) {
+      recertDueIn = -(3 + Math.round(hash(i + 41) * 18));
+    } else if (site.id === "west" && hash(i + 43) < 0.30) {
+      recertDueIn = 4 + Math.round(hash(i + 44) * 16);
+    } else if (hash(i + 43) < 0.11) {
+      recertDueIn = 6 + Math.round(hash(i + 44) * 14);
+    } else {
+      recertDueIn = 32 + Math.round(hash(i + 45) * 210);
+    }
+
     var gaps = missingSkills(certs);
     var skillGap = gaps.some(function (skill) { return skill.id !== "recert"; });
-    var slip = (site.id === "west" ? 2 : 0) + (site.id === "mobile" ? 1 : 0) + (cohort.id === "nov" ? 3 : 0) + (cohort.id === "oct" ? 1 : 0);
-    var plannedDays = Math.round(role.target - 1 + hash(i + 19) * 5 + slip);
+    var slip = (site.id === "west" ? 1 : 0) + (site.id === "mobile" ? 1 : 0) + (cohort.id === "nov" ? 1 : 0);
+    var plannedDays = Math.max(role.target - 3, Math.round(role.target - 2 + hash(i + 19) * 4 + slip));
     var signedOff = courseComplete && certs.recert && !skillGap && days >= plannedDays;
     if (signedOff) {
       var hold = 0.08;
-      if (cohort.id === "nov") hold = 0.40;
+      if (cohort.id === "nov") hold = 0.38;
       if (site.id === "west") hold += 0.06;
-      if (role.id === "desk") hold += 0.05;
+      if (role.id === "desk") hold += 0.04;
       if (hash(i + 27) < hold) signedOff = false;
     }
 
@@ -89,7 +100,7 @@
       daysToReady = plannedDays;
       readyWeek = Math.min(12, cohort.startWeek + Math.max(0, Math.ceil(plannedDays / 7) - 1));
     } else if (status === "overdue" && courseComplete && !skillGap && hash(i + 33) > 0.35) {
-      daysToReady = Math.min(days - 7, Math.round(role.target + slip));
+      daysToReady = Math.min(days - 7, plannedDays);
       readyWeek = Math.min(11, cohort.startWeek + Math.max(0, Math.ceil(daysToReady / 7) - 1));
       lapseWeek = 12;
     }
@@ -130,6 +141,7 @@
       signedOff: status === "ready",
       certs: certs,
       missing: gaps.map(function (skill) { return skill.id; }),
+      recertDueIn: recertDueIn,
       history: history,
       path: path,
       readyWeek: readyWeek,
@@ -144,6 +156,7 @@
     cohorts: cohorts,
     skills: skills,
     people: people,
-    asOf: "Week 12 of the sample quarter"
+    asOf: "Week 12 of the sample quarter",
+    recertWindowDays: 21
   };
 })();

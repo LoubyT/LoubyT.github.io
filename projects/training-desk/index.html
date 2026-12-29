@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Training Desk · Readiness briefing</title>
-  <meta name="description" content="A concept training-operations dashboard. Fictional sample data for a fictional care organization. Built to brief staffing readiness, not course completion.">
+  <title>Training Desk · Weekly readiness</title>
+  <meta name="description" content="A concept training-operations desk. Fictional sample data for a fictional care organization. Built for the weekly staffing and coaching decision.">
   <meta name="theme-color" content="#0e141b">
   <meta name="robots" content="noindex">
   <link rel="icon" href="../../icons/favicon.ico" sizes="any">
@@ -25,15 +25,13 @@
 
   <main id="desk" class="wrap">
     <section class="hero">
-      <p class="kicker">Weekly briefing for the training lead · sample quarter · week 12</p>
-      <h1>Readiness is the staffing measure.</h1>
-      <p class="lede" id="lede">Operations cannot staff a shift from course completion. This board shows who can take a full assignment, and what is still holding the rest.</p>
-      <p class="briefing" id="briefing"></p>
-      <p class="measure">Ready to work means the course is complete, every certification is current, and a coach has signed the person off. Course completion is the comparison. Use this board for the weekly staffing decision and the coaching plan.</p>
+      <p class="kicker">Week 12 briefing · sample quarter</p>
+      <h1 id="headline">35 of 72 can take a full assignment</h1>
+      <p class="lede" id="lede">37 people are blocked. West clinic is at 25% ready.</p>
+      <p class="ready-def">Ready means the course is complete, every certification is current, and a coach has signed the person off.</p>
     </section>
 
-    <section class="gap" id="gap" aria-label="Completion versus readiness"></section>
-    <section class="kpis" id="kpis" aria-label="Supporting measures"></section>
+    <section class="metrics" id="metrics" aria-label="This week's decision metrics"></section>
 
     <div class="filter-dock" id="filter-dock">
       <form class="filters" id="filters">
@@ -66,16 +64,17 @@
           <select id="f-status">
             <option value="all">All statuses</option>
             <option value="ready">Ready to work</option>
-            <option value="coaching">In coaching</option>
+            <option value="blocked">Not ready</option>
+            <option value="coaching">Waiting on coach</option>
             <option value="gap">Certification gap</option>
             <option value="overdue">Overdue recert</option>
+            <option value="due">Recert due in 21 days</option>
           </select>
         </label>
         <button type="button" class="btn" id="clear-filters">Clear filters</button>
       </form>
       <div class="chip-row" id="chip-row" hidden></div>
       <p class="filter-note" id="filter-note" aria-live="polite">Showing the full sample set.</p>
-      <p class="compare-note" id="compare-note" hidden>The people list follows the current hold. Site, cohort, and certification charts keep the readiness comparison, so the staffing picture stays readable.</p>
       <div class="empty-banner" id="empty-banner" hidden></div>
     </div>
 
@@ -83,31 +82,57 @@
       <article class="card">
         <div class="card-head">
           <h2>Ready to work, last 12 weeks</h2>
-          <p class="note">Each line is an onboarding cohort. A line starts the week that cohort began. Select a line or a week point to focus that cohort. Arrow keys move along the chart.</p>
+          <p class="note">Select a line or week to focus a cohort.</p>
         </div>
         <div id="chart-trend" class="chart" tabindex="0" role="application" aria-label="Ready to work by cohort over the last 12 weeks. Use arrow keys to inspect points, Enter to focus a cohort."></div>
       </article>
       <article class="card">
         <div class="card-head">
           <h2>Days to ready by cohort</h2>
-          <p class="note" id="cohort-note">Median days from start to coach sign-off, among people who are ready now. Select a bar to focus that cohort. The gold line is the average role target in this comparison.</p>
+          <p class="note" id="cohort-note">Median days from start to coach sign-off, among people who are ready now. People still not ready are counted beside each bar.</p>
         </div>
         <div id="chart-cohort" class="chart" tabindex="0" role="application" aria-label="Median days to ready by cohort. Use arrow keys to move between cohorts, Enter to focus one."></div>
       </article>
     </section>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Ready to work by site</h2>
-        <p class="note">Share of the comparison group who can take a full assignment. Select a bar to focus that site. Other sites stay visible so the gap remains readable.</p>
-      </div>
-      <div id="chart-site" class="chart chart-site"></div>
+    <section class="ops" aria-label="Sites and this week's first moves">
+      <article class="card">
+        <div class="card-head">
+          <h2>Ready by site</h2>
+          <p class="note">Select a site to focus the desk.</p>
+        </div>
+        <div id="chart-site" class="chart-site"></div>
+      </article>
+      <article class="card" id="week-card">
+        <div class="card-head">
+          <h2>This week</h2>
+          <p class="note">The first moves for the current view, ranked by staffing impact.</p>
+        </div>
+        <div id="week-actions"></div>
+      </article>
+    </section>
+
+    <section class="split">
+      <article class="card">
+        <div class="card-head">
+          <h2>Coach capacity this week</h2>
+          <p class="note">Sample planning figures: observed sign-off slots and clinic slots for recert and device checks. Not a live roster.</p>
+        </div>
+        <div id="capacity"></div>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <h2>Recerts due in 21 days</h2>
+          <p class="note">People whose annual recert is still current and expires within three weeks. Open a name to see the rest of the record.</p>
+        </div>
+        <div id="expiring"></div>
+      </article>
     </section>
 
     <section class="card">
       <div class="card-head">
         <h2>Certification matrix</h2>
-        <p class="note">Share of the comparison group whose certification is current. Select a cell to open the people missing it. The count under each percent is how many people are missing that check.</p>
+        <p class="note">Share of the current comparison whose certification is current. Select a cell to open the people missing it.</p>
       </div>
       <ul class="legend-inline" aria-label="Matrix colors">
         <li><i class="swatch good"></i>85% or higher</li>
@@ -120,21 +145,21 @@
       <div class="matrix-cards phone-only" id="matrix-cards"></div>
     </section>
 
-    <section class="split">
+    <section class="split plan-split" id="plan">
       <article class="card">
         <div class="card-head">
-          <h2>Recommended actions</h2>
-          <p class="note">Each action names the hold, the people behind it, and the check that would show the hold is cleared. These are next steps for the current view. The sample does not record completed work or a live result.</p>
+          <h2>Weekly plan</h2>
+          <p class="note">Each item names the owner, the staffing reason, and the check that would close it. The sample does not record completed work.</p>
         </div>
         <div id="actions"></div>
       </article>
       <article class="card">
         <div class="card-head">
           <h2>People</h2>
-          <p class="note">Open a person to see why they are ready or still blocked. On a keyboard, use the arrow keys in the list.</p>
+          <p class="note">Blocked people are listed first. Open a person to see why they are ready or still blocked.</p>
         </div>
         <label class="search">Find a person
-          <input id="people-search" type="search" placeholder="Name, site, or coach" autocomplete="off">
+          <input id="people-search" type="search" placeholder="Name, site, coach, or role" autocomplete="off">
         </label>
         <div class="table-wrap desktop-only">
           <table>
@@ -142,10 +167,10 @@
               <tr>
                 <th>Name</th>
                 <th>Site</th>
-                <th>Role</th>
+                <th>Coach</th>
                 <th>Status</th>
                 <th>Why</th>
-                <th title="Days since start">Days</th>
+                <th title="Days since start / role target">Days / target</th>
               </tr>
             </thead>
             <tbody id="people"></tbody>
@@ -175,12 +200,12 @@
       </div>
       <button type="button" class="btn" id="close-about">Close</button>
     </div>
-    <p><strong>Problem.</strong> A completion report can look healthy while clinic operations still cannot put people on a full assignment. The performance question is who can work independently this week, and what is holding the rest.</p>
-    <p><strong>Needs analysis.</strong> This concept sample assumes three sites, four roles, and three onboarding cohorts. Holds have different causes: an unfinished course, a missing skill check, a lapsed recert, or a wait on coach sign-off. Those causes need different actions, so the board separates them. This is an assumed operating picture for the sample. It is not a live needs study.</p>
+    <p><strong>Problem.</strong> A completion report can look healthy while clinic operations still cannot put people on a full assignment. The weekly question is who can work independently, what is blocking the rest, and where coach time should go.</p>
+    <p><strong>Needs analysis.</strong> This concept sample assumes three sites, four roles, three onboarding cohorts, and one coach per site. Blocks have different causes: an unfinished course, a missing skill check, a lapsed recert, a recert about to expire, or a wait on coach sign-off. Those causes need different actions, so the desk separates them. This is an assumed operating picture for the sample. It is not a live needs study.</p>
     <p><strong>Audience.</strong> The training lead preparing the weekly briefing, the site coaches who own sign-off, and the operations partners who need a staffing picture before they assign a full shift.</p>
-    <p><strong>Why this approach.</strong> One readiness definition ties training to the handoff into independent work. Role targets differ, so days to ready are read against the role, not one clock for every job. Charts keep the site and cohort comparison when a hold is opened, so a filter cannot hide the rest of the staffing picture. Each recommended action names the hold, the people behind it, and the check that would show the hold is cleared.</p>
-    <p><strong>How success would be measured.</strong> Ready-to-work rate, the gap between completion and readiness, median days to ready against the role target, certification currency, and the share of course completers who still cannot work. A cleared hold would show up as people moving to ready. The sample does not report a live result.</p>
-    <p><strong>Tradeoff.</strong> Operations needs people who can take a full assignment. Training holds that assignment until certifications are current and a coach has signed the person off. The board does not score course quality or patient outcomes. It is built for a weekly staffing decision, a recert recovery list, and a coaching plan. A fuller evaluation would add observed job performance after sign-off. Meridian Care and every name on this board are fictional. The numbers are sample data.</p>
+    <p><strong>Why this approach.</strong> One readiness definition ties training to the handoff into independent work. Role targets differ, so days to ready are read against the role. The desk also shows coach load and recerts due in the next 21 days, because a weekly plan fails if the work exceeds the people who can clear it. Charts keep the site and cohort comparison when a group is opened, so a filter cannot hide the rest of the staffing picture.</p>
+    <p><strong>How success would be measured.</strong> Ready-to-work rate, people still blocked after the role target, median days to ready against that target, certification currency, recerts recovered before they lapse, and whether coach sign-off demand fits the week's capacity. A cleared block would show up as people moving to ready. The sample does not report a live result.</p>
+    <p><strong>Tradeoff.</strong> Operations needs people who can take a full assignment. Training holds that assignment until certifications are current and a coach has signed the person off. The desk does not score course quality or patient outcomes. A fuller evaluation would add observed job performance after sign-off. Meridian Care and every name on this desk are fictional. The numbers are sample data.</p>
   </dialog>
 
   <script src="data.js" defer></script>
