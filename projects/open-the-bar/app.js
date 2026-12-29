@@ -17,7 +17,8 @@
     "art/group-unpurged.webp", "art/group-clean.webp", "art/group-dirty.webp",
     "art/wand-unpurged.webp", "art/wand-clean.webp", "art/wand-dirty.webp",
     "art/tray-clean.webp", "art/tray-dirty.webp",
-    "art/grinder-clean.webp", "art/grinder-spill.webp"
+    "art/grinder-clean.webp", "art/grinder-spill.webp",
+    "art/overlay-tray.webp", "art/overlay-beans.webp"
   ];
 
   var state;
@@ -207,6 +208,15 @@
     else guide.textContent = "Call each station from the close-up. Heat, a group flush, and a wand purge are still required before those stations can be ready.";
     document.getElementById("machine-state").textContent = machineStateText();
     document.getElementById("room-photo").src = roomSrc();
+    var trayFault = state.faults.tray && !state.trayEmptied;
+    var beanFault = state.faults.grinder && !state.counterCleared;
+    document.getElementById("overlay-tray").hidden = !trayFault;
+    document.getElementById("overlay-beans").hidden = !beanFault;
+    var roomAlt = "Espresso bar with a grinder, a two-group machine, steam wands, drip tray, and brew and boiler gauges.";
+    if (trayFault) roomAlt += " Old coffee is covering the drip tray grate.";
+    if (beanFault) roomAlt += " Beans are spilled on the counter by the grinder.";
+    roomAlt += " Choose a station to inspect.";
+    document.getElementById("room-photo").alt = roomAlt;
     var stage = document.querySelector(".bar-stage");
     stage.classList.toggle("is-heating", !!state.heating);
     stage.classList.toggle("is-hot", !!state.heated);
@@ -423,6 +433,7 @@
       if (mode === "practice") clearCalls(["grinder"]);
     }
     refreshOpen();
+    if (!openId) paintWork();
   }
 
   function procedureHold(id) {

@@ -64,6 +64,15 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
 .layout { display: grid; grid-template-columns: 1.45fr 0.75fr; gap: 14px; align-items: start; }
 .bar-stage { position: relative; border: 1px solid var(--line); overflow: hidden; background: #120e0b; }
 .bar-stage img { width: 100%; height: auto; display: block; }
+.fault-overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  z-index: 1;
+}
 .power-dock {
   display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center;
   width: 100%; margin-top: 8px; padding: 6px; border: 1px solid var(--line);
@@ -220,6 +229,7 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
     max-width: none;
     height: auto;
   }
+  .fault-overlay { z-index: 1; }
   .hot { width: 44px; height: 44px; min-height: 44px; }
   .hot-gauge { left: 66.2%; top: 12.5%; }
   .hot-group { left: 46.8%; top: 54%; }
