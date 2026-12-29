@@ -4,27 +4,12 @@
 
   var LAST = 5;
   var WORK = 2;
-  var JOB = 4;
   var CONTACT = 5;
   var station = 0;
   var keyboardNav = false;
-  var locked = false;
-  var dragging = false;
-  var pickedUp = false;
-  var plugPos = { x: 0, y: 0 };
-  var plugRot = 0;
-  var lastPointer = null;
-  var plugAnim = 0;
   var suppressClick = false;
   var stations = Array.prototype.slice.call(document.querySelectorAll(".station"));
   var board = document.getElementById("board");
-  var stage = document.getElementById("cable-stage");
-  var plug = document.getElementById("plug");
-  var jack = document.getElementById("jack");
-  var dock = document.getElementById("dock");
-  var pieceA = document.getElementById("piece-a");
-  var pieceB = document.getElementById("piece-b");
-  var cable = document.getElementById("cable");
   var label = document.getElementById("station-label");
   var announce = document.getElementById("station-announce");
 
@@ -82,13 +67,6 @@
       try { heading.focus({ preventScroll: true }); } catch (e) {}
     }
     if (!opts.keepHash) setHash(station);
-    if (station === JOB) {
-      requestAnimationFrame(function () {
-        if (!locked) resetPlug();
-        else seatVisual();
-        drawCable();
-      });
-    }
   }
 
   document.querySelectorAll("[data-go]").forEach(function (btn) {
@@ -138,227 +116,6 @@
       }
     });
   });
-
-  function stagePoint(el, ax, ay) {
-    var s = stage.getBoundingClientRect();
-    var r = el.getBoundingClientRect();
-    return { x: r.left - s.left + r.width * ax, y: r.top - s.top + r.height * ay };
-  }
-  function jackPoint() { return stagePoint(jack, 0.5, 0.18); }
-  function restPoint() {
-    var a = stagePoint(pieceA, 0.5, 1);
-    var b = stagePoint(pieceB, 0.5, 1);
-    var y = Math.max(a.y, b.y) + 36;
-    var jackTop = stagePoint(jack, 0.5, 0).y;
-    var maxY = jackTop - 76 - 36;
-    if (y > maxY) y = Math.max(Math.max(a.y, b.y) + 16, maxY);
-    return { x: (a.x + b.x) / 2, y: y };
-  }
-  function placePlug() {
-    plug.style.left = (plugPos.x - 31) + "px";
-    plug.style.top = plugPos.y + "px";
-    plug.style.transform = "rotate(" + plugRot.toFixed(2) + "deg)";
-  }
-  function cablePath(from, to, sag) {
-    return "M " + from.x + " " + from.y +
-      " C " + from.x + " " + (from.y + sag) + ", " + to.x + " " + (to.y + sag * 0.15) + ", " + to.x + " " + to.y;
-  }
-  function drawCable() {
-    if (!cable || !stage) return;
-    var w = stage.clientWidth;
-    var h = stage.clientHeight;
-    cable.setAttribute("viewBox", "0 0 " + w + " " + h);
-    var a = stagePoint(pieceA, 0.5, 1);
-    var b = stagePoint(pieceB, 0.5, 1);
-    var p = { x: plugPos.x, y: plugPos.y + 8 };
-    var dist = Math.hypot(p.x - (a.x + b.x) / 2, p.y - a.y);
-    var near = nearJack();
-    var sag = locked ? 8 : near ? 16 : 34 + Math.min(70, dist * 0.22);
-    var left = cablePath(a, p, sag);
-    var right = cablePath(b, p, sag);
-    var thick = dragging ? 10 : 9;
-    cable.innerHTML =
-      '<path d="' + left + '" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="16" stroke-linecap="round" transform="translate(0 6)"/>' +
-      '<path d="' + right + '" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="16" stroke-linecap="round" transform="translate(0 6)"/>' +
-      '<path d="' + left + '" fill="none" stroke="#5c4dcc" stroke-width="' + thick + '" stroke-linecap="round"/>' +
-      '<path d="' + right + '" fill="none" stroke="#5c4dcc" stroke-width="' + thick + '" stroke-linecap="round"/>' +
-      '<path d="' + left + '" fill="none" stroke="#d4cbff" stroke-width="2.6" stroke-linecap="round"/>' +
-      '<path d="' + right + '" fill="none" stroke="#d4cbff" stroke-width="2.6" stroke-linecap="round"/>' +
-      '<circle cx="' + a.x + '" cy="' + a.y + '" r="5" fill="#f4f0ff"/>' +
-      '<circle cx="' + b.x + '" cy="' + b.y + '" r="5" fill="#f4f0ff"/>';
-  }
-  function nearJack() {
-    var d = jackPoint();
-    return Math.hypot(plugPos.x - d.x, plugPos.y - d.y) < 68;
-  }
-  function setHot(on) {
-    stage.classList.toggle("is-hot", on && !locked);
-    jack.classList.toggle("hot", on && !locked);
-    dock.classList.toggle("hot", on && !locked);
-  }
-  function animatePlugTo(target, ms, done) {
-    plugAnim += 1;
-    var id = plugAnim;
-    if (reduce || ms <= 0) {
-      plugPos = { x: target.x, y: target.y };
-      plugRot = 0;
-      placePlug();
-      drawCable();
-      if (done) done();
-      return;
-    }
-    var from = { x: plugPos.x, y: plugPos.y, r: plugRot };
-    var start = performance.now();
-    function tick(now) {
-      if (id !== plugAnim) return;
-      var t = Math.min(1, (now - start) / ms);
-      var e = 1 - Math.pow(1 - t, 3);
-      plugPos = {
-        x: from.x + (target.x - from.x) * e,
-        y: from.y + (target.y - from.y) * e
-      };
-      plugRot = from.r * (1 - e);
-      placePlug();
-      drawCable();
-      if (t < 1) requestAnimationFrame(tick);
-      else if (done) done();
-    }
-    requestAnimationFrame(tick);
-  }
-  function resetPlug() {
-    plugRot = 0;
-    plugPos = restPoint();
-    placePlug();
-    drawCable();
-  }
-  function seatVisual() {
-    plugPos = jackPoint();
-    plugRot = 0;
-    placePlug();
-  }
-  function snap() {
-    if (locked) return;
-    locked = true;
-    pickedUp = false;
-    dragging = false;
-    plugAnim += 1;
-    stage.classList.remove("is-dragging", "is-hot");
-    jack.classList.add("locked");
-    jack.classList.remove("hot");
-    plug.classList.add("seated");
-    dock.classList.add("locked");
-    dock.classList.remove("hot");
-    dock.textContent = "Learning design + tool building";
-    document.getElementById("cable-status").textContent = "Cable seated · both pieces parked";
-    document.getElementById("cable-live").textContent = "Cable seated. Learning design and tool building are parked together.";
-    document.getElementById("cable-note").hidden = true;
-    document.getElementById("cable-result").hidden = false;
-    document.getElementById("role-note").hidden = false;
-    var seatBtn = document.getElementById("seat-cable");
-    if (seatBtn) {
-      seatBtn.disabled = true;
-      seatBtn.textContent = "Cable seated";
-    }
-    stage.classList.add("is-parked");
-    requestAnimationFrame(function () {
-      animatePlugTo(jackPoint(), 240, function () {
-        seatVisual();
-        drawCable();
-      });
-    });
-  }
-
-  function pointerOnStage(e) {
-    var s = stage.getBoundingClientRect();
-    var next = {
-      x: clamp(e.clientX - s.left, 24, s.width - 24),
-      y: clamp(e.clientY - s.top - 18, 8, s.height - 70)
-    };
-    if (lastPointer) {
-      var vx = next.x - lastPointer.x;
-      plugRot = clamp(plugRot * 0.55 + vx * 0.35, -14, 14);
-    }
-    lastPointer = next;
-    plugPos = next;
-    placePlug();
-    setHot(nearJack());
-    drawCable();
-    document.getElementById("cable-status").textContent = nearJack()
-      ? "Close to the jack · release to seat"
-      : "Cable in hand · drag to the jack";
-  }
-
-  plug.addEventListener("pointerdown", function (e) {
-    if (locked) return;
-    if (e.button != null && e.button !== 0) return;
-    dragging = true;
-    pickedUp = true;
-    lastPointer = null;
-    plugAnim += 1;
-    stage.classList.add("is-dragging");
-    plug.setPointerCapture(e.pointerId);
-    pointerOnStage(e);
-  });
-  plug.addEventListener("pointermove", function (e) {
-    if (!dragging || locked) return;
-    pointerOnStage(e);
-  });
-  function endDrag() {
-    if (!dragging) return;
-    dragging = false;
-    lastPointer = null;
-    stage.classList.remove("is-dragging");
-    if (nearJack()) snap();
-    else {
-      setHot(false);
-      document.getElementById("cable-status").textContent = "Cable loose · drag the plug";
-      animatePlugTo(restPoint(), 280);
-    }
-  }
-  plug.addEventListener("pointerup", endDrag);
-  plug.addEventListener("pointercancel", endDrag);
-  plug.addEventListener("click", function () {
-    if (locked) return;
-    pickedUp = true;
-    document.getElementById("cable-status").textContent = "Plug picked up · tap the jack";
-  });
-  plug.addEventListener("keydown", function (e) {
-    if (locked) return;
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      snap();
-    }
-    var step = e.shiftKey ? 18 : 10;
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") {
-      e.preventDefault();
-      e.stopPropagation();
-      if (e.key === "ArrowLeft") plugPos.x -= step;
-      if (e.key === "ArrowRight") plugPos.x += step;
-      if (e.key === "ArrowUp") plugPos.y -= step;
-      if (e.key === "ArrowDown") plugPos.y += step;
-      plugRot = 0;
-      placePlug();
-      setHot(nearJack());
-      drawCable();
-      if (nearJack()) document.getElementById("cable-status").textContent = "Close to the jack · press Enter to seat";
-    }
-  });
-  jack.addEventListener("click", function () {
-    if (locked) return;
-    if (pickedUp || document.activeElement === jack) snap();
-    else {
-      pickedUp = true;
-      document.getElementById("cable-status").textContent = "Tap the jack again, or drag the plug in";
-    }
-  });
-  jack.addEventListener("keydown", function (e) {
-    if ((e.key === "Enter" || e.key === " ") && !locked) {
-      e.preventDefault();
-      snap();
-    }
-  });
-  var seatBtn = document.getElementById("seat-cable");
-  if (seatBtn) seatBtn.addEventListener("click", function () { if (!locked) snap(); });
 
   var trim = document.getElementById("trim");
   if (trim) {
@@ -543,7 +300,7 @@
 
   var touch = null;
   function swipeBlocked(target) {
-    return target && target.closest && target.closest(".plug, .jack, input, textarea, .cable-stage");
+    return target && target.closest && target.closest("input, textarea");
   }
   function beginSwipe(x, y, id, kind) {
     touch = { x: x, y: y, id: id, kind: kind };
@@ -593,7 +350,6 @@
   document.addEventListener("keydown", function (e) {
     var tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA") return;
-    if (e.target === plug) return;
     if (e.key === "ArrowRight" || e.key === "PageDown") {
       e.preventDefault();
       go(station + 1);
@@ -609,13 +365,6 @@
     } else if (/^[0-5]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
       go(Number(e.key));
     }
-  });
-
-  window.addEventListener("resize", function () {
-    if (station !== JOB) return;
-    if (!locked) resetPlug();
-    else seatVisual();
-    drawCable();
   });
 
   window.addEventListener("hashchange", function () {
