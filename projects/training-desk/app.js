@@ -988,6 +988,9 @@
     renderHero(rows);
     var caption = document.getElementById("compare-caption");
     caption.hidden = !(groupActive() && rows.length);
+    if (!caption.hidden) {
+      caption.textContent = plural(rows.length, "person is", "people are") + " in this view. The cards still describe the current site, role, and cohort comparison.";
+    }
     var toggle = document.getElementById("filter-toggle");
     if (toggle && !document.getElementById("filter-dock").classList.contains("is-open")) {
       toggle.textContent = bits.length ? "Filter the desk · " + bits.length + " on" : "Filter the desk";
