@@ -2,10 +2,11 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) document.body.classList.add("reduce-motion");
 
-  var LAST = 7;
+  var LAST = 5;
+  var WORK = 4;
+  var CONTACT = 5;
   var station = 0;
   var keyboardNav = false;
-  var choice = "";
   var locked = false;
   var dragging = false;
   var pickedUp = false;
@@ -13,6 +14,7 @@
   var plugRot = 0;
   var lastPointer = null;
   var plugAnim = 0;
+  var suppressClick = false;
   var stations = Array.prototype.slice.call(document.querySelectorAll(".station"));
   var board = document.getElementById("board");
   var stage = document.getElementById("cable-stage");
@@ -29,14 +31,14 @@
 
   function stationFromHash() {
     var h = (location.hash || "").replace("#", "");
-    if (h === "contact") return 7;
+    if (h === "contact") return CONTACT;
     var m = /^station-(\d+)$/.exec(h) || /^s(\d+)$/.exec(h);
     if (m) return clamp(Number(m[1]), 0, LAST);
     return null;
   }
 
   function setHash(n) {
-    var next = n === 7 ? "#contact" : "#station-" + n;
+    var next = n === CONTACT ? "#contact" : "#station-" + n;
     if (location.hash !== next) {
       try { history.replaceState(null, "", next); } catch (e) {}
     }
@@ -55,7 +57,7 @@
         if (!reduce && !opts.silent) {
           if (station < prev) el.classList.add("from-back");
           el.classList.add("is-enter");
-          setTimeout(function () { el.classList.remove("is-enter", "from-back"); }, 300);
+          setTimeout(function () { el.classList.remove("is-enter", "from-back"); }, 340);
         }
         var sc = el.querySelector(".station-scroll");
         if (sc) sc.scrollTop = 0;
@@ -85,7 +87,6 @@
         drawCable();
       });
     }
-    if (station === 7) updateStill();
   }
 
   document.querySelectorAll("[data-go]").forEach(function (btn) {
@@ -108,13 +109,13 @@
   document.querySelectorAll('a[href="#contact"]').forEach(function (a) {
     a.addEventListener("click", function (e) {
       e.preventDefault();
-      go(7);
+      go(CONTACT);
     });
   });
-  document.querySelectorAll('a[href="#station-5"]').forEach(function (a) {
+  document.querySelectorAll('a[href="#station-4"]').forEach(function (a) {
     a.addEventListener("click", function (e) {
       e.preventDefault();
-      go(5);
+      go(WORK);
     });
   });
 
@@ -126,25 +127,15 @@
       });
       btn.classList.add("on");
       btn.setAttribute("aria-pressed", "true");
-      choice = btn.getAttribute("data-choice");
+      var choice = btn.getAttribute("data-choice");
       var fb = document.getElementById("fb1");
       if (choice === "monday") {
         fb.textContent = "Yes. If they still need a walkthrough the next morning, the course did not do its job. That is the bar I hold.";
       } else {
         fb.textContent = "Polish matters. I care about a clean build. If nobody can do the job after, the program spent their time and missed the point.";
       }
-      updateStill();
     });
   });
-
-  function updateStill() {
-    var el = document.getElementById("still-on-board");
-    if (!el) return;
-    var bar = choice === "slides"
-      ? "The bar: polish matters, and people still have to do the job."
-      : "The bar: people who can do the job tomorrow.";
-    el.textContent = bar + " SpaceX now. At EA I led 12 trainers across 5 studios worldwide.";
-  }
 
   function stagePoint(el, ax, ay) {
     var s = stage.getBoundingClientRect();
@@ -261,7 +252,6 @@
     document.getElementById("cable-note").hidden = true;
     document.getElementById("cable-result").hidden = false;
     document.getElementById("role-note").hidden = false;
-    document.getElementById("role-extra").hidden = false;
     var seatBtn = document.getElementById("seat-cable");
     if (seatBtn) {
       seatBtn.disabled = true;
@@ -274,12 +264,6 @@
         drawCable();
       });
     });
-    window.setTimeout(function () {
-      var result = document.getElementById("cable-result");
-      if (result && !result.hidden && window.matchMedia("(max-width: 959px)").matches) {
-        result.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
-      }
-    }, reduce ? 0 : 280);
   }
 
   function pointerOnStage(e) {
@@ -383,7 +367,7 @@
         setTimeout(function () { row.classList.add("cut"); }, reduce ? 0 : 90 * i);
       });
       document.getElementById("kept").hidden = false;
-      document.getElementById("fb3").textContent = "That is the win I look for: fewer steps, the same result, and a process people can actually run.";
+      document.getElementById("fb3").textContent = "Fewer steps, the same result, and a process people can actually run.";
       var note = document.getElementById("cut-note");
       note.querySelector("b").textContent = "What came off";
       note.querySelector("p").textContent = "Meetings about meetings, copied spreadsheets, and font approvals. Those steps are gone.";
@@ -410,7 +394,7 @@
     var prompts = [
       "What name should I use?",
       "What email should I reply to?",
-      "What would you like to talk about?"
+      "What's on your mind?"
     ];
     var answers = ["", "", ""];
     var steps = form.querySelectorAll(".cq-step");
@@ -456,12 +440,12 @@
       if (nextBtn) nextBtn.hidden = n >= steps.length - 1;
       if (sendBtn) sendBtn.hidden = n < steps.length - 1;
       if (speech) speech.textContent = n === 0
-        ? "Send a short note. I will write back."
+        ? "Hey. Tell me a little, one thing at a time. No giant form staring you down."
         : prompts[n];
       rebuildThread();
       updateNote();
       var focusEl = steps[n] && steps[n].querySelector("input, textarea");
-      if (focusEl && station === 7) setTimeout(function () { focusEl.focus(); }, 40);
+      if (focusEl && station === CONTACT) setTimeout(function () { focusEl.focus(); }, 40);
     }
 
     ["name", "email", "message"].forEach(function (id, i) {
@@ -557,7 +541,7 @@
 
   var touch = null;
   function swipeBlocked(target) {
-    return target && target.closest && target.closest(".plug, .jack, input, textarea, button, a");
+    return target && target.closest && target.closest(".plug, .jack, input, textarea, .cable-stage");
   }
   function beginSwipe(x, y, id, kind) {
     touch = { x: x, y: y, id: id, kind: kind };
@@ -567,19 +551,10 @@
     var dx = x - touch.x;
     var dy = y - touch.y;
     touch = null;
-    var sc = document.querySelector(".station.is-on .station-scroll");
-    if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy)) {
+    if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      suppressClick = true;
       go(station + (dx < 0 ? 1 : -1));
-      return;
     }
-    if (Math.abs(dy) < 56 || Math.abs(dy) < Math.abs(dx)) return;
-    if (sc) {
-      var atTop = sc.scrollTop <= 2;
-      var atBot = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2;
-      if (dy < 0 && !atBot) return;
-      if (dy > 0 && !atTop) return;
-    }
-    go(station + (dy < 0 ? 1 : -1));
   }
   board.addEventListener("pointerdown", function (e) {
     if (e.pointerType === "touch" || swipeBlocked(e.target)) return;
@@ -602,6 +577,12 @@
   board.addEventListener("touchcancel", function () {
     if (touch && touch.kind === "touch") touch = null;
   }, { passive: true });
+  document.addEventListener("click", function (e) {
+    if (!suppressClick) return;
+    suppressClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
 
   document.addEventListener("keydown", function () { keyboardNav = true; }, true);
   document.addEventListener("pointerdown", function () { keyboardNav = false; }, true);
@@ -621,8 +602,8 @@
       go(0);
     } else if (e.key === "End") {
       e.preventDefault();
-      go(7);
-    } else if (/^[0-7]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      go(CONTACT);
+    } else if (/^[0-5]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
       go(Number(e.key));
     }
   });
