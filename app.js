@@ -58,7 +58,7 @@
         if (!reduce && !opts.silent) {
           if (station < prev) el.classList.add("from-back");
           el.classList.add("is-enter");
-          setTimeout(function () { el.classList.remove("is-enter", "from-back"); }, 340);
+          setTimeout(function () { el.classList.remove("is-enter", "from-back"); }, 360);
         }
         var sc = el.querySelector(".station-scroll");
         if (sc) sc.scrollTop = 0;
@@ -71,7 +71,8 @@
         btn.classList.toggle("on", Number(btn.getAttribute("data-go")) === station);
       }
     });
-    if (label) label.textContent = "Station " + String(station).padStart(2, "0");
+    var names = ["Welcome", "Experience", "Work", "Approach", "The job", "Contact"];
+    if (label) label.textContent = String(station).padStart(2, "0") + " · " + names[station];
     var heading = document.querySelector(".station.is-on h1, .station.is-on h2");
     if (announce && heading) {
       announce.textContent = "Station " + station + " of " + LAST + ". " + heading.textContent.replace(/\s+/g, " ").trim();
