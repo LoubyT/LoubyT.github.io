@@ -8,6 +8,7 @@
   var trendCursor = { series: 0, week: 11 };
   var cohortCursor = 0;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var showAllPeople = false;
 
   function pct(n, d) { return d ? Math.round((n / d) * 100) : 0; }
   function median(values) {
@@ -31,20 +32,32 @@
     if (status === "overdue") return "Overdue recert";
     return status;
   }
+  function skillGaps(p) {
+    return p.missing.filter(function (id) { return id !== "recert"; }).map(skillName);
+  }
   function why(p) {
     if (p.status === "ready") return "Signed off in " + p.daysToReady + " days";
-    if (!p.courseComplete && p.status !== "overdue" && p.status !== "gap") return "Course not finished";
-    if (p.status === "overdue") return p.lapseWeek ? "Was ready, recert lapsed" : "Annual recert not current";
-    if (p.status === "gap") return "Missing " + p.missing.filter(function (id) { return id !== "recert"; }).map(skillName).join(", ");
-    if (p.days > p.target) return "Past the " + p.target + "-day target";
-    return "Waiting on coach sign-off";
+    var holds = [];
+    if (!p.courseComplete) holds.push("Course not finished");
+    if (!p.certs.recert) holds.push(p.lapseWeek ? "Was ready, recert lapsed" : "Annual recert not current");
+    if (skillGaps(p).length) holds.push("Missing " + skillGaps(p).join(", "));
+    if (p.status === "coaching") holds.push(p.days > p.target ? "Past the " + p.target + "-day target" : "Waiting on coach sign-off");
+    return holds.join(". ") || "Waiting on coach sign-off";
   }
   function nextStep(p) {
     if (p.status === "ready") return "Cleared for a full assignment. Keep the annual recert on the calendar.";
-    if (!p.courseComplete) return "Finish the core course, then book the remaining checks with " + p.coach + ".";
-    if (p.status === "overdue") return "Schedule the annual recert with " + p.coach + " before the next independent shift.";
-    if (p.status === "gap") return "Complete " + p.missing.filter(function (id) { return id !== "recert"; }).map(skillName).join(" and ") + " with " + p.coach + ".";
-    return "Book an observed shift with " + p.coach + " and sign off when the work is independent.";
+    var steps = [];
+    if (!p.courseComplete) steps.push("finish the core course");
+    if (!p.certs.recert) steps.push("bring the annual recert current");
+    if (skillGaps(p).length) steps.push("complete " + skillGaps(p).join(" and "));
+    if (p.status === "coaching" || steps.length) steps.push("book an observed shift with " + p.coach);
+    return "To return this person to a full assignment, " + steps.join(", then ") + ".";
+  }
+  function holdActive() {
+    return filters.status !== "all" || !!filters.skill || !!filters.story;
+  }
+  function compareRows(except) {
+    return rowsFor(Object.assign({ status: true, skill: true, story: true }, except || {}));
   }
 
   function matches(p, except) {
@@ -106,6 +119,7 @@
   function clearFilters() {
     filters = { site: "all", role: "all", cohort: "all", status: "all", skill: null, story: null };
     search = "";
+    showAllPeople = false;
     document.getElementById("people-search").value = "";
     syncControls();
     var person = document.getElementById("person");
@@ -188,12 +202,18 @@
       return;
     }
     lede.textContent = complete + " of " + rows.length + " people finished the course. " + ready + " can take a full assignment.";
-    var site = worstSite(rowsFor({ site: true }));
-    var skill = worstSkill(rows);
+    var compare = compareRows({ site: true });
+    var site = worstSite(compare);
+    var skill = worstSkill(holdActive() ? compareRows() : rows);
     var bits = [];
-    bits.push(plural(held, "person", "people") + " finished the course and still cannot work.");
-    if (site && filters.site === "all") bits.push(site.name + " is the lowest site at " + pct(site.ready, site.n) + "% ready.");
-    if (skill && skill.missing) bits.push(skill.name + " is the widest certification hole, with " + plural(skill.missing, "person", "people") + " missing it.");
+    if (holdActive()) {
+      bits.push("This view is a hold list: " + plural(rows.length, "person", "people") + " who cannot take a full assignment.");
+      bits.push("The charts keep the readiness comparison for the current site, role, and cohort.");
+    } else {
+      bits.push("This week's briefing: " + plural(held, "person", "people") + " finished the course and still cannot work.");
+      if (site && filters.site === "all") bits.push("Start with " + site.name + " at " + pct(site.ready, site.n) + "% ready.");
+      if (skill && skill.missing) bits.push(skill.name + " is the widest certification gap, with " + plural(skill.missing, "person", "people") + " missing it.");
+    }
     briefing.textContent = bits.join(" ");
   }
 
@@ -207,10 +227,11 @@
     var complete = rows.filter(function (p) { return p.courseComplete; }).length;
     var held = rows.filter(function (p) { return p.courseComplete && p.status !== "ready"; }).length;
     var gap = pct(complete, rows.length) - pct(ready, rows.length);
+    var hold = holdActive();
     host.innerHTML =
-      '<article class="gap-card ready"><b>' + pct(ready, rows.length) + '%</b><span>Ready to work</span><p>' + ready + " of " + rows.length + " can take a full assignment without a coach.</p></article>" +
-      '<article class="gap-card complete"><b>' + pct(complete, rows.length) + '%</b><span>Course complete</span><p>' + complete + " of " + rows.length + " finished the core course.</p></article>" +
-      '<button type="button" class="gap-card delta" id="open-held"><b>' + gap + ' pts</b><span>Completion ahead of readiness</span><p>' + plural(held, "person", "people") + " finished the course and still cannot work. Select to open that group.</p></button>";
+      '<article class="gap-card ready"><b>' + pct(ready, rows.length) + '%</b><span>' + (hold ? "Ready in this hold" : "Ready to work") + '</span><p>' + ready + " of " + rows.length + " can take a full assignment without a coach.</p></article>" +
+      '<article class="gap-card complete"><b>' + pct(complete, rows.length) + '%</b><span>' + (hold ? "Course complete in this hold" : "Course complete") + '</span><p>' + complete + " of " + rows.length + " finished the core course.</p></article>" +
+      '<button type="button" class="gap-card delta" id="open-held"><b>' + (hold ? rows.length : gap + " pts") + '</b><span>' + (hold ? "People in this hold" : "Completion ahead of readiness") + '</span><p>' + plural(held, "person", "people") + " finished the course and still cannot work. Select to open that group.</p></button>";
     var heldBtn = document.getElementById("open-held");
     if (heldBtn) heldBtn.addEventListener("click", function () {
       filters.story = "held";
@@ -243,7 +264,7 @@
 
   function renderTrend(rows) {
     var host = document.getElementById("chart-trend");
-    var compare = rowsFor({ cohort: true });
+    var compare = compareRows({ cohort: true });
     if (!compare.length) {
       host.innerHTML = emptyBlock("No people remain for this comparison.");
       bindEmpty(host);
@@ -330,7 +351,7 @@
 
   function renderCohorts() {
     var host = document.getElementById("chart-cohort");
-    var compare = rowsFor({ cohort: true });
+    var compare = compareRows({ cohort: true });
     if (!compare.length) {
       host.innerHTML = emptyBlock("No people remain for this comparison.");
       bindEmpty(host);
@@ -397,7 +418,7 @@
 
   function renderSites() {
     var host = document.getElementById("chart-site");
-    var compare = rowsFor({ site: true });
+    var compare = compareRows({ site: true });
     if (!compare.length) {
       host.innerHTML = emptyBlock("No people remain for this comparison.");
       bindEmpty(host);
@@ -438,7 +459,7 @@
     var share = pct(current, subset.length);
     var tone = share >= 85 ? "good" : share >= 70 ? "watch" : "risk";
     return '<button type="button" class="cell ' + tone + (selected ? " is-selected" : "") + '" data-skill="' + skill.id + '" data-role="' + role.id + '">' +
-      share + "%<small>" + missing + " missing</small></button>";
+      share + "%<small>" + missing + " missing · n=" + subset.length + "</small></button>";
   }
 
   function bindMatrixButtons(root, compare) {
@@ -467,7 +488,7 @@
   }
 
   function renderMatrix() {
-    var compare = rowsFor({ role: true, skill: true });
+    var compare = compareRows({ role: true, skill: true });
     var html = "<thead><tr><th>Role</th>";
     data.skills.forEach(function (s) { html += "<th>" + s.name + "</th>"; });
     html += "</tr></thead><tbody>";
@@ -486,7 +507,7 @@
           var share = pct(current, subset.length);
           var tone = share >= 85 ? "good" : share >= 70 ? "watch" : "risk";
           cards += '<button type="button" class="skill-pill ' + tone + (selected ? " is-selected" : "") + '" data-skill="' + skill.id + '" data-role="' + role.id + '">' +
-            skill.name + "<small>" + share + "% · " + missing + " missing</small></button>";
+            skill.name + "<small>" + share + "% · " + missing + " missing · n=" + subset.length + "</small></button>";
         }
       });
       html += "</tr>";
@@ -524,6 +545,8 @@
     }
     body.innerHTML = "";
     cards.innerHTML = "";
+    var phoneCap = window.innerWidth < 860 && !showAllPeople && !search.trim() && list.length > 8;
+    var cardList = phoneCap ? list.slice(0, 8) : list;
     list.forEach(function (p, index) {
       var tr = document.createElement("tr");
       tr.className = "people-row";
@@ -532,18 +555,30 @@
       tr.addEventListener("click", function () { openPerson(p, tr); });
       tr.addEventListener("keydown", function (e) { onPeopleKey(e, body, index, list); });
       body.appendChild(tr);
-
+    });
+    cardList.forEach(function (p, index) {
       var card = document.createElement("button");
       card.type = "button";
       card.className = "person-card";
       card.setAttribute("role", "listitem");
       card.tabIndex = index === 0 ? 0 : -1;
       card.innerHTML = "<strong>" + p.name + "</strong><span>" + p.roleName + " · " + p.siteName + " · " + p.cohortName + "</span>" +
-        '<span class="status-pill ' + p.status + '">' + labelStatus(p.status) + "</span><span>" + why(p) + "</span>";
+        '<span class="status-pill ' + p.status + '">' + labelStatus(p.status) + '</span><span class="why-line">' + why(p) + "</span>";
       card.addEventListener("click", function () { openPerson(p, card); });
-      card.addEventListener("keydown", function (e) { onPeopleKey(e, cards, index, list); });
+      card.addEventListener("keydown", function (e) { onPeopleKey(e, cards, index, cardList); });
       cards.appendChild(card);
     });
+    if (phoneCap) {
+      var more = document.createElement("button");
+      more.type = "button";
+      more.className = "btn";
+      more.textContent = "Show all " + list.length + " people";
+      more.addEventListener("click", function () {
+        showAllPeople = true;
+        renderPeople(filtered());
+      });
+      cards.appendChild(more);
+    }
   }
 
   function onPeopleKey(e, host, index, list) {
@@ -579,29 +614,29 @@
     var slow = rows.filter(function (p) { return p.status === "coaching" && p.days > p.target; });
     var html = "";
     if (held.length && filters.story !== "held") {
-      html += action("Open the completion gap", plural(held.length, "person", "people") + " finished the course and still cannot take a full assignment.", { id: "held", active: false });
+      html += action("Review the completion gap", plural(held.length, "person", "people") + " finished the course and still cannot take a full assignment. The intended result is those people moving to ready, not another completion count.", { id: "held", active: false });
     }
     if (overdue.length && filters.status !== "overdue") {
-      html += action("Clear overdue recerts", plural(overdue.length, "person", "people") + " cannot take a full assignment until the annual recert is current.", { id: "overdue" });
+      html += action("Recover overdue recerts", plural(overdue.length, "person", "people") + " cannot take a full assignment until the annual recert is current. Hold independent work until that check is current. The intended result is a current recert and a return to ready.", { id: "overdue" });
     }
     if (deviceHole.length && filters.skill !== "device") {
-      var site = holeSite(rowsFor({ site: true, skill: true }), "device");
+      var site = holeSite(compareRows({ site: true }), "device");
       var siteNote = site && site.missing && filters.site === "all" ? " The heaviest gap is " + site.name + " (" + site.missing + ")." : "";
-      html += action("Run a device-check clinic", plural(deviceHole.length, "person", "people") + " in this view are missing a current device check." + siteNote, { id: "device" });
+      html += action("Run a device-check clinic", plural(deviceHole.length, "person", "people") + (deviceHole.length === 1 ? " is" : " are") + " missing a current device check." + siteNote + " The intended result is a current device check and a coach sign-off.", { id: "device" });
     }
     if (slow.length && filters.status !== "coaching") {
-      html += action("Pair coaches to slow starts", plural(slow.length, "person", "people") + " have current certifications, are past the role target, and still need a coach sign-off.", { id: "coaching" });
+      html += action("Assign coach time past the role target", plural(slow.length, "person", "people") + (slow.length === 1 ? " has" : " have") + " current certifications, " + (slow.length === 1 ? "is" : "are") + " past the role target, and still need a coach sign-off. The intended result is an observed shift and a sign-off, not more course time.", { id: "coaching" });
     }
     if (filters.site === "all" && filters.status === "all" && !filters.skill && !filters.story) {
       var west = rowsFor({ site: true, status: true, skill: true, story: true }).filter(function (p) { return p.site === "west"; });
       if (west.length) {
         var westReady = west.filter(function (p) { return p.status === "ready"; }).length;
         if (pct(westReady, west.length) <= 35) {
-          html += action("Brief West clinic first", "West clinic is at " + pct(westReady, west.length) + "% ready. Device check and recert are the two holds.", { id: "west" });
+          html += action("Brief West clinic first", "West clinic is at " + pct(westReady, west.length) + "% ready. Device check and recert are the two holds. Brief that site before treating the overall ready-to-work rate as the operating picture.", { id: "west" });
         }
       }
     }
-    if (!html) html = action("Hold the current plan", "This view is inside the ready-to-work band. Keep the weekly check on overdue recerts and coach sign-off.");
+    if (!html) html = action("Hold the current plan", "This view is inside the ready-to-work band. Keep the weekly check on overdue recerts and coach sign-off. The measure remains ready to work, and course completion stays the comparison.");
     host.innerHTML = html;
     host.querySelectorAll(".action[data-jump]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -628,6 +663,12 @@
     }).join("");
     return '<svg class="spark" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Weekly ready-to-work history for ' + person.name + '">' + bars + "</svg>";
   }
+  function pathNote(p) {
+    if (p.status === "ready") return "Signed off in week " + p.readyWeek + " and held ready through week 12.";
+    if (p.lapseWeek) return "Was ready, then the annual recert lapsed in week " + p.lapseWeek + ". Day " + p.days + " since start, against a " + p.target + "-day role target.";
+    if (p.days > p.target) return "Still not ready at week 12. Day " + p.days + " since start, past the " + p.target + "-day role target.";
+    return "Still in training at week 12. Day " + p.days + " of a " + p.target + "-day role target.";
+  }
 
   function openPerson(p, source) {
     lastFocus = source || document.activeElement;
@@ -647,10 +688,11 @@
       "<p>Coach: " + p.coach + "</p>" +
       '<p class="next-step"><strong>Next step.</strong> ' + nextStep(p) + "</p>" +
       '<div class="chips">' + chips + "</div>" +
-      '<p class="note">Weekly path. Gray is in training, teal is ready, coral is a lapsed recert, and a short mark is before the start week.</p>' +
+      '<p class="note">' + pathNote(p) + " Gray is in training, teal is ready, coral is a lapsed recert, and a short mark is before the start week.</p>" +
       sparkline(p);
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
+    dialog.scrollTop = 0;
     document.getElementById("close-person").focus();
   }
 
@@ -674,6 +716,8 @@
     document.getElementById("filter-note").textContent = rows.length
       ? plural(rows.length, "person", "people") + (bits.length ? " · " + bits.map(function (b) { return b.label; }).join(" · ") : " · full sample set")
       : "0 people · " + (bits.length ? bits.map(function (b) { return b.label; }).join(" · ") : "no matching sample");
+    var compareNote = document.getElementById("compare-note");
+    compareNote.hidden = !holdActive() || !rows.length;
     var banner = document.getElementById("empty-banner");
     if (!rows.length && bits.length) {
       banner.hidden = false;
@@ -709,9 +753,9 @@
       }
     }
     if (!point) return;
-    var svg = host.querySelector("svg");
-    var box = svg.getBoundingClientRect();
-    showTip({ clientX: box.left + box.width * 0.5, clientY: box.top + 24, currentTarget: host }, tipHtml(item.name + " · week " + point.week, point.ready + "% ready, " + point.count + " of " + point.n));
+    var hit = host.querySelector('.trend-hit[data-series="' + trendCursor.series + '"][data-week="' + trendCursor.week + '"]');
+    var box = (hit || host).getBoundingClientRect();
+    showTip({ clientX: box.left + box.width / 2, clientY: box.top, currentTarget: hit || host }, tipHtml(item.name + " · week " + point.week, point.ready + "% ready, " + point.count + " of " + point.n));
   }
 
   document.getElementById("chart-trend").addEventListener("keydown", function (e) {
@@ -754,6 +798,7 @@
   document.getElementById("clear-filters").addEventListener("click", clearFilters);
   document.getElementById("people-search").addEventListener("input", function () {
     search = this.value;
+    showAllPeople = false;
     renderPeople(filtered());
   });
   document.getElementById("close-person").addEventListener("click", function () {
@@ -766,7 +811,16 @@
     if (e.target === this) this.close();
   });
   document.getElementById("open-about").addEventListener("click", function () {
-    document.getElementById("about").showModal();
+    var about = document.getElementById("about");
+    about.showModal();
+    about.scrollTop = 0;
+    document.getElementById("close-about").focus();
+  });
+  document.getElementById("close-about").addEventListener("click", function () {
+    document.getElementById("about").close();
+  });
+  document.getElementById("about").addEventListener("click", function (e) {
+    if (e.target === this) this.close();
   });
   window.addEventListener("scroll", hideTip, { passive: true });
   var resizeTimer = null;

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Training Desk · Concept dashboard</title>
-  <meta name="description" content="A training operations dashboard with fictional sample data for a fictional care organization. Concept sample for a portfolio.">
+  <title>Training Desk · Readiness briefing</title>
+  <meta name="description" content="A concept training-operations dashboard. Fictional sample data for a fictional care organization. Built to brief staffing readiness, not course completion.">
   <meta name="theme-color" content="#0e141b">
   <meta name="robots" content="noindex">
   <link rel="icon" href="../../icons/favicon.ico" sizes="any">
@@ -25,10 +25,11 @@
 
   <main id="desk" class="wrap">
     <section class="hero">
-      <p class="kicker">For the training lead · sample quarter · week 12</p>
-      <h1>Ready to work is the story.</h1>
-      <p class="lede" id="lede">Course completion can look healthy while people are still waiting on a certification or a coach sign-off.</p>
+      <p class="kicker">Weekly briefing for the training lead · sample quarter · week 12</p>
+      <h1>Readiness is the staffing measure.</h1>
+      <p class="lede" id="lede">Operations cannot staff a shift from course completion. This board shows who can take a full assignment, and what is still holding the rest.</p>
       <p class="briefing" id="briefing"></p>
+      <p class="measure">Ready to work means the course is complete, every certification is current, and a coach has signed the person off. Course completion is the comparison. The design is intended to support a weekly staffing decision and a coaching plan.</p>
     </section>
 
     <section class="gap" id="gap" aria-label="Completion versus readiness"></section>
@@ -74,6 +75,7 @@
       </form>
       <div class="chip-row" id="chip-row" hidden></div>
       <p class="filter-note" id="filter-note" aria-live="polite">Showing the full sample set.</p>
+      <p class="compare-note" id="compare-note" hidden>The people list follows the current hold. Site, cohort, and certification charts keep the readiness comparison, so the staffing picture stays readable.</p>
       <div class="empty-banner" id="empty-banner" hidden></div>
     </div>
 
@@ -81,14 +83,14 @@
       <article class="card">
         <div class="card-head">
           <h2>Ready to work, last 12 weeks</h2>
-          <p class="note">Each line is a cohort. A line starts the week that cohort began. Select a line or a week point to focus that cohort. Arrow keys move along the chart.</p>
+          <p class="note">Each line is an onboarding cohort. A line starts the week that cohort began. Select a line or a week point to focus that cohort. Arrow keys move along the chart.</p>
         </div>
         <div id="chart-trend" class="chart" tabindex="0" role="application" aria-label="Ready to work by cohort over the last 12 weeks. Use arrow keys to inspect points, Enter to focus a cohort."></div>
       </article>
       <article class="card">
         <div class="card-head">
           <h2>Days to ready by cohort</h2>
-          <p class="note">Median days from start to ready, among people who are ready now. Select a bar to focus that cohort. The gold line is the average role target in this comparison.</p>
+          <p class="note">Median days from start to coach sign-off, among people who are ready now. Select a bar to focus that cohort. The gold line is the average role target in this comparison.</p>
         </div>
         <div id="chart-cohort" class="chart" tabindex="0" role="application" aria-label="Median days to ready by cohort. Use arrow keys to move between cohorts, Enter to focus one."></div>
       </article>
@@ -122,7 +124,7 @@
       <article class="card">
         <div class="card-head">
           <h2>Recommended actions</h2>
-          <p class="note">These follow the current view. Select one to focus the people behind it.</p>
+          <p class="note">Each action names the hold, the people behind it, and the check that would show the hold is cleared. These are intended next steps for the current view, not a record of completed work.</p>
         </div>
         <div id="actions"></div>
       </article>
@@ -165,16 +167,20 @@
   <div class="tooltip" id="tooltip" hidden role="tooltip"></div>
   <div class="sr-only" id="live" aria-live="polite"></div>
 
-  <dialog class="about" id="about">
-    <form method="dialog">
-      <p class="kicker">About this design</p>
-      <h2>Training Desk</h2>
-      <p><strong>Audience.</strong> A training lead who has to brief operations on who can work, not only who finished a course.</p>
-      <p><strong>Objective.</strong> Find the cohort or site where readiness is lagging, see which certification is the hole, and open the people behind the average.</p>
-      <p><strong>Design choices.</strong> The board leads with the gap between course completion and ready-to-work. Ready means the course is complete, every certification is current, and a coach has signed the person off. Status separates coaching, a skill gap, and an overdue recert. Charts keep comparison context when you focus a site or cohort, and recommended actions follow the current view.</p>
-      <p>Meridian Care and every name on this board are fictional. The numbers are sample data.</p>
-      <button class="btn" value="close">Close</button>
-    </form>
+  <dialog class="about" id="about" aria-labelledby="about-title">
+    <div class="drill-head">
+      <div>
+        <p class="kicker">About this design</p>
+        <h2 id="about-title">Training Desk</h2>
+      </div>
+      <button type="button" class="btn" id="close-about">Close</button>
+    </div>
+    <p><strong>Problem.</strong> A completion report can look healthy while clinic operations still cannot put people on a full assignment. The performance question is who can work independently this week, and what is blocking the rest.</p>
+    <p><strong>Needs analysis.</strong> The sample covers three sites, four roles, and three onboarding cohorts. Holds fall into different causes: an unfinished course, a missing skill check, a lapsed recert, or a wait on coach sign-off. Those causes need different actions, so the board separates them instead of reporting one completion rate.</p>
+    <p><strong>Audience.</strong> The training lead preparing the weekly briefing, the site coaches who own sign-off, and the operations partners who need a staffing picture.</p>
+    <p><strong>Why this approach.</strong> One readiness definition ties training to the handoff into independent work. Charts keep the site and cohort comparison when a hold is opened, so a filter cannot hide the rest of the staffing picture. Recommended actions name the hold, the people, and the check that would show the hold is cleared.</p>
+    <p><strong>How success would be measured.</strong> Ready-to-work rate, the gap between completion and readiness, median days to ready against the role target, certification currency, and the share of course completers who still cannot work. A cleared hold is intended to show up as people moving to ready, not as another completion count.</p>
+    <p><strong>Tradeoff.</strong> The board does not score course quality or patient outcomes. It is built for a weekly staffing decision, a recert recovery list, and a coaching plan. A fuller evaluation would add observed job performance after sign-off. Meridian Care and every name on this board are fictional. The numbers are sample data.</p>
   </dialog>
 
   <script src="data.js" defer></script>

@@ -85,6 +85,7 @@ h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
 h2 { font-size: 1.05rem; }
 h3 { font-size: 0.95rem; }
 .lede { max-width: 46rem; color: #d5dee6; margin: 0 0 10px; }
+.measure { max-width: 50rem; margin: 0 0 14px; color: var(--mute); font-size: 0.9rem; }
 .briefing {
   max-width: 50rem; margin: 0 0 16px; padding: 12px 14px;
   background: rgba(61, 190, 176, 0.08); border-left: 3px solid var(--teal); color: #e8eef4;
@@ -110,8 +111,7 @@ button.gap-card:hover, button.gap-card:focus-visible { border-color: var(--gold)
 .kpi { padding: 12px; }
 .kpi b { display: block; font-size: 1.45rem; font-family: var(--mono); }
 .filter-dock {
-  position: sticky; top: 61px; z-index: 5; margin: 0 0 12px;
-  padding: 8px 0 4px; background: linear-gradient(var(--bg) 70%, rgba(14, 20, 27, 0.92));
+  position: static; margin: 0 0 12px; padding: 0;
 }
 .filters {
   display: flex; flex-wrap: wrap; gap: 10px; align-items: end;
@@ -131,6 +131,7 @@ select, .btn, input[type="search"] {
 }
 .chip-btn span { color: var(--gold); margin-left: 6px; }
 .filter-note { margin: 8px 0 0; text-transform: none; letter-spacing: 0; }
+.compare-note { margin: 8px 0 0; color: #d5dee6; font-size: 0.9rem; }
 .empty-banner {
   margin-top: 8px; padding: 10px 12px; border: 1px solid var(--gold); background: #1b2733;
 }
@@ -204,6 +205,7 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line
 }
 .person-card strong { display: block; }
 .person-card span { color: var(--mute); font-size: 0.86rem; }
+.person-card .why-line { display: block; margin-top: 4px; }
 .status-pill {
   display: inline-block; margin-top: 6px; padding: 2px 8px; font-size: 0.78rem; font-weight: 700;
 }
@@ -215,7 +217,7 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line
 .empty { color: var(--mute); margin: 24px 0; }
 .empty-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.chip { border: 1px solid var(--line); padding: 6px 8px; font-size: 0.82rem; }
+.chip { display: inline-flex; width: auto; max-width: 100%; border: 1px solid var(--line); padding: 6px 8px; font-size: 0.82rem; }
 .chip.ok { border-color: #3dbeb0; color: #b7f0e8; }
 .chip.gap { border-color: #e07a6a; color: #f3c2ba; }
 .people-row { cursor: pointer; }
@@ -232,7 +234,8 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
 .spark { width: min(360px, 100%); height: auto; display: block; margin-top: 8px; }
 .drill-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 .person, .about {
-  width: min(580px, calc(100% - 24px)); color: var(--ink); padding: 18px; box-shadow: var(--shadow);
+  width: min(640px, calc(100% - 24px)); color: var(--ink); padding: 18px; box-shadow: var(--shadow);
+  max-height: min(88vh, 760px); overflow: auto;
 }
 .person::backdrop, .about::backdrop { background: rgba(0, 0, 0, 0.62); }
 .why {
@@ -256,13 +259,20 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
     position: static; align-items: center; padding: 6px 12px; gap: 4px 10px;
   }
   .brand { display: none; }
-  .top-actions { width: auto; margin-left: auto; justify-content: flex-end; align-items: center; }
-  .concept { text-align: right; max-width: none; line-height: 1.2; font-size: 0.68rem; }
+  .top-actions { width: auto; max-width: 100%; margin-left: auto; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+  .concept { text-align: right; max-width: 100%; line-height: 1.2; font-size: 0.68rem; white-space: normal; }
   .wrap { padding: 12px 12px 40px; }
   h1 { font-size: 1.7rem; }
   .lede, .briefing { font-size: 0.95rem; }
   .briefing { margin-bottom: 10px; padding: 10px 12px; }
   .filter-dock { position: static; padding-top: 0; background: none; }
+  .chip-row, .filter-note, .compare-note {
+    position: sticky; top: 0; z-index: 4; background: var(--bg); padding: 6px 0;
+  }
+  .measure { font-size: 0.84rem; }
+  .legend-btn, .chip-btn { min-height: 44px; }
+  .concept { font-size: 0.72rem; letter-spacing: 0.04em; }
+  .about-link { white-space: nowrap; }
   .gap { grid-template-columns: 1fr 1fr; }
   .gap-card { min-height: 0; padding: 12px; }
   .gap-card p { display: none; }
