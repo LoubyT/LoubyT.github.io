@@ -109,10 +109,10 @@
       btn.setAttribute("aria-pressed", "true");
       var choice = btn.getAttribute("data-choice");
       var fb = document.getElementById("fb1");
-      if (choice === "monday") {
-        fb.textContent = "Yes. If they still need a walkthrough the next morning, the course did not do its job. That is the bar I hold.";
+      if (choice === "handoff") {
+        fb.textContent = "Yes. I start with the work. The modules come after I know where the handoff fails and what a clean one looks like.";
       } else {
-        fb.textContent = "Polish matters. I care about a clean build. If nobody can do the job after, the program spent their time and missed the point.";
+        fb.textContent = "I would not start there. I watch the handoff first, then build the course around the moment that broke.";
       }
     });
   });
