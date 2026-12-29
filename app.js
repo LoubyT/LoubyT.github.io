@@ -10,6 +10,9 @@
   var dragging = false;
   var pickedUp = false;
   var plugPos = { x: 0, y: 0 };
+  var plugRot = 0;
+  var lastPointer = null;
+  var plugAnim = 0;
   var stations = Array.prototype.slice.call(document.querySelectorAll(".station"));
   var board = document.getElementById("board");
   var stage = document.getElementById("cable-stage");
@@ -41,16 +44,18 @@
 
   function go(n, opts) {
     opts = opts || {};
+    var prev = station;
     station = clamp(Number(n), 0, LAST);
     stations.forEach(function (el) {
       var on = Number(el.getAttribute("data-s")) === station;
       el.classList.toggle("is-on", on);
-      el.classList.remove("is-enter");
+      el.classList.remove("is-enter", "from-back");
       if (on) {
         el.removeAttribute("hidden");
         if (!reduce && !opts.silent) {
+          if (station < prev) el.classList.add("from-back");
           el.classList.add("is-enter");
-          setTimeout(function () { el.classList.remove("is-enter"); }, 300);
+          setTimeout(function () { el.classList.remove("is-enter", "from-back"); }, 300);
         }
         var sc = el.querySelector(".station-scroll");
         if (sc) sc.scrollTop = 0;
@@ -73,7 +78,6 @@
       try { heading.focus({ preventScroll: true }); } catch (e) {}
     }
     if (!opts.keepHash) setHash(station);
-    if (station === 0) requestAnimationFrame(drawPreviewCable);
     if (station === 2) {
       requestAnimationFrame(function () {
         if (!locked) resetPlug();
@@ -107,8 +111,13 @@
       go(7);
     });
   });
+  document.querySelectorAll('a[href="#station-5"]').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      go(5);
+    });
+  });
 
-  // Choice
   document.querySelectorAll("[data-choice]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       document.querySelectorAll("[data-choice]").forEach(function (b) {
@@ -120,9 +129,9 @@
       choice = btn.getAttribute("data-choice");
       var fb = document.getElementById("fb1");
       if (choice === "monday") {
-        fb.textContent = "Yep. If they still need a hand the next morning, the course didn't do its job. That's the bar I hold myself to.";
+        fb.textContent = "Yes. If they still need a walkthrough the next morning, the course did not do its job. That is the bar I hold.";
       } else {
-        fb.textContent = "Looks matter. I'm picky about polish too. But if nobody can do the job after, we just burned their time.";
+        fb.textContent = "Polish matters. I care about a clean build. If nobody can do the job after, the program spent their time and missed the point.";
       }
       updateStill();
     });
@@ -132,12 +141,11 @@
     var el = document.getElementById("still-on-board");
     if (!el) return;
     var bar = choice === "slides"
-      ? "The bar: looks matter, and people still have to do the job."
+      ? "The bar: polish matters, and people still have to do the job."
       : "The bar: people who can do the job tomorrow.";
-    el.textContent = bar + " SpaceX now. EA before that.";
+    el.textContent = bar + " SpaceX now. At EA I led a team of trainers in studios around the world.";
   }
 
-  // Cable helpers
   function stagePoint(el, ax, ay) {
     var s = stage.getBoundingClientRect();
     var r = el.getBoundingClientRect();
@@ -153,30 +161,10 @@
     if (y > maxY) y = Math.max(Math.max(a.y, b.y) + 16, maxY);
     return { x: (a.x + b.x) / 2, y: y };
   }
-  function drawPreviewCable() {
-    var svg = document.getElementById("preview-cable");
-    var row = document.querySelector(".preview-row");
-    var aEl = document.querySelector(".preview-piece.a");
-    var bEl = document.querySelector(".preview-piece.b");
-    if (!svg || !row || !aEl || !bEl) return;
-    var rr = row.getBoundingClientRect();
-    var ar = aEl.getBoundingClientRect();
-    var br = bEl.getBoundingClientRect();
-    var w = rr.width;
-    var h = svg.clientHeight || 56;
-    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
-    var ax = ar.left - rr.left + ar.width / 2;
-    var bx = br.left - rr.left + br.width / 2;
-    var midX = (ax + bx) / 2;
-    var midY = h - 12;
-    svg.innerHTML =
-      '<path d="M ' + ax + " 0 C " + ax + " 28, " + (midX - 18) + " " + midY + ", " + midX + " " + midY + '" fill="none" stroke="#8d7cff" stroke-width="3.4" stroke-linecap="round"/>' +
-      '<path d="M ' + bx + " 0 C " + bx + " 28, " + (midX + 18) + " " + midY + ", " + midX + " " + midY + '" fill="none" stroke="#8d7cff" stroke-width="3.4" stroke-linecap="round"/>' +
-      '<circle cx="' + midX + '" cy="' + midY + '" r="7" fill="#efeaff"/>';
-  }
   function placePlug() {
     plug.style.left = (plugPos.x - 31) + "px";
     plug.style.top = plugPos.y + "px";
+    plug.style.transform = "rotate(" + plugRot.toFixed(2) + "deg)";
   }
   function cablePath(from, to, sag) {
     return "M " + from.x + " " + from.y +
@@ -191,14 +179,16 @@
     var b = stagePoint(pieceB, 0.5, 1);
     var p = { x: plugPos.x, y: plugPos.y + 8 };
     var dist = Math.hypot(p.x - (a.x + b.x) / 2, p.y - a.y);
-    var sag = locked ? 10 : 34 + Math.min(70, dist * 0.22);
+    var near = nearJack();
+    var sag = locked ? 8 : near ? 16 : 34 + Math.min(70, dist * 0.22);
     var left = cablePath(a, p, sag);
     var right = cablePath(b, p, sag);
+    var thick = dragging ? 10 : 9;
     cable.innerHTML =
       '<path d="' + left + '" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="16" stroke-linecap="round" transform="translate(0 6)"/>' +
       '<path d="' + right + '" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="16" stroke-linecap="round" transform="translate(0 6)"/>' +
-      '<path d="' + left + '" fill="none" stroke="#5c4dcc" stroke-width="9" stroke-linecap="round"/>' +
-      '<path d="' + right + '" fill="none" stroke="#5c4dcc" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="' + left + '" fill="none" stroke="#5c4dcc" stroke-width="' + thick + '" stroke-linecap="round"/>' +
+      '<path d="' + right + '" fill="none" stroke="#5c4dcc" stroke-width="' + thick + '" stroke-linecap="round"/>' +
       '<path d="' + left + '" fill="none" stroke="#d4cbff" stroke-width="2.6" stroke-linecap="round"/>' +
       '<path d="' + right + '" fill="none" stroke="#d4cbff" stroke-width="2.6" stroke-linecap="round"/>' +
       '<circle cx="' + a.x + '" cy="' + a.y + '" r="5" fill="#f4f0ff"/>' +
@@ -206,35 +196,67 @@
   }
   function nearJack() {
     var d = jackPoint();
-    return Math.hypot(plugPos.x - d.x, plugPos.y - d.y) < 62;
+    return Math.hypot(plugPos.x - d.x, plugPos.y - d.y) < 68;
   }
   function setHot(on) {
     stage.classList.toggle("is-hot", on && !locked);
     jack.classList.toggle("hot", on && !locked);
     dock.classList.toggle("hot", on && !locked);
   }
+  function animatePlugTo(target, ms, done) {
+    plugAnim += 1;
+    var id = plugAnim;
+    if (reduce || ms <= 0) {
+      plugPos = { x: target.x, y: target.y };
+      plugRot = 0;
+      placePlug();
+      drawCable();
+      if (done) done();
+      return;
+    }
+    var from = { x: plugPos.x, y: plugPos.y, r: plugRot };
+    var start = performance.now();
+    function tick(now) {
+      if (id !== plugAnim) return;
+      var t = Math.min(1, (now - start) / ms);
+      var e = 1 - Math.pow(1 - t, 3);
+      plugPos = {
+        x: from.x + (target.x - from.x) * e,
+        y: from.y + (target.y - from.y) * e
+      };
+      plugRot = from.r * (1 - e);
+      placePlug();
+      drawCable();
+      if (t < 1) requestAnimationFrame(tick);
+      else if (done) done();
+    }
+    requestAnimationFrame(tick);
+  }
   function resetPlug() {
+    plugRot = 0;
     plugPos = restPoint();
     placePlug();
     drawCable();
   }
   function seatVisual() {
     plugPos = jackPoint();
+    plugRot = 0;
     placePlug();
   }
   function snap() {
+    if (locked) return;
     locked = true;
     pickedUp = false;
     dragging = false;
-    stage.classList.add("is-parked");
-    stage.classList.remove("is-hot");
+    plugAnim += 1;
+    stage.classList.remove("is-dragging", "is-hot");
     jack.classList.add("locked");
     jack.classList.remove("hot");
     plug.classList.add("seated");
     dock.classList.add("locked");
     dock.classList.remove("hot");
     dock.textContent = "Learning design + tool building";
-    document.getElementById("cable-status").textContent = "Cable pulled · both pieces parked";
+    document.getElementById("cable-status").textContent = "Cable seated · both pieces parked";
     document.getElementById("cable-live").textContent = "Cable seated. Learning design and tool building parked together.";
     document.getElementById("cable-note").hidden = true;
     document.getElementById("cable-result").hidden = false;
@@ -245,31 +267,39 @@
       seatBtn.disabled = true;
       seatBtn.textContent = "Cable seated";
     }
-    var started = performance.now();
-    function follow() {
-      if (!locked) return;
-      seatVisual();
-      drawCable();
-      if (!reduce && performance.now() - started < 320) requestAnimationFrame(follow);
-    }
-    requestAnimationFrame(follow);
+    stage.classList.add("is-parked");
+    requestAnimationFrame(function () {
+      animatePlugTo(jackPoint(), 240, function () {
+        seatVisual();
+        drawCable();
+      });
+    });
     window.setTimeout(function () {
       var result = document.getElementById("cable-result");
-      if (result && !result.hidden) {
+      if (result && !result.hidden && window.matchMedia("(max-width: 959px)").matches) {
         result.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
       }
-    }, reduce ? 0 : 340);
+    }, reduce ? 0 : 280);
   }
 
   function pointerOnStage(e) {
     var s = stage.getBoundingClientRect();
-    plugPos = {
+    var next = {
       x: clamp(e.clientX - s.left, 24, s.width - 24),
       y: clamp(e.clientY - s.top - 18, 8, s.height - 70)
     };
+    if (lastPointer) {
+      var vx = next.x - lastPointer.x;
+      plugRot = clamp(plugRot * 0.55 + vx * 0.35, -14, 14);
+    }
+    lastPointer = next;
+    plugPos = next;
     placePlug();
     setHot(nearJack());
     drawCable();
+    document.getElementById("cable-status").textContent = nearJack()
+      ? "Close to the jack · release to seat"
+      : "Cable in hand · drag to the jack";
   }
 
   plug.addEventListener("pointerdown", function (e) {
@@ -277,6 +307,9 @@
     if (e.button != null && e.button !== 0) return;
     dragging = true;
     pickedUp = true;
+    lastPointer = null;
+    plugAnim += 1;
+    stage.classList.add("is-dragging");
     plug.setPointerCapture(e.pointerId);
     pointerOnStage(e);
   });
@@ -287,10 +320,13 @@
   function endDrag() {
     if (!dragging) return;
     dragging = false;
+    lastPointer = null;
+    stage.classList.remove("is-dragging");
     if (nearJack()) snap();
     else {
       setHot(false);
-      resetPlug();
+      document.getElementById("cable-status").textContent = "Cable loose · drag the plug";
+      animatePlugTo(restPoint(), 280);
     }
   }
   plug.addEventListener("pointerup", endDrag);
@@ -314,6 +350,7 @@
       if (e.key === "ArrowRight") plugPos.x += step;
       if (e.key === "ArrowUp") plugPos.y -= step;
       if (e.key === "ArrowDown") plugPos.y += step;
+      plugRot = 0;
       placePlug();
       setHot(nearJack());
       drawCable();
@@ -337,7 +374,6 @@
   var seatBtn = document.getElementById("seat-cable");
   if (seatBtn) seatBtn.addEventListener("click", function () { if (!locked) snap(); });
 
-  // Workflow cut
   var trim = document.getElementById("trim");
   if (trim) {
     trim.addEventListener("click", function () {
@@ -347,7 +383,7 @@
         setTimeout(function () { row.classList.add("cut"); }, reduce ? 0 : 90 * i);
       });
       document.getElementById("kept").hidden = false;
-      document.getElementById("fb3").textContent = "That's my favorite kind of win. I automate what should be automatic and delete what shouldn't exist, so people get fewer steps and the same result.";
+      document.getElementById("fb3").textContent = "That is the win I look for: fewer steps, the same result, and a process people can actually run.";
       var note = document.getElementById("cut-note");
       note.querySelector("b").textContent = "What came off";
       note.querySelector("p").textContent = "Meetings about meetings, copied spreadsheets, and font approvals. Those steps are gone.";
@@ -356,7 +392,6 @@
     });
   }
 
-  // Longer bio
   var bioBtn = document.getElementById("open-bio");
   var bio = document.getElementById("bio-panel");
   if (bioBtn && bio) {
@@ -368,15 +403,14 @@
     });
   }
 
-  // Conversational contact
   (function initChat() {
     var form = document.getElementById("contact-form");
     if (!form) return;
     var chatStep = 0;
     var prompts = [
-      "First up: what should I call you?",
-      "Where can I email you back?",
-      "Alright. What's on your mind?"
+      "What name should I use?",
+      "What email should I reply to?",
+      "What would you like to talk about?"
     ];
     var answers = ["", "", ""];
     var steps = form.querySelectorAll(".cq-step");
@@ -386,20 +420,15 @@
     var sendBtn = document.getElementById("send-btn");
     var speech = document.getElementById("speech");
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, function (c) {
-        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
-      });
-    }
     function setNote(el, val, empty) {
       if (!el) return;
       if (val && val.trim()) el.textContent = val.trim();
       else el.innerHTML = '<span class="note-empty">' + empty + "</span>";
     }
     function updateNote() {
-      setNote(document.getElementById("note-name"), answers[0], "name…");
-      setNote(document.getElementById("note-email"), answers[1], "email…");
-      setNote(document.getElementById("note-msg"), answers[2], "message…");
+      setNote(document.getElementById("note-name"), answers[0], "Name");
+      setNote(document.getElementById("note-email"), answers[1], "Email");
+      setNote(document.getElementById("note-msg"), answers[2], "Message");
     }
     function rebuildThread() {
       if (!thread) return;
@@ -427,7 +456,7 @@
       if (nextBtn) nextBtn.hidden = n >= steps.length - 1;
       if (sendBtn) sendBtn.hidden = n < steps.length - 1;
       if (speech) speech.textContent = n === 0
-        ? "Hey. Tell me a little, one thing at a time. No giant form staring you down."
+        ? "Send a short note. I will write back."
         : prompts[n];
       rebuildThread();
       updateNote();
@@ -473,7 +502,7 @@
       }
       if (sendBtn) {
         sendBtn.disabled = true;
-        sendBtn.textContent = "Pinning...";
+        sendBtn.textContent = "Sending...";
       }
       fetch(form.action, {
         method: "POST",
@@ -490,10 +519,10 @@
             pinText.textContent = (answers[0] || "Someone") + " · " + (answers[2] || "Left a note.");
           }
           form.querySelectorAll(".cq-step, .chat-actions").forEach(function (el) { el.hidden = true; });
-          if (sendBtn) sendBtn.textContent = "Pinned";
+          if (sendBtn) sendBtn.textContent = "Sent";
         } else {
           if (status) {
-            status.textContent = "That didn't go through. Try LinkedIn for now.";
+            status.textContent = "That did not go through. Try LinkedIn for now.";
             status.classList.add("is-error");
           }
           if (sendBtn) {
@@ -526,7 +555,6 @@
     form._showStep = showStep;
   })();
 
-  // Swipe between stations on the board, without fighting the plug or forms
   var touch = null;
   board.addEventListener("pointerdown", function (e) {
     if (e.target.closest(".plug, .jack, input, textarea, button, a")) return;
@@ -573,7 +601,6 @@
   });
 
   window.addEventListener("resize", function () {
-    if (station === 0) drawPreviewCable();
     if (station !== 2) return;
     if (!locked) resetPlug();
     else seatVisual();
@@ -588,5 +615,4 @@
   var start = stationFromHash();
   go(start == null ? 0 : start, { silent: true, keepHash: start != null });
   if (start == null) setHash(0);
-  requestAnimationFrame(drawPreviewCable);
 })();
