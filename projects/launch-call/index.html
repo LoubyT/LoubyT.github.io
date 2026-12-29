@@ -8,9 +8,10 @@
   <meta name="theme-color" content="#0c1016">
   <meta name="robots" content="noindex">
   <link rel="icon" href="../../icons/favicon.ico" sizes="any">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="art/office.webp" as="image">
+  <link rel="preload" href="art/mara.webp" as="image">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -28,13 +29,13 @@
     <section class="hero" id="intro">
       <img class="hero-bg" src="art/office.webp" alt="A dusk office with city lights beyond the glass">
       <div class="hero-copy">
-        <p class="kicker">Branching scenario · about 10 minutes</p>
+        <p class="kicker">Branching scenario · about 12 minutes</p>
         <h1>The launch call</h1>
-        <p>You are the onboarding lead at Lumen Desk, a fictional software company. A customer's go-live is tomorrow morning. Their operations lead wants the access review marked complete while two contractor accounts are still dark.</p>
+        <p>You are the onboarding lead at Lumen Desk, a fictional software company. Northline Health opens a clinic at 7 a.m. Their operations lead wants the access review marked complete tonight. Two contractor accounts never signed in.</p>
         <ul>
-          <li>The clinic is scheduled to open at 7 a.m.</li>
-          <li>Two contractor accounts never signed in.</li>
-          <li>You decide what happens to the access review tonight.</li>
+          <li>The floor has already been told the clinic opens at 7.</li>
+          <li>You have not seen the access list yet.</li>
+          <li>What you say on this call is what the morning shift inherits.</li>
         </ul>
         <button type="button" class="btn primary" id="start">Join the call</button>
         <button type="button" class="about-link" id="open-about">About this design</button>
@@ -42,10 +43,8 @@
     </section>
 
     <section class="play" id="play" hidden>
-      <div class="scene">
-        <img class="scene-bg" src="art/office.webp" alt="">
-        <div class="scene-shade"></div>
-        <div class="call-card">
+      <div class="scene" id="scene">
+        <div class="call-card" id="call-card">
           <div class="call-meta">
             <span id="call-label">Live · Northline Health</span>
             <span id="beat-label">Moment 1</span>
@@ -57,36 +56,40 @@
               <span id="speaker-role">Customer operations · Northline Health</span>
             </figcaption>
           </figure>
-          <blockquote id="speech" aria-live="polite"></blockquote>
+          <blockquote id="speech" tabindex="-1" aria-live="polite"></blockquote>
         </div>
-        <aside class="status" aria-label="Call conditions">
-          <p>Clock <b id="m-clock">tonight</b></p>
-          <p>Risk <b id="m-risk">open</b></p>
-          <p>Trust <b id="m-trust">thin</b></p>
-        </aside>
-        <aside class="roster" aria-label="Access list">
-          <p class="kicker">Access list</p>
-          <ul id="roster-list"></ul>
+        <aside class="board" aria-label="Launch board">
+          <p class="kicker">Launch board</p>
+          <dl class="meters">
+            <div><dt>Call clock</dt><dd id="m-clock">9:42 p.m.</dd></div>
+            <div><dt>Launch</dt><dd id="m-launch">7:00 a.m. holds</dd></div>
+            <div><dt>Access risk</dt><dd id="m-risk">two accounts dark</dd></div>
+            <div><dt>Customer</dt><dd id="m-trust">waiting on a yes</dd></div>
+          </dl>
+          <ul class="roster" id="roster-list"></ul>
+          <p class="board-note" id="board-note">The list is still closed. You are being asked to mark a review you have not seen.</p>
         </aside>
       </div>
       <div class="dock">
+        <p class="dock-kicker" id="dock-kicker">What you say</p>
         <div class="choices" id="choices" role="group" aria-label="What you say"></div>
         <div class="consequence" id="consequence" hidden>
-          <p class="kicker" id="cons-kicker">What happened</p>
-          <blockquote id="cons-react"></blockquote>
+          <p class="kicker">What shifted</p>
           <p id="cons-text"></p>
-          <p class="cons-meters" id="cons-meters"></p>
+          <p class="cons-insight" id="cons-insight"></p>
           <button type="button" class="btn primary" id="continue">Continue</button>
         </div>
       </div>
     </section>
 
     <section class="ending" id="ending" hidden>
-      <img class="hero-bg" src="art/office.webp" alt="">
+      <img class="hero-bg" id="ending-bg" src="art/office-dawn.webp" alt="">
       <div class="ending-copy">
         <p class="kicker" id="end-kicker">How the night closed</p>
-        <h2 id="end-title"></h2>
+        <h2 id="end-title" tabindex="-1"></h2>
+        <p class="end-clock" id="end-clock"></p>
         <p id="end-lede"></p>
+        <p id="end-morning"></p>
         <button type="button" class="btn primary" id="to-debrief">Open the debrief</button>
       </div>
     </section>
@@ -94,18 +97,15 @@
     <section class="debrief" id="debrief" hidden>
       <div class="debrief-wrap">
         <p class="kicker">Debrief</p>
-        <h2>Your path through the call</h2>
+        <h2 tabindex="-1" id="debrief-title">Your path through the call</h2>
         <p id="debrief-lede"></p>
-        <p class="kicker" id="debrief-meters"></p>
+        <div class="readout" id="debrief-readout"></div>
+        <div class="coach" id="debrief-coach"></div>
+        <h3 class="path-head">The call, moment by moment</h3>
         <ol class="path" id="path"></ol>
         <div class="teach">
           <h3>What this scenario is teaching</h3>
-          <ul>
-            <li>An access review is complete when the accounts are known, not when the calendar says go.</li>
-            <li>A shared or dark contractor login is a launch risk, even if the customer has shipped before.</li>
-            <li>Pressure from a VP is a reason to explain the hold, not a reason to skip it.</li>
-            <li>The next shift needs the decision, the open accounts, and the owner in writing.</li>
-          </ul>
+          <ul id="teach-list"></ul>
         </div>
         <div class="end-row">
           <button type="button" class="btn primary" id="replay">Run it again</button>
@@ -121,8 +121,8 @@
       <p class="kicker">About this design</p>
       <h2>The Launch Call</h2>
       <p><strong>Audience.</strong> New customer-onboarding specialists who already know the product and still freeze when a launch date is on the line.</p>
-      <p><strong>Objective.</strong> Practice holding an access-review standard, gathering the missing facts, and writing a handoff the next person can use.</p>
-        <p><strong>Design choices.</strong> Every option is written as something a specialist might actually say under pressure. The tempting lines protect the relationship or the clock. Later scenes change with earlier decisions, the meters move when you choose, and the debrief replays the path instead of scoring a quiz.</p>
+      <p><strong>Objective.</strong> Practice holding an access-review standard, gathering the missing facts, giving a stakeholder a plan they can take upstairs, and writing a handoff the next person can use.</p>
+      <p><strong>Design choices.</strong> Every option is written as something a specialist might actually say under pressure. The tempting lines protect the relationship, the clock, or the feeling of being thorough. Later scenes remember earlier decisions. A skip does not end the night: the overnight desk still has to open. The debrief reads the path you took instead of scoring a quiz.</p>
       <p>Lumen Desk and Northline Health are fictional. This is concept sample work.</p>
       <button class="btn primary" value="close">Close</button>
     </form>
