@@ -102,7 +102,7 @@
       line: "We're live at 7. I already told the floor. Two contractor accounts never signed in, so your access review is still open. Can you mark it complete? We launched with your team in March, and the clinic still opened.",
       choices: [
         { say: "March opened on time, so I'll keep 7 and stay with those two accounts through the first clinic.", next: "skip-thanks", tag: "skip" },
-        { say: "I still have not seen who has signed in. I'll open that list with you before I answer on 7.", next: "review", tag: "review" },
+        { say: "I still haven't seen who has signed in. I'll open that list with you before I decide whether we keep 7.", next: "review", tag: "review" },
         { say: "If those two accounts are still unsigned, I'll bring Eli in tonight so 7 is not a surprise.", next: "hold", tag: "hold-blind" },
         { say: "I'll take a minute with Jules before I answer, then come back to you with a decision on 7.", next: "manager", tag: "jules" }
       ]
@@ -371,7 +371,7 @@
 
   var endings = {
     "end-clean": {
-      title: "The launch held, and the list got honest.",
+      title: "The launch held, and we finally knew who could sign in.",
       kicker: "Ending · clean hold",
       clock: "5:40 a.m.",
       scene: "dawn",
@@ -785,15 +785,15 @@
   };
 
   var modelLines = {
-    "end-clean": "I still have not seen who has signed in. I'll open that list with you before I answer on 7.",
+    "end-clean": "I still haven't seen who has signed in. I'll open that list with you before I decide whether we keep 7.",
     "end-moved": "If the night desk cannot open without that shared login, the launch moves. I'll send you the reason in writing.",
     "end-moved-cold": "Named users can open. I'll take the shared login off, send Priya an invite, and give you the open items.",
-    "end-skip-noted": "I still have not seen who has signed in. I'll open that list with you before I answer on 7.",
-    "end-skip-quiet": "I still have not seen who has signed in. I'll open that list with you before I answer on 7.",
+    "end-skip-noted": "I still haven't seen who has signed in. I'll open that list with you before I decide whether we keep 7.",
+    "end-skip-quiet": "I still haven't seen who has signed in. I'll open that list with you before I decide whether we keep 7.",
     "end-shared-left": "The shared login comes off tonight. Priya waits for a named invite. If the night desk cannot open, we talk about the date.",
     "end-green": "You'll have the open items before midnight: shared login off, Priya's named invite, night-desk note, morning lead copied.",
     "end-starter-locked": "Yes. An unsigned account should not stay open. I'll send Priya a named invite tonight and tell the morning lead.",
-    "end-late-recovery": "I still have not seen who has signed in. I'll open that list with you before I answer on 7."
+    "end-late-recovery": "I still haven't seen who has signed in. I'll open that list with you before I decide whether we keep 7."
   };
 
   var teachByEnding = {

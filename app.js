@@ -110,9 +110,9 @@
       var choice = btn.getAttribute("data-choice");
       var fb = document.getElementById("fb1");
       if (choice === "handoff") {
-        fb.textContent = "That is the move I would choose. I watch one live handoff first, then I draft the course around the moment that broke.";
+        fb.textContent = "That's the move I'd choose. I watch one live handoff first, then I draft the course around the moment that broke.";
       } else {
-        fb.textContent = "I would not start from the notes alone. A manager's request is useful. I still watch one live handoff before I draft, so the course covers what actually happened.";
+        fb.textContent = "I wouldn't start from the notes alone. A manager's request is useful. I still watch one live handoff before I draft, so the course covers what actually happened.";
       }
     });
   });
@@ -258,8 +258,8 @@
         headers: { Accept: "application/json" }
       }).then(function (res) {
         if (res.ok) {
-          if (status) status.textContent = "Got it. I will write back.";
-          if (speech) speech.textContent = "Got it. I will write back.";
+          if (status) status.textContent = "Got it. I'll write back.";
+          if (speech) speech.textContent = "Got it. I'll write back.";
           var pin = document.getElementById("pinnote");
           var pinText = document.getElementById("pinnote-text");
           if (pin && pinText) {

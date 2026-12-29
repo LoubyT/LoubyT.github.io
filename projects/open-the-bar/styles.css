@@ -63,7 +63,7 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
   transition: width 1.6s linear;
 }
 .heat-track.is-running span { width: 100%; }
-.layout { display: grid; grid-template-columns: 1.45fr 0.75fr; gap: 14px; align-items: start; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr); gap: 16px; align-items: start; }
 .bar-stage { position: relative; border: 1px solid var(--line); overflow: hidden; background: #120e0b; }
 .bar-stage img { width: 100%; height: auto; display: block; }
 .fault-overlay {
@@ -123,7 +123,7 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
   0%, 100% { transform: translateY(8px); opacity: 0.15; }
   50% { transform: translateY(-10px); opacity: 0.4; }
 }
-.panel { background: var(--panel); border: 1px solid var(--line); padding: 14px; }
+.panel { background: var(--panel); border: 1px solid var(--line); padding: 16px 18px; }
 .aid { margin: 0 0 12px; color: var(--mute); }
 .aid summary { cursor: pointer; color: var(--wood); font-weight: 700; }
 .aid ul { padding-left: 1.1rem; margin: 8px 0 0; }
@@ -146,7 +146,7 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
   height: calc(100dvh - 58px);
   max-height: calc(100dvh - 58px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(250px, 300px);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
   grid-template-rows: auto minmax(0, 1fr) auto auto auto;
   background: #0e0b09;
   overflow: hidden;
