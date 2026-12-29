@@ -12,7 +12,7 @@
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --pad: 14px;
   --top: 52px;
-  --dock: 68px;
+  --dock: 76px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -712,6 +712,15 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
 .note-preview { background: #1a1730; }
 .note-preview div { margin-top: 6px; color: #f4f0ff; }
 .note-empty { color: var(--mute); }
+.contact-side { display: grid; gap: 12px; align-content: start; }
+.hire-card small { display: block; }
+.hire-card strong {
+  display: block;
+  margin: 6px 0 8px;
+  font-size: 1.05rem;
+  letter-spacing: -0.03em;
+}
+.hire-card p { color: #ddd7cb; font-size: 0.92rem; }
 .pinnote {
   margin-top: 12px;
   background: var(--note);
@@ -746,7 +755,25 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   font-size: 12px;
   cursor: pointer;
 }
-.dock-nav button { padding: 0 2px; font-size: 12px; }
+.dock-nav button {
+  padding: 6px 2px 5px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.1;
+}
+.dock-nav button span { font-size: 10px; letter-spacing: 0.08em; }
+.dock-nav button small {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+  font-weight: 600;
+}
 .dock-nav button.on, .rail-nav button.on {
   border-color: var(--purple);
   color: var(--soft);
@@ -882,9 +909,18 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   #station-1 .station-nav { margin-top: 8px; }
   .builds-tile .build-list { grid-template-columns: 1fr 1fr 1fr; }
   .builds-tile .build-list li { border-top: 0; padding-top: 0; }
-  .contact-grid { grid-template-columns: 1.15fr 0.85fr; }
+  .contact-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: stretch;
+  }
   .contact-host { grid-column: 1 / -1; grid-template-columns: 92px 1fr; }
   .host-tile { width: 92px; }
+  .noteform, .contact-side { min-height: 280px; }
+  .noteform { display: flex; flex-direction: column; }
+  .noteform .chat-actions { margin-top: auto; }
+  .hire-card { flex: 1; }
+  .contact-side { grid-template-rows: auto 1fr; }
+  #contact .title-tile { margin-bottom: 10px; }
   .mission-grid { grid-template-columns: 132px minmax(0, 1fr); }
   .mission-shot { width: 132px; }
   .cable-stage { height: 332px; }
@@ -995,4 +1031,6 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   #contact .title-tile h2 { font-size: 1.35rem; }
   #contact .title-tile p:last-child { font-size: 0.9rem; }
   .noteform textarea { min-height: 72px; }
+  .dock-nav { gap: 4px; padding: 6px; }
+  .dock-nav button small { font-size: 9px; }
 }

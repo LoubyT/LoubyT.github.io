@@ -502,13 +502,27 @@
                   <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
                 </form>
 
-                <aside class="tile note-preview" id="note-preview" aria-live="polite">
-                  <i class="magnet" aria-hidden="true"></i>
-                  <b>Your note so far</b>
-                  <div class="note-name" id="note-name"><span class="note-empty">Name</span></div>
-                  <div class="note-email" id="note-email"><span class="note-empty">Email</span></div>
-                  <div class="note-msg" id="note-msg"><span class="note-empty">Message</span></div>
-                </aside>
+                <div class="contact-side">
+                  <aside class="tile note-preview" id="note-preview" aria-live="polite">
+                    <i class="magnet" aria-hidden="true"></i>
+                    <b>Your note so far</b>
+                    <div class="note-name" id="note-name"><span class="note-empty">Name</span></div>
+                    <div class="note-email" id="note-email"><span class="note-empty">Email</span></div>
+                    <div class="note-msg" id="note-msg"><span class="note-empty">Message</span></div>
+                  </aside>
+                  <aside class="tile hire-card">
+                    <i class="magnet" aria-hidden="true"></i>
+                    <small>Current role</small>
+                    <strong>Instructional Designer II at SpaceX</strong>
+                    <p>Training leadership, onboarding, Storyline 360, and Adobe Premiere Pro. I use AI to build the tools and dashboards that keep training operations running clean.</p>
+                    <div class="chips">
+                      <span>Training leadership</span>
+                      <span>Onboarding</span>
+                      <span>Storyline 360</span>
+                      <span>Adobe Premiere Pro</span>
+                    </div>
+                  </aside>
+                </div>
               </div>
 
               <div class="tile pinnote" id="pinnote" hidden>
@@ -545,12 +559,12 @@
     </div>
 
     <nav class="dock-nav" id="stations" aria-label="Stations">
-      <button type="button" data-go="0" class="on" aria-label="Welcome">00</button>
-      <button type="button" data-go="1" aria-label="Experience">01</button>
-      <button type="button" data-go="2" aria-label="Work">02</button>
-      <button type="button" data-go="3" aria-label="Approach">03</button>
-      <button type="button" data-go="4" aria-label="The job">04</button>
-      <button type="button" data-go="5" aria-label="Contact">05</button>
+      <button type="button" data-go="0" class="on" aria-label="Welcome"><span>00</span><small>Welcome</small></button>
+      <button type="button" data-go="1" aria-label="Experience"><span>01</span><small>Exp.</small></button>
+      <button type="button" data-go="2" aria-label="Work"><span>02</span><small>Work</small></button>
+      <button type="button" data-go="3" aria-label="Approach"><span>03</span><small>How</small></button>
+      <button type="button" data-go="4" aria-label="The job"><span>04</span><small>Job</small></button>
+      <button type="button" data-go="5" aria-label="Contact"><span>05</span><small>Contact</small></button>
     </nav>
 
     <p class="sr-only" id="station-announce" aria-live="polite"></p>
