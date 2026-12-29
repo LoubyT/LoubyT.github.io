@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Open the Bar · Concept simulator</title>
+  <meta name="description" content="A visual espresso-bar opening check at a fictional cafe. Concept sample for a portfolio.">
+  <meta name="theme-color" content="#1a140f">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../../icons/favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#stage">Skip to the bar</a>
+  <header class="top">
+    <a class="back" href="../../index.html#station-5">Back to the board</a>
+    <p class="brand">Aperture Coffee Roasters · Opening check</p>
+    <p class="concept">Concept sample · fictional cafe</p>
+  </header>
+
+  <main id="stage">
+    <section class="intro" id="intro">
+      <img class="intro-bg" src="art/bar-cold.webp" alt="A morning espresso bar with a two-group machine and a grinder">
+      <div class="intro-copy">
+        <p class="kicker">Visual inspection · about 8 minutes</p>
+        <h1>Open the bar</h1>
+        <p>You are opening at Aperture Coffee Roasters, a fictional cafe. The machine has to be ready before the first ticket. Look closely, operate the controls, and make the call from what you can see.</p>
+        <div class="mode-row">
+          <button type="button" class="btn primary" id="start-practice">Guided practice</button>
+          <button type="button" class="btn ghost" id="start-assess">Assessment</button>
+          <button type="button" class="about-link" id="open-about">About this design</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="work" id="work" hidden>
+      <div class="work-head">
+        <div>
+          <p class="kicker" id="mode-label">Guided practice</p>
+          <h2 id="step-title">Walk the bar</h2>
+        </div>
+        <p class="progress" id="progress">0 of 6 stations checked</p>
+      </div>
+
+      <div class="layout">
+        <div class="bar-col">
+          <div class="bar-stage">
+            <img id="room-photo" src="art/bar-cold.webp" alt="Espresso bar with a grinder, group heads, steam wands, drip tray, and a brew gauge. Choose a station to inspect.">
+            <button type="button" class="hot hot-gauge" data-station="gauge" aria-label="Brew gauge"><span class="pin">2</span><span class="lbl">Gauge</span></button>
+            <button type="button" class="hot" data-station="group" aria-label="Group head" style="left:54.2%;top:49.6%"><span class="pin">3</span><span class="lbl">Group</span></button>
+            <button type="button" class="hot" data-station="wand" aria-label="Steam wand" style="left:73.6%;top:47.8%"><span class="pin">4</span><span class="lbl">Wand</span></button>
+            <button type="button" class="hot" data-station="tray" aria-label="Drip tray" style="left:57.6%;top:67.2%"><span class="pin">5</span><span class="lbl">Tray</span></button>
+            <button type="button" class="hot" data-station="grinder" aria-label="Grinder" style="left:42.4%;top:36.8%"><span class="pin">6</span><span class="lbl">Grinder</span></button>
+          </div>
+          <button type="button" class="power-dock" id="power-dock" data-station="power">
+            <img id="power-dock-img" src="art/power-off.webp" alt="Power panel close-up. Open it to read the switch and the lamps.">
+            <span>1 · Power panel</span>
+          </button>
+          <ol class="legend" aria-label="Stations">
+            <li><span>1</span> Power</li>
+            <li><span>2</span> Gauge</li>
+            <li><span>3</span> Group</li>
+            <li><span>4</span> Wand</li>
+            <li><span>5</span> Tray</li>
+            <li><span>6</span> Grinder</li>
+          </ol>
+        </div>
+
+        <aside class="panel">
+          <p class="guide" id="guide">Open the power panel. Look at the switch and the three lamps.</p>
+          <p class="machine-state">The job aid states the standard. The close-ups show this bar.</p>
+          <details class="aid">
+            <summary>Job aid</summary>
+            <ul>
+              <li>Power on, then wait for heat. Ready means the POWER and READY lamps are lit, and HEAT is dark.</li>
+              <li>After heat-up, the brew needle should sit between 8 and 10 bar.</li>
+              <li>Purge the group. The gasket and rim should be free of packed coffee oils and grounds.</li>
+              <li>Purge the wand. The steel should be free of milk film, drips, and dried milk.</li>
+              <li>The drip tray grate should be visible, not sitting in old coffee.</li>
+              <li>Beans stay in the hopper. The counter around the grinder stays clear.</li>
+            </ul>
+          </details>
+          <div class="stations" id="station-list"></div>
+          <div class="controls">
+            <button type="button" class="btn" id="act-power">Power on</button>
+            <button type="button" class="btn" id="act-heat">Wait for heat</button>
+            <button type="button" class="btn" id="act-purge">Purge the group</button>
+            <button type="button" class="btn" id="act-steam">Purge the wand</button>
+            <button type="button" class="btn" id="act-tray">Empty the tray</button>
+            <button type="button" class="btn" id="act-clear">Clear the counter</button>
+          </div>
+          <div class="final" id="final-box">
+            <button type="button" class="btn primary" id="final-call" disabled>Make the opening call</button>
+            <div class="final-choices" id="final-choices" hidden>
+              <button type="button" class="btn primary" id="call-open">Open for tickets</button>
+              <button type="button" class="btn" id="call-hold">Hold the bar</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="inspect" id="inspect" hidden>
+      <div class="inspect-bar">
+        <button type="button" class="btn ghost" id="close-inspect">Back to the bar</button>
+        <p id="inspect-title">Station</p>
+        <label class="zoom">Zoom
+          <input type="range" id="zoom" min="1" max="2.4" step="0.1" value="1">
+        </label>
+      </div>
+      <div class="inspect-frame" id="inspect-frame">
+        <img id="inspect-img" alt="">
+      </div>
+      <div class="inspect-actions" id="inspect-actions"></div>
+      <p class="inspect-note" id="inspect-note"></p>
+    </section>
+
+    <section class="result" id="result" hidden>
+      <div class="result-wrap">
+        <p class="kicker" id="result-kicker">Opening call</p>
+        <h2 id="result-title"></h2>
+        <p id="result-lede"></p>
+        <div class="score" id="score"></div>
+        <ul class="findings" id="findings"></ul>
+        <div class="end-row">
+          <button type="button" class="btn primary" id="again">Try another bar</button>
+          <button type="button" class="btn ghost" id="open-about-2">About this design</button>
+          <a class="btn ghost" href="../../index.html#station-5">Back to the board</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="about" id="about">
+    <form method="dialog">
+      <p class="kicker">About this design</p>
+      <h2>Open the Bar</h2>
+      <p><strong>Audience.</strong> New cafe openers who have watched a shift and now have to decide whether the bar can take tickets.</p>
+      <p><strong>Objective.</strong> Practice looking, zooming, and operating the machine before calling the bar open. The decision comes from the close-up, not from a sentence that names the fault.</p>
+      <p><strong>Design choices.</strong> Practice names where to look and explains after the call. Assessment randomizes the faults and scores missed problems and false alarms. The job aid states the standard. It does not point at tonight's defect.</p>
+      <p>Aperture Coffee Roasters is fictional. This is concept sample work, not a brand procedure.</p>
+      <button class="btn primary" value="close">Close</button>
+    </form>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

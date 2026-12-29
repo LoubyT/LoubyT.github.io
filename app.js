@@ -2,7 +2,7 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) document.body.classList.add("reduce-motion");
 
-  var LAST = 6;
+  var LAST = 7;
   var station = 0;
   var keyboardNav = false;
   var choice = "";
@@ -26,14 +26,14 @@
 
   function stationFromHash() {
     var h = (location.hash || "").replace("#", "");
-    if (h === "contact") return 6;
-    var m = /^station-(\d)$/.exec(h) || /^s(\d)$/.exec(h);
+    if (h === "contact") return 7;
+    var m = /^station-(\d+)$/.exec(h) || /^s(\d+)$/.exec(h);
     if (m) return clamp(Number(m[1]), 0, LAST);
     return null;
   }
 
   function setHash(n) {
-    var next = n === 6 ? "#contact" : "#station-" + n;
+    var next = n === 7 ? "#contact" : "#station-" + n;
     if (location.hash !== next) {
       try { history.replaceState(null, "", next); } catch (e) {}
     }
@@ -63,7 +63,7 @@
         btn.classList.toggle("on", Number(btn.getAttribute("data-go")) === station);
       }
     });
-    if (label) label.textContent = "Station 0" + station;
+    if (label) label.textContent = "Station " + String(station).padStart(2, "0");
     var heading = document.querySelector(".station.is-on h1, .station.is-on h2");
     if (announce && heading) {
       announce.textContent = "Station " + station + " of " + LAST + ". " + heading.textContent.replace(/\s+/g, " ").trim();
@@ -81,7 +81,7 @@
         drawCable();
       });
     }
-    if (station === 6) updateStill();
+    if (station === 7) updateStill();
   }
 
   document.querySelectorAll("[data-go]").forEach(function (btn) {
@@ -104,7 +104,7 @@
   document.querySelectorAll('a[href="#contact"]').forEach(function (a) {
     a.addEventListener("click", function (e) {
       e.preventDefault();
-      go(6);
+      go(7);
     });
   });
 
@@ -432,7 +432,7 @@
       rebuildThread();
       updateNote();
       var focusEl = steps[n] && steps[n].querySelector("input, textarea");
-      if (focusEl && station === 6) setTimeout(function () { focusEl.focus(); }, 40);
+      if (focusEl && station === 7) setTimeout(function () { focusEl.focus(); }, 40);
     }
 
     ["name", "email", "message"].forEach(function (id, i) {
@@ -566,8 +566,8 @@
       go(0);
     } else if (e.key === "End") {
       e.preventDefault();
-      go(6);
-    } else if (/^[0-6]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      go(7);
+    } else if (/^[0-7]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
       go(Number(e.key));
     }
   });
