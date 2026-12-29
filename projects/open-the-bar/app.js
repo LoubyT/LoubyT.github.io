@@ -181,7 +181,7 @@
 
   function stepTitle() {
     var checked = stations.filter(function (s) { return state.calls[s.id]; }).length;
-    if (mode === "assess") return "Open the bar on your own";
+    if (mode === "assess") return "Call each station";
     if (checked === 6) return "Opening call";
     var current = stations[state.practiceStep];
     return "Step " + (state.practiceStep + 1) + " of 6 · " + current.name;
@@ -212,7 +212,7 @@
     var beanFault = state.faults.grinder && !state.counterCleared;
     document.getElementById("overlay-tray").hidden = !trayFault;
     document.getElementById("overlay-beans").hidden = !beanFault;
-    var roomAlt = "Espresso bar with a grinder, a two-group machine, steam wands, drip tray, and brew and boiler gauges.";
+    var roomAlt = "Espresso bar with a grinder, a group head, steam wands, drip tray, and brew and boiler gauges.";
     if (trayFault) roomAlt += " Old coffee is covering the drip tray grate.";
     if (beanFault) roomAlt += " Beans are spilled on the counter by the grinder.";
     roomAlt += " Choose a station to inspect.";
@@ -244,7 +244,8 @@
       var chip = document.createElement("button");
       chip.type = "button";
       chip.className = "chip";
-      chip.textContent = station.n + " · " + ({ power: "Power", gauge: "Gauges", group: "Group", wand: "Wand", tray: "Tray", grinder: "Grinder" })[station.id];
+      chip.innerHTML = "<span>" + station.n + " · " + ({ power: "Power", gauge: "Gauges", group: "Group", wand: "Wand", tray: "Tray", grinder: "Grinder" })[station.id] + "</span>" +
+        (call ? "<small>" + call + "</small>" : "<small>Not called</small>");
       chip.setAttribute("aria-label", station.name + (call ? ", " + call : ", not called"));
       chip.addEventListener("click", function () { openStation(station.id); });
       if (call) chip.classList.add("done");
@@ -323,7 +324,10 @@
     document.getElementById("work").hidden = true;
     document.getElementById("inspect").hidden = false;
     document.getElementById("inspect-title").textContent = station.n + " · " + station.name;
-    if (!keepZoom) document.getElementById("zoom").value = "1";
+    if (!keepZoom) {
+      var phoneInspect = window.matchMedia("(max-width: 860px)").matches;
+      document.getElementById("zoom").value = phoneInspect && (id === "gauge" || id === "group" || id === "wand" || id === "tray") ? "1.35" : "1";
+    }
     showInspectImage(imageFor(id), station.name + " close-up");
     document.getElementById("inspect-img").style.transform = "scale(" + document.getElementById("zoom").value + ")";
     document.getElementById("inspect-note").textContent = inspectNote(id);
@@ -674,9 +678,9 @@
       judgmentPass,
       judgmentPass
         ? "Each station call matched what the close-up showed."
-        : (incomplete.length ? incomplete.length + " call" + (incomplete.length === 1 ? "" : "s") + " made before the required check. " : "") +
-          (misses.length ? misses.length + " missed fault" + (misses.length === 1 ? "" : "s") + ". " : "") +
-          (falseAlarms.length ? falseAlarms.length + " false alarm" + (falseAlarms.length === 1 ? "" : "s") + "." : "")
+        : (incomplete.length ? (incomplete.length === 1 ? "One station was called before the required check. " : incomplete.length + " stations were called before the required check. ") : "") +
+          (misses.length ? (misses.length === 1 ? "One fault was missed. " : misses.length + " faults were missed. ") : "") +
+          (falseAlarms.length ? (falseAlarms.length === 1 ? "One ready station was held. " : falseAlarms.length + " ready stations were held.") : "")
     ));
     competencies.appendChild(competencyCard(
       "Opening decision",
