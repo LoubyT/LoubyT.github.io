@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pre-Shift Check · Concept simulator</title>
+  <meta name="description" content="A hands-on pre-shift inspection simulator for a fictional packaging line. Concept sample for a portfolio.">
+  <meta name="theme-color" content="#efe4cc">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../../icons/favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#work">Skip to the inspection</a>
+  <header class="top">
+    <a class="back" href="../../index.html#station-5">Back to the board</a>
+    <p class="plant">Cedar Mill Packaging · Line 2</p>
+    <p class="concept">Concept sample · fictional mill</p>
+  </header>
+
+  <main id="work" class="wrap">
+    <section class="intro" id="intro">
+      <p class="kicker">Practice simulator · job aid included</p>
+      <h1>Walk the sealer before you start it.</h1>
+      <p>You are opening Line 2 at Cedar Mill Packaging, a fictional plant. Inspect the case sealer, use the job aid when you need the why, and make a go or no-go call. Opening a guard on a live machine is not part of the check.</p>
+      <div class="mode-row">
+        <button type="button" class="btn primary" id="start-practice">Start the practice walk</button>
+        <button type="button" class="btn ghost" id="open-aid">Open the job aid</button>
+      </div>
+    </section>
+
+    <section class="sim" id="sim" hidden>
+      <div class="sim-head">
+        <div>
+          <p class="kicker" id="mode-label">Practice walk</p>
+          <h2>Case sealer 2</h2>
+        </div>
+        <p class="progress" id="progress">0 of 7 points checked</p>
+      </div>
+
+      <div class="layout">
+        <div class="machine-card">
+          <svg class="machine" viewBox="0 0 640 360" role="img" aria-label="Case sealer diagram with inspection points">
+            <rect width="640" height="360" fill="#d9c7a4"/>
+            <rect x="40" y="210" width="560" height="28" rx="4" fill="#6b5a3e"/>
+            <rect x="70" y="150" width="200" height="70" rx="6" fill="#8a7350"/>
+            <rect x="300" y="120" width="180" height="100" rx="8" fill="#7a6544"/>
+            <rect class="part" id="part-guard" x="318" y="136" width="144" height="68" rx="4" fill="#c4b08a" stroke="#3d3220" stroke-width="3"/>
+            <circle cx="150" cy="186" r="16" fill="#3d3220"/>
+            <circle cx="230" cy="186" r="16" fill="#3d3220"/>
+            <rect x="500" y="168" width="70" height="52" rx="4" fill="#5c4c34"/>
+            <rect x="88" y="78" width="54" height="54" rx="8" fill="#b4332a"/>
+            <circle cx="115" cy="105" r="16" fill="#f2d2cc"/>
+            <rect x="430" y="78" width="36" height="22" rx="3" fill="#2f6f62"/>
+            <circle cx="448" cy="168" r="8" fill="#1f1a12"/>
+            <ellipse cx="250" cy="248" rx="28" ry="8" fill="#6a4a22" opacity="0.85"/>
+            <rect x="560" y="248" width="36" height="10" fill="#8a7350"/>
+            <text x="40" y="40" fill="#3d3220" font-size="18" font-family="Fraunces, serif">LINE 2 · CASE SEALER</text>
+          </svg>
+          <div class="hotspots" id="hotspots"></div>
+          <p class="hint">Tap a numbered point, or use Tab and Enter. Check every point before you call the line.</p>
+        </div>
+
+        <aside class="panel">
+          <div id="detail" class="detail">
+            <h3>Pick a point</h3>
+            <p>Start with the emergency stop, then work around the machine. The job aid stays available if you want the standard, not just the finding.</p>
+          </div>
+          <div class="aid" id="aid" hidden>
+            <h3>Job aid · what good looks like</h3>
+            <ul id="aid-list"></ul>
+          </div>
+          <div class="call">
+            <button type="button" class="btn ghost" id="toggle-aid">Show job aid</button>
+            <button type="button" class="btn danger" id="open-guard">Open the guard to look inside</button>
+            <div class="decide">
+              <button type="button" class="btn primary" id="call-go">Call it GO</button>
+              <button type="button" class="btn dark" id="call-nogo">Call it NO-GO</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <p class="live" id="live" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="result" id="result" hidden>
+      <p class="kicker">After the call</p>
+      <h2 id="result-title">The walk is done</h2>
+      <p id="result-lede"></p>
+      <ul id="result-list"></ul>
+      <div class="mode-row">
+        <button type="button" class="btn primary" id="again">Walk it again</button>
+        <a class="btn ghost" href="../../index.html#station-5">Back to the board</a>
+      </div>
+    </section>
+  </main>
+  <script src="app.js" defer></script>
+</body>
+</html>

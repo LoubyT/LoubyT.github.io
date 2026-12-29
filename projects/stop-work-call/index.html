@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stop-Work Call · Concept scenario</title>
+  <meta name="description" content="A branching stop-work scenario set at a fictional fabrication plant. Concept sample for a portfolio.">
+  <meta name="theme-color" content="#12100c">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../../icons/favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#stage">Skip to the scenario</a>
+  <header class="top">
+    <a class="back" href="../../index.html#station-5">Back to the board</a>
+    <p class="brand">Northline Fabrication · Night shift</p>
+    <p class="concept">Concept sample · fictional plant</p>
+  </header>
+
+  <main id="stage" class="stage">
+    <section class="brief" id="brief">
+      <p class="kicker">Branching scenario · about 8 minutes</p>
+      <h1>The guard is in the way.</h1>
+      <p class="lede">You are the night-shift lead at Northline Fabrication, a fictional plant. A press operator radios that the guard is slowing the lot. What you do in the next few minutes decides whether anyone gets hurt, and whether the crew trusts the stop-work rule tomorrow.</p>
+      <ul class="aims">
+        <li>Hold the line when production pressure shows up.</li>
+        <li>Get facts before you assign blame.</li>
+        <li>Leave a record the next shift can use.</li>
+      </ul>
+      <button type="button" class="btn primary" id="start">Take the radio</button>
+    </section>
+
+    <section class="play" id="play" hidden>
+      <div class="hud">
+        <p id="beat-label">Beat 1 of 5</p>
+        <div class="meters" aria-label="Shift conditions">
+          <span>Crew trust <b id="m-trust">steady</b></span>
+          <span>Line risk <b id="m-risk">open</b></span>
+        </div>
+      </div>
+
+      <article class="radio" aria-live="polite">
+        <p class="who" id="speaker">Radio · Press 3</p>
+        <p class="line" id="speech"></p>
+      </article>
+
+      <div class="floor" aria-hidden="true">
+        <svg viewBox="0 0 640 180" role="img">
+          <rect width="640" height="180" fill="#1a1712"/>
+          <rect x="40" y="70" width="220" height="70" rx="6" fill="#2a261e" stroke="#c4a15a" stroke-width="2"/>
+          <rect x="70" y="88" width="70" height="36" fill="#0e0c09"/>
+          <rect class="guard" id="svg-guard" x="150" y="82" width="86" height="48" rx="3" fill="#3d3424" stroke="#e8c36a" stroke-width="2"/>
+          <circle cx="300" cy="108" r="10" fill="#c45a3a"/>
+          <rect x="360" y="58" width="18" height="90" fill="#3a3428"/>
+          <circle cx="369" cy="48" r="14" fill="#d8c7a2"/>
+          <rect x="430" y="96" width="150" height="12" fill="#3a3428"/>
+          <text x="48" y="40" fill="#c4a15a" font-size="14" font-family="Barlow Condensed, sans-serif">PRESS 3 · BAY C</text>
+        </svg>
+      </div>
+
+      <div class="choices" id="choices" role="group" aria-label="Your response"></div>
+      <div class="feedback" id="feedback" hidden>
+        <p class="fb-kicker" id="fb-kicker">What that did</p>
+        <p id="fb-text"></p>
+        <button type="button" class="btn primary" id="continue">Continue</button>
+      </div>
+    </section>
+
+    <section class="debrief" id="debrief" hidden>
+      <p class="kicker">Debrief</p>
+      <h2 id="debrief-title">How the shift landed</h2>
+      <p id="debrief-lede" class="lede"></p>
+      <ol class="path" id="path"></ol>
+      <div class="principles">
+        <h3>What this scenario is teaching</h3>
+        <ul>
+          <li>A missing or bypassed guard is a stop-work condition. Finish the lot after the machine is safe.</li>
+          <li>Ask who is hurt and what the machine is doing before you debate the schedule.</li>
+          <li>Coach the behavior. Do not turn the first conversation into a trial.</li>
+          <li>Write the hold so the next lead does not inherit a rumor.</li>
+        </ul>
+      </div>
+      <div class="end-row">
+        <button type="button" class="btn primary" id="replay">Run it again</button>
+        <a class="btn ghost" href="../../index.html#station-5">Back to the board</a>
+      </div>
+    </section>
+  </main>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Training Desk · Concept dashboard</title>
+  <meta name="description" content="A training operations dashboard with fictional sample data for a fictional fabrication company. Concept sample for a portfolio.">
+  <meta name="theme-color" content="#0e141b">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../../icons/favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#desk">Skip to the dashboard</a>
+  <header class="top">
+    <a class="back" href="../../index.html#station-5">Back to the board</a>
+    <p class="brand">Northline Fabrication · Training desk</p>
+    <p class="concept">Concept sample · fictional data</p>
+  </header>
+
+  <main id="desk" class="wrap">
+    <section class="hero">
+      <p class="kicker">For the training lead · sample quarter</p>
+      <h1>Completion is not the story.</h1>
+      <p class="lede" id="pov">Time-to-solo and overdue recerts tell you whether people can do the job. Filter the board, then open a site.</p>
+    </section>
+
+    <form class="filters" id="filters">
+      <label>Site
+        <select id="f-site">
+          <option value="all">All sites</option>
+          <option value="harbor">Harbor plant</option>
+          <option value="ridge">Ridge plant</option>
+          <option value="yard">Yard plant</option>
+        </select>
+      </label>
+      <label>Role
+        <select id="f-role">
+          <option value="all">All roles</option>
+          <option value="packer">Packer</option>
+          <option value="lead">Shift lead</option>
+          <option value="maint">Maintenance</option>
+          <option value="quality">Quality</option>
+        </select>
+      </label>
+      <label>Window
+        <select id="f-window">
+          <option value="q">This quarter</option>
+          <option value="m">Last 30 days</option>
+        </select>
+      </label>
+    </form>
+
+    <section class="kpis" id="kpis" aria-label="Key measures"></section>
+
+    <section class="charts">
+      <article class="card">
+        <h2>Days to solo vs. target</h2>
+        <p class="note">Target is 10 days for packers and quality, 14 for leads and maintenance.</p>
+        <div id="chart-solo" class="chart" role="img" aria-label="Bar chart of days to solo by site"></div>
+      </article>
+      <article class="card">
+        <h2>Overdue recerts</h2>
+        <p class="note">A finished course still leaves a hole if the recert lapsed.</p>
+        <div id="chart-recert" class="chart" role="img" aria-label="Bar chart of overdue recertifications"></div>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Sites</h2>
+      <p class="note">Open a site to see the cohorts behind the average.</p>
+      <div class="sites" id="sites"></div>
+    </section>
+
+    <section class="card" id="drill" hidden>
+      <div class="drill-head">
+        <h2 id="drill-title">Site detail</h2>
+        <button type="button" class="btn" id="close-drill">Close detail</button>
+      </div>
+      <p id="drill-note" class="note"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cohort</th>
+              <th>Role</th>
+              <th>Starts</th>
+              <th>Complete</th>
+              <th>Days to solo</th>
+              <th>Overdue recerts</th>
+            </tr>
+          </thead>
+          <tbody id="drill-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
