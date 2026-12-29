@@ -1177,6 +1177,10 @@
     document.getElementById("end-clock").textContent = end.clock + " · clinic morning";
     document.getElementById("end-lede").textContent = end.lede;
     document.getElementById("end-morning").textContent = end.morning;
+    document.getElementById("end-standard").innerHTML = competencyChecks().map(function (item) {
+      var word = item.level === "observed" ? "Observed" : (item.level === "partial" ? "Partial" : "Not observed");
+      return '<li class="' + (item.level === "observed" ? "met" : (item.level === "partial" ? "partial" : "miss")) + '"><strong>' + word + "</strong>" + item.name + "</li>";
+    }).join("");
     document.getElementById("end-title").focus();
   }
 

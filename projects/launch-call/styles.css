@@ -60,6 +60,13 @@ img { max-width: 100%; display: block; }
 .hero-bg {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
 }
+.ending::before {
+  content: "";
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(8, 10, 14, 0.82) 0%, rgba(8, 10, 14, 0.5) 48%, rgba(8, 10, 14, 0.22) 100%),
+    linear-gradient(180deg, rgba(8, 10, 14, 0.18) 0%, rgba(8, 10, 14, 0.62) 100%);
+}
 .hero .hero-bg { animation: rise 1.1s ease both; }
 .ending .hero-bg { animation: fadein 0.45s ease both; }
 .scene {
@@ -93,6 +100,23 @@ img { max-width: 100%; display: block; }
   background: linear-gradient(180deg, transparent, rgba(8, 10, 14, 0.9) 28%);
   animation: cardin 0.7s ease both;
 }
+.ending-copy {
+  max-width: 42rem;
+  background: linear-gradient(180deg, rgba(8, 10, 14, 0.18), rgba(8, 10, 14, 0.92) 22%);
+}
+.end-standard {
+  list-style: none; margin: 14px 0 0; padding: 0;
+  display: grid; gap: 6px;
+}
+.end-standard li {
+  margin: 0; padding: 8px 10px;
+  border: 1px solid var(--line); background: rgba(12, 16, 22, 0.72);
+  color: #efe6d6; font-size: 0.9rem; line-height: 1.3;
+}
+.end-standard li strong { display: block; font-size: 0.78rem; letter-spacing: 0.04em; }
+.end-standard .met { border-color: rgba(143, 191, 122, 0.55); }
+.end-standard .partial { border-color: rgba(224, 181, 106, 0.5); }
+.end-standard .miss { border-color: rgba(224, 138, 106, 0.55); }
 h1, h2, h3 { font-family: var(--display); font-weight: 560; line-height: 1.05; margin: 8px 0 12px; }
 h1 { font-size: clamp(2.6rem, 8vw, 5rem); }
 .hero-copy p, .ending-copy p, .debrief p { color: #efe6d6; }
@@ -247,6 +271,9 @@ blockquote:focus { outline: none; }
 @media (max-width: 760px) {
   .hero, .ending { min-height: calc(100dvh - 58px); align-items: end; }
   .hero-copy { padding: 18px 16px 22px; }
+  .ending-copy { padding: 18px 16px 22px; }
+  .end-standard { margin-top: 10px; gap: 5px; }
+  .end-standard li { padding: 7px 8px; font-size: 0.84rem; }
   .hero-copy h1 { font-size: 2.35rem; }
   .brief-hint { font-size: 0.86rem; }
   .hero-copy ul { margin: 8px 0 12px; padding-left: 1.1rem; }
