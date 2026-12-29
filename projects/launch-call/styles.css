@@ -112,6 +112,7 @@ h1 { font-size: clamp(2.6rem, 8vw, 5rem); }
   scroll-margin-top: 64px;
 }
 .scene { position: relative; min-height: 0; overflow: auto; }
+.scroll-cue { display: none; }
 .call-card {
   position: relative; z-index: 1; width: min(720px, calc(100% - 300px));
   margin: 18px 12px; padding: 16px; background: var(--panel);
@@ -209,22 +210,28 @@ blockquote:focus { outline: none; }
   .portrait img { width: 120px; height: 150px; }
 }
 @media (max-width: 760px) {
-  .hero, .ending { min-height: calc(100dvh - 92px); align-items: end; }
+  .hero, .ending { min-height: calc(100dvh - 58px); align-items: end; }
   .hero-copy { padding: 18px 16px 22px; }
   .hero-copy h1 { font-size: 2.35rem; }
   .brief-hint { font-size: 0.86rem; }
   .hero-copy ul { margin: 8px 0 12px; padding-left: 1.1rem; }
-  .top { align-items: center; padding: 8px 12px; gap: 6px 10px; }
+  .top { align-items: center; padding: 8px 12px; gap: 6px 10px; flex-wrap: nowrap; }
   .brand { display: none; }
   .top-actions { width: auto; margin-left: auto; }
-  .concept { max-width: 9.5rem; line-height: 1.25; font-size: 0.68rem; }
+  .concept { display: none; }
   .play {
-    height: calc(100dvh - 88px);
+    height: calc(100dvh - 58px);
     min-height: 0;
-    grid-template-rows: minmax(0, 1fr) auto;
-    scroll-margin-top: 92px;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    scroll-margin-top: 64px;
   }
   .scene { overflow: auto; }
+  .scroll-cue {
+    display: block; margin: 0; padding: 6px 12px; text-align: center;
+    background: #0c1016; color: var(--gold); border-top: 1px solid var(--line);
+    font-size: 0.78rem; letter-spacing: 0.04em;
+  }
+  .scroll-cue[hidden] { display: none !important; }
   .dock { padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); }
   .call-card { width: auto; margin: 10px 12px 8px; padding: 12px; }
   .board {

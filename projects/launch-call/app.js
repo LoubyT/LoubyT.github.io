@@ -42,8 +42,8 @@
       line: "Eli will push, and Mara will too. Don't hide behind me. If you have not opened the list, you do not have a decision yet. If you want a second voice later, bring me the facts, not the feeling.",
       choices: [
         { say: "I'll go back to Mara and open the list with her.", next: "review", tag: "back" },
-        { say: "I'll tell Eli the date is in question until the list is clean.", next: "hold", tag: "hold-blind" },
-        { say: "They launched with us in March. I'll keep 7 and flag the two accounts for morning.", next: "skip-thanks", tag: "skip" },
+        { say: "I'll tell Eli the date is in question until the list is clean.", next: "hold", tag: "hold-blind", reactWho: "jules", react: "Then bring him a reason. If you have not opened the list, you still do not have a decision." },
+        { say: "They launched with us in March. I'll keep 7 and flag the two accounts for morning.", next: "skip-thanks", tag: "skip", reactWho: "jules", react: "Then you are keeping 7 on a review you have not seen." },
         { say: "Stay close. I'll open the list, then I want your read before I talk to Eli.", next: "review", tag: "jules-stay" }
       ]
     },
@@ -80,7 +80,7 @@
       choices: [
         { say: "nightdesk comes off. I'll write the night desk a named-login note and send Priya an invite tonight.", next: "shared-pressure", tag: "shared" },
         { say: "The night desk still needs that login. I'll leave it until noon and watch the log.", next: "shared-left-ask", tag: "leave-ask" },
-        { say: "I'll take the list to Eli and let him hear the open accounts from me.", next: "hold", tag: "hold-open" }
+        { say: "I'll take the list to Eli and let him hear the open accounts from me.", next: "hold", tag: "hold-open", reactWho: "jules", react: "Then take him the list. He will want the open accounts, not a surprise." }
       ]
     },
     hold: {
@@ -312,7 +312,7 @@
       morning: "The clinic opens. Priya cannot sign in. The morning lead finds your note and has to improvise while the first patients are already in the waiting room.",
       launch: "kept",
       risk: "high",
-      trust: "warm",
+      trust: "cooperative",
       protected: "The 7 a.m. opening, and a paper trail of the exception.",
       traded: "A finished review. The note records the hole. It does not close it.",
       coach: "Writing the exception down is better than silence. It is still a skip. The morning shift can see the risk and still cannot stop it."
@@ -326,7 +326,7 @@
       morning: "The review is green. Priya is in the lobby. The overnight desk used a shared login. The morning lead calls you because nobody else knows why.",
       launch: "kept",
       risk: "high",
-      trust: "warm",
+      trust: "cooperative",
       protected: "The date, and a quiet close to a hard call.",
       traded: "The next person's ability to act. A complete checkbox is not a handoff.",
       coach: "The quiet skip feels like trust. It is a transfer of risk to whoever opens the clinic. The next shift needed the decision, the open accounts, and the owner."
@@ -340,7 +340,7 @@
       morning: "Three people used nightdesk before 7. Intake opened. The log shows one account and no names. Priya is still waiting on a login that belongs to her.",
       launch: "kept",
       risk: "high",
-      trust: "warm",
+      trust: "cooperative",
       protected: "The night desk's current habit, and the 7 a.m. opening.",
       traded: "Any chance of knowing who opened the intake board.",
       coach: "A shared login is tempting because it works. That is the risk. Watching the log yourself does not put names on the actions."
@@ -354,7 +354,7 @@
       morning: "The floor stood down on a green review. At 6:40 the night desk still needed nightdesk, and Priya still had no account. The surprise Eli said he could not live with arrived anyway.",
       launch: "kept",
       risk: "high",
-      trust: "warm",
+      trust: "cooperative",
       protected: "Eli's request for a clean status, for one evening.",
       traded: "The written handoff. Private notes do not travel to the morning shift.",
       coach: "A green check is what a VP can show upstairs. It is not the same as a finished review. If the open items stay in your notes, the customer inherits the surprise."
@@ -391,27 +391,31 @@
 
   var effects = {
     skip: {
-      launch: "7:00 a.m. holds", risk: "high", trust: "warm", review: "marked complete",
+      launch: "kept", risk: "high", trust: "cooperative", review: "marked complete",
       skipped: true, note: "Mara hears a yes. The review can be marked complete while two contractor accounts are still dark.",
       insight: "A past launch is not evidence that these two accounts are safe. You have not seen the list.",
+      reactWho: "mara",
       react: "Thank you. I'll tell Eli we're clear."
     },
     review: {
       risk: "named", listOpen: true, shared: "on the list", starter: "starts at 6:30",
       note: "The call slows down. You now have a list, not a promise.",
       insight: "Two dark accounts are not the same problem. One is a shared login. One is a person who starts tomorrow.",
+      reactWho: "mara",
       react: "Fine. I'm sharing the list."
     },
     "hold-blind": {
       trust: "strained", launch: "in question", broughtEli: true, eliIn: true,
       note: "The date is no longer assumed. Eli is about to join, and you still have not opened the list.",
       insight: "Escalating without facts puts Eli in the call and leaves you with nothing he can forward.",
+      reactWho: "mara",
       react: "Then I'm bringing Eli in. He will want a reason, not a process speech."
     },
     "hold-open": {
       trust: "strained", launch: "in question", eliIn: true, listOpen: true,
       note: "Eli is coming in with the list already open. He will want a plan, not a surprise.",
       insight: "Bringing Eli in after the list is open is a different conversation from bringing him in on a feeling.",
+      reactWho: "mara",
       react: "Then I'm bringing Eli in. He will want the open accounts, not a process speech."
     },
     jules: {
@@ -449,7 +453,7 @@
       react: "Sounds good. I'll close it on my side too."
     },
     watch: {
-      risk: "high", trust: "warm", launch: "7:00 a.m. holds", shared: "left on", review: "marked complete",
+      risk: "high", trust: "cooperative", launch: "kept", shared: "left on", review: "marked complete",
       note: "A shared login stays alive on your promise to watch it.",
       insight: "Watching a shared login does not put names on the actions.",
       react: "If you're watching the log, I'll leave it."
@@ -461,19 +465,19 @@
       react: "You already told me we were clear."
     },
     note: {
-      risk: "high", trust: "warm", launch: "7:00 a.m. holds", review: "marked complete", morning: "exception written",
+      risk: "high", trust: "cooperative", launch: "kept", review: "marked complete", morning: "exception written",
       note: "The morning shift will see the exception. The open accounts are still open.",
       insight: "A note records the hole. It does not give Priya an account or take the shared login off.",
       react: "Good. At least the morning lead will see it."
     },
     "note-close": {
-      risk: "high", trust: "warm", launch: "7:00 a.m. holds", review: "marked complete", morning: "exception written",
+      risk: "high", trust: "cooperative", launch: "kept", review: "marked complete", morning: "exception written",
       note: "The morning shift will see the exception. The review still shows complete.",
       insight: "The note is useful. The complete checkbox still tells the floor the review is done.",
       react: "I'll put your note in the launch channel and close the review."
     },
     quiet: {
-      risk: "high", trust: "warm", launch: "7:00 a.m. holds", review: "marked complete", morning: "no trail",
+      risk: "high", trust: "cooperative", launch: "kept", review: "marked complete", morning: "no trail",
       note: "The review closes without a trail.",
       insight: "The morning shift inherits a green review and no story.",
       react: "Then I won't add a note. The floor can stand down."
@@ -498,7 +502,7 @@
       react: "If nightdesk stays, the night desk can open."
     },
     leave: {
-      risk: "high", trust: "warm", launch: "7:00 a.m. holds", shared: "left on", review: "marked complete",
+      risk: "high", trust: "cooperative", launch: "kept", shared: "left on", review: "marked complete",
       note: "The night desk keeps a shared account. The audit trail goes soft.",
       insight: "Leaving the shared login buys the morning and spends the audit trail.",
       react: "Thank you. I'll tell the night desk they can keep using it."
@@ -522,7 +526,7 @@
       react: "That tone is going to make this harder than it needs to be."
     },
     fold: {
-      risk: "high", trust: "warm", launch: "7:00 a.m. holds", review: "marked complete", skipped: true, folded: true,
+      risk: "high", trust: "cooperative", launch: "kept", review: "marked complete", skipped: true, folded: true,
       note: "The pressure worked. The review is about to be marked complete.",
       insight: "Folding under a VP keeps the date and leaves the accounts dark.",
       react: "Good. I'll tell Mara we're clear."
@@ -548,7 +552,7 @@
       react: "Send the invite tonight. I'll tell the morning lead."
     },
     reopen: {
-      risk: "high", trust: "warm", launch: "7:00 a.m. holds", shared: "left on", starter: "turned off",
+      risk: "high", trust: "cooperative", launch: "kept", shared: "left on", starter: "turned off",
       note: "The shared login comes back for convenience.",
       insight: "Reopening nightdesk undoes the disable and leaves Priya locked out.",
       react: "I'll turn it back on until Priya arrives."
@@ -568,7 +572,7 @@
       react: "Send me the open items before midnight."
     },
     green: {
-      risk: "high", trust: "warm", launch: "7:00 a.m. holds", review: "marked complete", morning: "kept in private notes",
+      risk: "high", trust: "cooperative", launch: "kept", review: "marked complete", morning: "kept in private notes",
       note: "The checklist turns green while the accounts stay unresolved.",
       insight: "A green check is a status Eli can show. It is not a handoff.",
       react: "A green check is what my staff need to see."
@@ -713,7 +717,7 @@
       clock: "9:42 p.m.",
       launch: "7:00 a.m. holds",
       risk: "two accounts dark",
-      trust: "waiting on a yes",
+      trust: "waiting",
       listOpen: false,
       review: "open",
       shared: "not opened yet",
@@ -726,8 +730,50 @@
       eliIn: false,
       skipped: false,
       folded: false,
-      quietClose: false
+      quietClose: false,
+      sawNight: false
     };
+  }
+
+  function clockMinutes(text) {
+    var match = String(text || "").match(/(\d+):(\d+)\s*([ap])/i);
+    if (!match) return 0;
+    var hour = Number(match[1]) % 12;
+    if (/p/i.test(match[3])) hour += 12;
+    return hour * 60 + Number(match[2]);
+  }
+
+  function formatClock(total) {
+    var hour = Math.floor(total / 60);
+    var minute = total % 60;
+    var suffix = hour >= 12 ? "p.m." : "a.m.";
+    var hour12 = hour % 12;
+    if (hour12 === 0) hour12 = 12;
+    return hour12 + ":" + (minute < 10 ? "0" : "") + minute + " " + suffix;
+  }
+
+  function laterClock(current, proposed) {
+    if (!proposed) return current;
+    if (clockMinutes(proposed) >= clockMinutes(current)) return proposed;
+    return formatClock(clockMinutes(current) + 4);
+  }
+
+  function paintSpeaker(who) {
+    var person = people[who] || people.mara;
+    var portrait = document.getElementById("portrait");
+    portrait.src = person.img;
+    portrait.alt = person.name;
+    document.getElementById("speaker-name").textContent = person.name;
+    document.getElementById("speaker-role").textContent = person.role;
+  }
+
+  function updateScrollCue() {
+    var cue = document.getElementById("scroll-cue");
+    var scene = document.getElementById("scene");
+    if (!cue || !scene || document.getElementById("play").hidden) return;
+    var canScroll = scene.scrollHeight > scene.clientHeight + 12;
+    var atBottom = scene.scrollTop + scene.clientHeight >= scene.scrollHeight - 12;
+    cue.hidden = !(canScroll && !atBottom && window.matchMedia("(max-width: 760px)").matches);
   }
 
   function snapshot() {
@@ -753,7 +799,7 @@
     });
     if (effect.quietClose === true) state.quietClose = true;
     if (effect.quietClose === false) state.quietClose = false;
-    if (effect.insight) state.boardNote = effect.insight;
+    if (effect.note) state.boardNote = effect.note;
     return effect;
   }
 
@@ -766,7 +812,7 @@
     var items = [
       { label: "Review", value: state.review, tone: toneFor("review") },
       { label: "Shared login", value: state.shared, tone: toneFor("shared") },
-      { label: "Priya Shah", value: state.starter, tone: toneFor("starter") },
+      { label: state.listOpen ? "Priya Shah" : "Starter", value: state.listOpen ? state.starter : (state.starter === "not opened yet" ? "not named yet" : state.starter), tone: toneFor("starter") },
       { label: "Handoff", value: state.morning, tone: toneFor("morning") }
     ];
     document.getElementById("roster-list").innerHTML = items.map(function (item) {
@@ -805,25 +851,21 @@
     state.node = id;
     if (endings[id]) return showEnding(id);
     var node = nodes[id];
-    var person = people[node.who];
-    if (node.clock) state.clock = node.clock;
+    if (node.clock) state.clock = laterClock(state.clock, node.clock);
+    if ((node.scene || "dusk") === "night") state.sawNight = true;
     if (id === "night-ping" && !state.listOpen) {
       state.shared = "overnight desk asking";
       state.starter = "still dark";
       state.boardNote = "The overnight desk just named the shared login. The review is already marked complete.";
     }
-    setScene(node.scene || "dusk");
-    var portrait = document.getElementById("portrait");
+    setScene(state.sawNight && (node.scene || "dusk") === "dusk" ? "night" : (node.scene || "dusk"));
     var card = document.getElementById("call-card");
     if (!reduceMotion) {
       card.classList.remove("is-swap");
       void card.offsetWidth;
       card.classList.add("is-swap");
     }
-    portrait.src = person.img;
-    portrait.alt = person.name;
-    document.getElementById("speaker-name").textContent = person.name;
-    document.getElementById("speaker-role").textContent = person.role;
+    paintSpeaker(node.who);
     document.getElementById("call-label").textContent = node.call || "Live · Northline Health";
     var speech = document.getElementById("speech");
     speech.textContent = lineFor(node);
@@ -845,6 +887,7 @@
     });
     paintBoard();
     document.getElementById("scene").scrollTop = 0;
+    updateScrollCue();
     speech.focus({ preventScroll: true });
     if (window.matchMedia("(max-width: 760px)").matches) {
       window.scrollTo(0, 0);
@@ -857,12 +900,16 @@
     var before = snapshot();
     var effect = applyEffect(choice.tag);
     var note = effect.note || "The call moves.";
+    var reactWho = choice.reactWho || effect.reactWho || node.who;
+    var react = choice.react || effect.react || "";
+    var reactor = people[reactWho] || person;
     state.path.push({
       who: person.name,
       img: person.img,
       heard: lineFor(node),
       say: choice.say,
-      react: effect.react || "",
+      react: react,
+      reactWho: reactor.name,
       note: note,
       insight: effect.insight || "",
       next: choice.next,
@@ -871,7 +918,13 @@
       after: snapshot()
     });
     paintBoard();
-    if (effect.react) document.getElementById("speech").textContent = effect.react;
+    if (react) {
+      paintSpeaker(reactWho);
+      document.getElementById("speech").textContent = react;
+      if (reactWho !== node.who) {
+        document.getElementById("call-label").textContent = "Live · " + reactor.name;
+      }
+    }
     document.getElementById("choices").hidden = true;
     document.getElementById("dock-kicker").hidden = true;
     var cons = document.getElementById("consequence");
@@ -902,10 +955,13 @@
 
   function meterLine(before, after) {
     var parts = [];
-    if (before.clock !== after.clock) parts.push("Clock " + before.clock + " → " + after.clock);
     if (before.launch !== after.launch) parts.push("Launch " + before.launch + " → " + after.launch);
     if (before.risk !== after.risk) parts.push("Risk " + before.risk + " → " + after.risk);
-    if (before.trust !== after.trust) parts.push("Trust " + before.trust + " → " + after.trust);
+    if (before.trust !== after.trust) parts.push("Relationship " + before.trust + " → " + after.trust);
+    if (before.review !== after.review) parts.push("Review " + before.review + " → " + after.review);
+    if (before.shared !== after.shared) parts.push("Shared login " + before.shared + " → " + after.shared);
+    if (before.starter !== after.starter) parts.push("Starter " + before.starter + " → " + after.starter);
+    if (before.morning !== after.morning) parts.push("Handoff " + before.morning + " → " + after.morning);
     return parts.length ? parts.join(" · ") : "The board held on this beat.";
   }
 
@@ -938,6 +994,18 @@
     return state.path[state.path.length - 1] || state.path[0];
   }
 
+  function teachFor(endingId) {
+    var sawEli = state.eliIn || state.path.some(function (step) {
+      return step.who === "Eli Voss" || step.reactWho === "Eli Voss";
+    });
+    return (teachByEnding[endingId] || []).map(function (item) {
+      if (!sawEli && /VP|Eli/.test(item)) {
+        return "A date the floor has already been told is a reason to open the list, not a reason to skip it.";
+      }
+      return item;
+    });
+  }
+
   function showDebrief() {
     document.getElementById("ending").hidden = true;
     document.getElementById("debrief").hidden = false;
@@ -949,7 +1017,7 @@
     readout.innerHTML =
       "<p><strong>Launch</strong> " + state.launch + "</p>" +
       "<p><strong>Access risk</strong> " + state.risk + "</p>" +
-      "<p><strong>Customer</strong> " + state.trust + "</p>" +
+      "<p><strong>Relationship</strong> " + state.trust + "</p>" +
       "<p><strong>The turn</strong> Moment " + (state.path.indexOf(turn) + 1) + ": " + turn.say + "</p>";
     var checks = standardChecks();
     document.getElementById("debrief-standard").innerHTML =
@@ -980,8 +1048,9 @@
       var body = document.createElement("div");
       body.innerHTML =
         "<strong>Moment " + (i + 1) + " · " + step.who + "</strong>" +
+        "<p>" + step.who + " said: " + step.heard + "</p>" +
         "<em>You said: " + step.say + "</em>" +
-        (step.react ? "<p>" + step.who + " answered: " + step.react + "</p>" : "") +
+        (step.react ? "<p>" + (step.reactWho || step.who) + " answered: " + step.react + "</p>" : "") +
         "<p>" + step.note + "</p>" +
         (step.insight ? "<p class='beat-insight'>" + step.insight + "</p>" : "") +
         '<p class="beat-meters">' + meterLine(step.before, step.after) + "</p>";
@@ -991,7 +1060,7 @@
     });
     var teach = document.getElementById("teach-list");
     teach.innerHTML = "";
-    (teachByEnding[last.next] || []).forEach(function (item) {
+    teachFor(last.next).forEach(function (item) {
       var li = document.createElement("li");
       li.textContent = item;
       teach.appendChild(li);
@@ -1082,5 +1151,7 @@
       }
     }
   });
+  document.getElementById("scene").addEventListener("scroll", updateScrollCue);
+  window.addEventListener("resize", updateScrollCue);
   reset();
 })();
