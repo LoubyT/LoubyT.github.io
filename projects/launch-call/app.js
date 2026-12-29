@@ -853,10 +853,28 @@
   }
 
   function meterLine(before, after) {
-    return "Clock " + before.clock + " → " + after.clock +
-      " · Launch " + before.launch + " → " + after.launch +
-      " · Risk " + before.risk + " → " + after.risk +
-      " · Trust " + before.trust + " → " + after.trust;
+    var parts = [];
+    if (before.clock !== after.clock) parts.push("Clock " + before.clock + " → " + after.clock);
+    if (before.launch !== after.launch) parts.push("Launch " + before.launch + " → " + after.launch);
+    if (before.risk !== after.risk) parts.push("Risk " + before.risk + " → " + after.risk);
+    if (before.trust !== after.trust) parts.push("Trust " + before.trust + " → " + after.trust);
+    return parts.length ? parts.join(" · ") : "The board held on this beat.";
+  }
+
+  function standardChecks() {
+    var opened = state.listOpen || state.path.some(function (step) { return step.tag === "review"; });
+    var sharedNamed = state.shared !== "not opened yet" && state.shared !== "unknown";
+    var sharedSafe = state.shared === "removed" || state.shared === "turned off" || state.launch === "moved" || state.launch === "held, with a plan" || state.launch === "held, after a reverse";
+    var planGiven = state.path.some(function (step) {
+      return step.tag === "plan" || step.tag === "close" || step.tag === "repair" || step.tag === "move-plan" || step.tag === "noteclose" || step.tag === "invite" || step.tag === "recover-close";
+    });
+    var handoff = ["night-desk note written", "morning lead told", "open items sent"].indexOf(state.morning) !== -1;
+    return [
+      { ok: opened, text: "The access list was opened before the date was treated as settled." },
+      { ok: sharedNamed && sharedSafe, text: "The shared login was named, then either removed or treated as a reason to move the date." },
+      { ok: planGiven, text: "The stakeholder received a plan or a written reason, not only a yes or a refusal." },
+      { ok: handoff, text: "The next shift received the decision, the open accounts, and an owner." }
+    ];
   }
 
   function turnStep() {
@@ -889,7 +907,15 @@
       "<h3>What this path protected, and what it traded</h3>" +
       "<p><strong>Protected.</strong> " + end.protected + "</p>" +
       "<p><strong>Traded.</strong> " + end.traded + "</p>" +
-      "<p>" + end.coach + "</p>";
+      "<p>" + end.coach + "</p>" +
+      "<p>A coach would use this replay to ask what the morning shift can now do without calling you back.</p>";
+    var checks = standardChecks();
+    document.getElementById("debrief-standard").innerHTML =
+      "<h3>Performance standard for this call</h3>" +
+      "<p>These are the observation points a manager would use on a coached replay. They are not a score.</p>" +
+      "<ul>" + checks.map(function (item) {
+        return '<li class="' + (item.ok ? "met" : "miss") + '">' + (item.ok ? "Seen on this path. " : "Not seen on this path. ") + item.text + "</li>";
+      }).join("") + "</ul>";
     var path = document.getElementById("path");
     path.innerHTML = "";
     state.path.forEach(function (step, i) {
@@ -979,7 +1005,13 @@
     if (muted) stopAudio();
     else startAudio();
   });
-  function openAbout() { document.getElementById("about").showModal(); }
+  function openAbout() {
+    var dialog = document.getElementById("about");
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    dialog.querySelector("h2").setAttribute("tabindex", "-1");
+    dialog.querySelector("h2").focus();
+  }
   document.getElementById("open-about").addEventListener("click", openAbout);
   document.getElementById("open-about-2").addEventListener("click", openAbout);
   document.addEventListener("keydown", function (event) {

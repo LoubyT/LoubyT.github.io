@@ -185,9 +185,15 @@ blockquote:focus { outline: none; }
 .teach ul { color: var(--mute); }
 .end-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .about {
-  width: min(560px, calc(100% - 24px)); border: 1px solid var(--line);
+  width: min(560px, calc(100% - 24px)); max-height: calc(100dvh - 32px); overflow: auto;
+  border: 1px solid var(--line);
   background: #121820; color: var(--ink); padding: 18px;
 }
+.standard { margin: 14px 0; padding: 14px; border: 1px solid var(--line); background: #121820; }
+.standard ul { margin: 8px 0 0; padding-left: 1.1rem; color: #efe6d6; }
+.standard li { margin: 0 0 6px; }
+.standard .met { color: #d7f0cc; }
+.standard .miss { color: #f0c9a0; }
 .about::backdrop { background: rgba(0,0,0,0.62); }
 .about p { color: #efe6d6; }
 @media (max-width: 1100px) and (min-width: 761px) {
