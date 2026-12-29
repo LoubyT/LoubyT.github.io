@@ -114,9 +114,10 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
   .slot { padding: 18px; }
 }
 @media (max-width: 640px) {
-  .top { padding: 10px 12px; }
-  .concept-full { display: none; }
-  .concept-short { display: inline; }
+  .top { padding: 10px 12px; flex-wrap: nowrap; }
+  .brand { display: none; }
+  .concept-full { display: inline; }
+  .concept-short { display: none; }
   .hero { min-height: 58dvh; }
   .hero-copy { padding: 28px 16px 20px; }
   .hero-actions .btn { flex: 1 1 100%; }
