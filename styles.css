@@ -555,6 +555,10 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   background: #2a2448;
 }
 
+.job-brief { margin: 0 0 10px; }
+.job-brief small { display: block; margin-bottom: 6px; }
+.job-brief p { color: #e4dfd4; }
+.job-brief p + p { margin-top: 8px; }
 .role-side { display: grid; gap: 12px; align-content: start; }
 .result-tile {
   background: #221c3c;
@@ -935,6 +939,8 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .dock.locked, .cable-stage.is-parked .dock { top: 208px; }
   #station-4 .title-tile { margin-bottom: 8px; padding-top: 10px; padding-bottom: 10px; }
   #station-4 .title-tile h2 { font-size: 1.7rem; }
+  #station-4 .job-brief { margin-bottom: 8px; padding: 10px 12px; }
+  #station-4 .job-brief p { font-size: 0.9rem; }
   #station-4 .station-nav { margin-top: 8px; }
   .piece { width: 190px; }
   h1 { font-size: 2.45rem; }
@@ -1063,6 +1069,8 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .dock.locked, .cable-stage.is-parked .dock { top: 192px; }
   #station-4 .title-tile { margin-bottom: 8px; }
   #station-4 .title-tile p:last-child { font-size: 0.9rem; }
+  #station-4 .job-brief { padding: 10px 11px; }
+  #station-4 .job-brief p { font-size: 0.88rem; }
   #station-4 .status-line { margin-top: 8px; }
   #station-4 .cable-actions { margin-top: 8px; }
   .noteform .btn-trim { width: 100%; }
