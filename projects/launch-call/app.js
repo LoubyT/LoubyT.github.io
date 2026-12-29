@@ -1040,6 +1040,7 @@
       state.shared = "identified";
       state.starter = "starts-630";
       state.risk = "named";
+      state.boardNote = "The call slows down. You now have a list, not a promise.";
     }
     if (id === "night-ping" && !state.listOpen) {
       state.shared = "overnight-asking";
