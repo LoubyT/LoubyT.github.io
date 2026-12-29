@@ -919,9 +919,19 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .dock { top: 226px; }
   .cable-stage.is-parked .jack { top: 112px; }
   .dock.locked, .cable-stage.is-parked .dock { top: 184px; }
+  .hint { display: none; }
+  .work-chip img { height: 70px; }
+  #station-1 .title-tile { margin-bottom: 6px; padding-top: 8px; padding-bottom: 8px; }
+  #station-1 .choice { min-height: 82px; }
+  #station-1 .cut-title { margin-bottom: 6px; }
+  #station-1 .cut-title p:last-child { display: none; }
+  #station-1 .wf .row { padding: 4px 10px; }
+  #station-1 .station-nav { margin-top: 6px; }
   #station-3 .title-tile p:last-child { display: none; }
-  #station-4 .thumb img { height: 84px; }
-  .work-chip img { height: 78px; }
+  #station-4 .title-tile { margin-bottom: 6px; }
+  #station-4 .thumb img { height: 72px; }
+  #station-4 .showcase-card { padding: 8px 10px 7px; }
+  #station-4 .station-nav { margin-top: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
