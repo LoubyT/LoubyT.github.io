@@ -49,7 +49,7 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
 .primary { background: var(--wood); color: #1a140f; border-color: var(--wood); }
 .ghost { background: transparent; color: var(--wood); }
 .about-link { background: transparent; border: 0; color: var(--wood); min-height: 44px; cursor: pointer; font: inherit; }
-.work { padding: 16px 16px 28px; }
+.work { padding: 10px 16px 12px; }
 .work-head { display: flex; justify-content: space-between; gap: 12px; align-items: end; margin-bottom: 8px; }
 .guide { margin: 0 0 8px; color: #f3eadc; font-size: 1.05rem; }
 .machine-state { margin: 0 0 12px; color: var(--mute); font-size: 0.92rem; }
@@ -65,11 +65,11 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
 .bar-stage { position: relative; border: 1px solid var(--line); overflow: hidden; background: #120e0b; }
 .bar-stage img { width: 100%; height: auto; display: block; }
 .power-dock {
-  display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center;
-  width: 100%; margin-top: 8px; padding: 8px; border: 1px solid var(--line);
+  display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center;
+  width: 100%; margin-top: 8px; padding: 6px; border: 1px solid var(--line);
   background: #1a140f; color: var(--ink); font: inherit; cursor: pointer; text-align: left;
 }
-.power-dock img { width: 120px; height: 80px; object-fit: cover; border: 1px solid var(--line); }
+.power-dock img { width: 96px; height: 64px; object-fit: cover; border: 1px solid var(--line); }
 .power-dock strong { display: block; }
 .power-dock em { display: block; margin-top: 2px; color: var(--mute); font-style: normal; font-weight: 500; font-size: 0.9rem; }
 .power-dock.done { border-color: var(--ok); }
@@ -85,7 +85,7 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
   box-shadow: 0 2px 8px rgba(0,0,0,0.35);
 }
 .hot .pin { font-size: 0.82rem; }
-.hot-gauge { left: 61.3%; top: 27.2%; }
+.hot-gauge { left: 66.8%; top: 8.4%; }
 .hot-group { left: 54.2%; top: 49.6%; }
 .hot-wand { left: 73.6%; top: 47.8%; }
 .hot-tray { left: 57.6%; top: 67.2%; }
@@ -177,15 +177,22 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
 .findings-head { font-size: 1.2rem; margin: 8px 0 12px; }
 .findings { color: #f3eadc; list-style: none; padding: 0; }
 .findings li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; margin: 0 0 14px; align-items: start; }
-.finding-media img { width: 92px; height: 92px; object-fit: cover; border: 1px solid var(--line); background: #000; }
+.finding-media img { width: 92px; height: 92px; object-fit: contain; border: 1px solid var(--line); background: #000; }
 .findings strong { display: block; }
 .about {
   width: min(640px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
-  overflow: auto;
+  overflow: hidden;
   margin: auto;
-  border: 1px solid var(--line); background: #241c16; color: var(--ink); padding: 18px;
+  border: 1px solid var(--line); background: #241c16; color: var(--ink); padding: 0;
 }
+.about[open] { display: flex; }
+.about form {
+  display: flex; flex-direction: column; width: 100%;
+  max-height: calc(100dvh - 24px);
+}
+.about-body { overflow: auto; padding: 18px 18px 8px; }
+.about form > .btn { margin: 4px 18px 16px; align-self: flex-start; }
 .about p { color: #f3eadc; margin: 0 0 8px; }
 .about h2:focus { outline: none; }
 .about h2:focus-visible { outline: 2px solid var(--wood); outline-offset: 3px; }
@@ -193,11 +200,12 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
 @media (max-width: 860px) {
   .top { padding: 8px 12px; gap: 4px 10px; }
   .brand, .concept, .back { font-size: 0.72rem; }
-  .intro { min-height: calc(100dvh - 52px); }
-  .intro-bg { object-position: 68% 40%; }
-  .intro-copy { padding: 16px 16px 20px; }
-  .intro-copy p { margin: 0 0 10px; }
-  .intro-copy h1 { font-size: clamp(2.1rem, 11vw, 2.8rem); margin: 4px 0 8px; }
+  .intro { min-height: calc(100dvh - 76px); }
+  .intro-bg { object-position: 64% 70%; }
+  .intro-copy { padding: 12px 16px 16px; }
+  .intro-copy p { margin: 0 0 8px; font-size: 0.95rem; }
+  .intro-copy h1 { font-size: clamp(2rem, 10vw, 2.6rem); margin: 4px 0 8px; }
+  .mode-help { display: none; }
   .work { padding: 12px 12px 108px; }
   .work-head { align-items: start; }
   .work-head h2 { font-size: 1.45rem; margin: 4px 0 0; }
@@ -213,7 +221,7 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
     height: auto;
   }
   .hot { width: 44px; height: 44px; min-height: 44px; }
-  .hot-gauge { left: 58.2%; top: 28.4%; }
+  .hot-gauge { left: 66.2%; top: 12.5%; }
   .hot-group { left: 46.8%; top: 54%; }
   .hot-wand { left: 76.9%; top: 52%; }
   .hot-tray { left: 52.1%; top: 74%; }
@@ -235,26 +243,34 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
   .final .btn { width: 100%; }
   .final-choices .btn { width: auto; flex: 1; }
   .inspect {
-    height: calc(100dvh - 72px);
-    max-height: calc(100dvh - 72px);
+    height: calc(100dvh - 76px);
+    max-height: calc(100dvh - 76px);
   }
   .inspect-frame { padding: 8px; }
-  .inspect-frame img { max-width: 100%; max-height: min(100%, calc(100dvh - 280px)); }
-  .inspect-actions, .inspect-note { padding: 8px 12px; }
-  .inspect-note { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .inspect-frame img { max-width: 100%; max-height: min(100%, calc(100dvh - 300px)); }
+  .inspect-actions {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 8px 12px;
+  }
+  .inspect-actions .btn { width: 100%; }
+  .inspect-note { padding: 6px 12px calc(8px + env(safe-area-inset-bottom)); }
   .findings li { grid-template-columns: 72px 1fr; }
   .finding-media img { width: 72px; height: 72px; }
 }
 @media (max-width: 860px) and (max-height: 700px) {
-  .work { padding-top: 8px; padding-bottom: 108px; }
-  .bar-stage { max-height: 34dvh; }
+  .intro-copy p { font-size: 0.9rem; }
+  .intro { min-height: calc(100dvh - 76px); }
+  .work { padding-top: 8px; padding-bottom: 96px; }
+  .bar-stage { max-height: 30dvh; }
   .work-head h2 { font-size: 1.25rem; }
   .guide, .machine-state { margin-bottom: 6px; }
+  .machine-state { display: none; }
   .bar-stage { aspect-ratio: 16 / 11; }
   .chip { min-height: 40px; padding: 6px; }
   .guide { font-size: 0.95rem; }
   .inspect-bar { padding: 6px 10px; }
   .inspect-note { font-size: 0.92rem; }
+  .inspect-actions .btn { min-height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

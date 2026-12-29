@@ -23,7 +23,7 @@
 
   <main id="stage">
     <section class="intro" id="intro">
-      <img class="intro-bg" src="art/bar-cold.webp" alt="A cold espresso bar with a two-group machine, dual gauges, and a grinder">
+      <img class="intro-bg" src="art/bar-cold.webp" alt="A cold espresso bar with a single-group machine, brew and boiler gauges, and a grinder">
       <div class="intro-copy">
         <p class="kicker">Visual inspection · about 8 minutes</p>
         <h1>Open the bar</h1>
@@ -53,7 +53,7 @@
       <div class="layout">
         <div class="bar-col">
           <div class="bar-stage">
-            <img id="room-photo" src="art/bar-cold.webp" alt="Espresso bar with a grinder, group heads, steam wands, drip tray, and brew and boiler gauges. Choose a station to inspect.">
+            <img id="room-photo" src="art/bar-cold.webp" alt="Espresso bar with a grinder, one group head, steam wands, drip tray, and brew and boiler gauges. Choose a station to inspect.">
             <button type="button" class="hot hot-gauge" data-station="gauge" aria-label="Station 2, gauges"><span class="pin">2</span></button>
             <button type="button" class="hot hot-group" data-station="group" aria-label="Station 3, group head"><span class="pin">3</span></button>
             <button type="button" class="hot hot-wand" data-station="wand" aria-label="Station 4, steam wand"><span class="pin">4</span></button>
@@ -131,6 +131,7 @@
 
   <dialog class="about" id="about">
     <form method="dialog">
+      <div class="about-body">
       <p class="kicker">About this design</p>
       <h2 id="about-title" tabindex="-1">Open the Bar</h2>
       <p><strong>Problem.</strong> A new opener can finish a checklist and still release a bar that fails a close look. The costly error is a ready call made from habit, before the machine has been operated and the stations have been read.</p>
@@ -142,6 +143,7 @@
       <p><strong>How success would be measured.</strong> Three competencies: equipment operation, station judgment, and the opening decision. The evidence is skipped operations, missed faults, false alarms, and whether the opening call matched the bar. On a live rollout, the same measures would be tracked on observed opens, along with time to solo and coach hours per new opener. This sample reports no field results.</p>
       <p><strong>Scale and coaching.</strong> One visual standard can travel across stores. Coach time can move from repeating the walk-through to reviewing the misses, the false alarms, and the holds.</p>
       <p>Aperture Coffee Roasters is fictional. This is concept sample work, not a brand procedure.</p>
+      </div>
       <button class="btn primary" value="close">Close</button>
     </form>
   </dialog>
