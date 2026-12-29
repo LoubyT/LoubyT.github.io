@@ -52,7 +52,7 @@
   if (!videos.length) {
     lede.textContent = "This player is ready for a short training film, with a poster, captions, and a note on the takeaway.";
   } else {
-    lede.textContent = "Two short sample films. Captions are on by default. Each note stays with what the film teaches. Music credits sit under each player.";
+    lede.textContent = "Two short sample films. Captions are on by default. Each note stays with what the film teaches.";
 
     videos.forEach(function (item, i) {
       var article = document.createElement("article");
