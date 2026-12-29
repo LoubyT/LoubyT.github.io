@@ -569,7 +569,8 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   font-size: 0.9rem;
   transition: transform 180ms ease, opacity 180ms ease;
 }
-.cut-layout .btn-trim { margin-top: 12px; }
+.cut-layout .btn-trim { margin-top: 0; }
+.cut-notes .btn-trim { width: 100%; }
 .wf .n, .wf .badge {
   font-family: var(--mono);
   font-size: 11px;
@@ -847,14 +848,42 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
     grid-template-columns: 1fr 1fr;
   }
   .role-layout { grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr); align-items: start; }
-  .choice { min-height: 148px; }
+  .choice { min-height: 118px; }
+  #station-1 .title-tile { margin-bottom: 8px; padding-top: 10px; padding-bottom: 10px; }
+  #station-1 .title-tile h2 { font-size: 1.7rem; }
+  #station-1 .choice { min-height: 96px; padding-top: 8px; padding-bottom: 8px; }
+  #station-1 .outcome-notes { margin-top: 8px; }
+  #station-1 .outcome-notes .tile { padding: 10px 12px; }
+  #station-1 .method-row { margin-top: 8px; }
+  #station-1 .method-row .tile { padding: 8px 11px; }
+  #station-1 .cut-block { margin-top: 10px; }
+  #station-1 .cut-title { margin-bottom: 8px; padding: 8px 12px; }
+  #station-1 .cut-title p:last-child { display: none; }
+  #station-1 .wf { gap: 4px; }
+  #station-1 .wf .row { padding: 5px 10px; font-size: 0.84rem; }
+  #station-1 .btn-trim { margin-top: 0; min-height: 40px; }
+  #station-1 .cut-notes { align-content: start; }
+  #station-1 .station-nav { margin-top: 10px; }
+  #station-3 .title-tile { margin-bottom: 8px; padding-top: 10px; padding-bottom: 10px; }
+  #station-3 .title-tile h2 { font-size: 1.7rem; }
+  #station-3 .mission-shot { width: 148px; }
+  #station-3 .mission-copy { gap: 8px; }
+  #station-3 .lead-card, #station-3 .mission-copy .tile { padding: 10px 12px; }
+  #station-3 .lead-card p, #station-3 .mission-copy p { font-size: 0.9rem; }
+  #station-3 .experience-proof { margin-top: 8px; }
+  #station-3 .stat-tile { padding: 8px 12px; }
+  #station-3 .stat-tile strong { font-size: 1.12rem; }
+  #station-3 .builds-tile { margin-top: 8px; padding: 8px 12px; }
+  #station-3 .builds-tile p { margin: 4px 0 6px; font-size: 0.9rem; }
+  #station-3 .build-list span { font-size: 0.84rem; }
+  #station-3 .station-nav { margin-top: 8px; }
   .builds-tile .build-list { grid-template-columns: 1fr 1fr 1fr; }
   .builds-tile .build-list li { border-top: 0; padding-top: 0; }
   .contact-grid { grid-template-columns: 1.15fr 0.85fr; }
   .contact-host { grid-column: 1 / -1; grid-template-columns: 92px 1fr; }
   .host-tile { width: 92px; }
-  .mission-grid { grid-template-columns: 200px minmax(0, 1fr); }
-  .mission-shot { width: 200px; }
+  .mission-grid { grid-template-columns: 148px minmax(0, 1fr); }
+  .mission-shot { width: 148px; }
   .cable-stage { height: 430px; }
   .jack { top: 246px; }
   .dock { top: 338px; }
@@ -897,10 +926,14 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .welcome-title p:last-of-type { margin-top: 6px; font-size: 0.9rem; line-height: 1.4; }
   .welcome-title .btn-row { margin-top: 8px; }
   .welcome-title .btn-row .btn { flex: 1 1 calc(50% - 8px); }
+  .welcome-title .btn-row a.btn-ghost { display: none; }
+  .proof-row { gap: 8px; }
+  .work-chip img { height: 72px; }
   .proof-tile { min-height: 0; padding: 10px 11px 9px; }
   .proof-tile strong { font-size: 1.35rem; margin: 4px 0 2px; }
   .proof-tile span { font-size: 0.84rem; }
   .mission-grid { grid-template-columns: 1fr; }
-  .mission-shot { width: min(148px, 42%); }
+  .mission-shot { width: min(132px, 38%); }
   .hint { display: none; }
+  #station-4 .title-tile p:last-child { font-size: 0.9rem; }
 }

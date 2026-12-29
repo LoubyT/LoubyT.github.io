@@ -554,6 +554,7 @@
     if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.15) {
       suppressClick = true;
       go(station + (dx < 0 ? 1 : -1));
+      window.setTimeout(function () { suppressClick = false; }, 450);
     }
   }
   board.addEventListener("pointerdown", function (e) {
