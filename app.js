@@ -3,7 +3,8 @@
   if (reduce) document.body.classList.add("reduce-motion");
 
   var LAST = 5;
-  var WORK = 4;
+  var WORK = 2;
+  var JOB = 4;
   var CONTACT = 5;
   var station = 0;
   var keyboardNav = false;
@@ -80,7 +81,7 @@
       try { heading.focus({ preventScroll: true }); } catch (e) {}
     }
     if (!opts.keepHash) setHash(station);
-    if (station === 2) {
+    if (station === JOB) {
       requestAnimationFrame(function () {
         if (!locked) resetPlug();
         else seatVisual();
@@ -112,7 +113,7 @@
       go(CONTACT);
     });
   });
-  document.querySelectorAll('a[href="#station-4"]').forEach(function (a) {
+  document.querySelectorAll('a[href="#station-2"]').forEach(function (a) {
     a.addEventListener("click", function (e) {
       e.preventDefault();
       go(WORK);
@@ -248,7 +249,7 @@
     dock.classList.remove("hot");
     dock.textContent = "Learning design + tool building";
     document.getElementById("cable-status").textContent = "Cable seated · both pieces parked";
-    document.getElementById("cable-live").textContent = "Cable seated. Learning design and tool building parked together.";
+    document.getElementById("cable-live").textContent = "Cable seated. Learning design and tool building are parked together.";
     document.getElementById("cable-note").hidden = true;
     document.getElementById("cable-result").hidden = false;
     document.getElementById("role-note").hidden = false;
@@ -610,7 +611,7 @@
   });
 
   window.addEventListener("resize", function () {
-    if (station !== 2) return;
+    if (station !== JOB) return;
     if (!locked) resetPlug();
     else seatVisual();
     drawCable();

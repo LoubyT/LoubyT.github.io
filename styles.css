@@ -12,7 +12,7 @@
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --pad: 14px;
   --top: 52px;
-  --dock: 68px;
+  --dock: 76px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -712,6 +712,15 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
 .note-preview { background: #1a1730; }
 .note-preview div { margin-top: 6px; color: #f4f0ff; }
 .note-empty { color: var(--mute); }
+.contact-side { display: grid; gap: 12px; align-content: start; }
+.hire-card small { display: block; }
+.hire-card strong {
+  display: block;
+  margin: 6px 0 8px;
+  font-size: 1.05rem;
+  letter-spacing: -0.03em;
+}
+.hire-card p { color: #ddd7cb; font-size: 0.92rem; }
 .pinnote {
   margin-top: 12px;
   background: var(--note);
@@ -746,7 +755,25 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   font-size: 12px;
   cursor: pointer;
 }
-.dock-nav button { padding: 0 2px; font-size: 12px; }
+.dock-nav button {
+  padding: 6px 2px 5px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.1;
+}
+.dock-nav button span { font-size: 10px; letter-spacing: 0.08em; }
+.dock-nav button small {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+  font-weight: 600;
+}
 .dock-nav button.on, .rail-nav button.on {
   border-color: var(--purple);
   color: var(--soft);
@@ -782,7 +809,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .proof-row { grid-template-columns: 1.3fr 1fr; }
   .method-row { grid-template-columns: 1fr 1fr 1fr; }
   .work-preview { grid-template-columns: repeat(4, 1fr); }
-  .work-chip img { height: 92px; }
+  .work-chip img { height: 104px; }
   .receipt-grid { grid-template-columns: 1fr 1fr; }
 }
 
@@ -854,37 +881,46 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   }
   .role-layout { grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr); align-items: start; }
   .choice { min-height: 118px; }
-  #station-1 .title-tile { margin-bottom: 8px; padding-top: 10px; padding-bottom: 10px; }
-  #station-1 .title-tile h2 { font-size: 1.7rem; }
-  #station-1 .choice { min-height: 96px; padding-top: 8px; padding-bottom: 8px; }
-  #station-1 .outcome-notes { margin-top: 8px; }
-  #station-1 .outcome-notes .tile { padding: 10px 12px; }
-  #station-1 .cut-block { margin-top: 10px; }
-  #station-1 .cut-title { margin-bottom: 8px; padding: 8px 12px; }
-  #station-1 .cut-title p:last-child { font-size: 0.88rem; }
-  #station-1 .wf { gap: 4px; }
-  #station-1 .wf .row { padding: 5px 10px; font-size: 0.84rem; }
-  #station-1 .btn-trim { margin-top: 0; min-height: 40px; }
-  #station-1 .cut-notes { align-content: start; }
-  #station-1 .station-nav { margin-top: 10px; }
   #station-3 .title-tile { margin-bottom: 8px; padding-top: 10px; padding-bottom: 10px; }
   #station-3 .title-tile h2 { font-size: 1.7rem; }
-  #station-3 .mission-shot { width: 132px; }
-  #station-3 .mission-copy { gap: 8px; }
-  #station-3 .lead-card, #station-3 .mission-copy .tile { padding: 10px 12px; }
-  #station-3 .lead-card p, #station-3 .mission-copy p { font-size: 0.9rem; }
-  #station-3 .experience-proof { margin-top: 8px; }
-  #station-3 .stat-tile { padding: 8px 12px; }
-  #station-3 .stat-tile strong { font-size: 1.12rem; }
-  #station-3 .builds-tile { margin-top: 8px; padding: 8px 12px; }
-  #station-3 .builds-tile p { margin: 4px 0 6px; font-size: 0.9rem; }
-  #station-3 .build-list span { font-size: 0.84rem; line-height: 1.35; }
-  #station-3 .station-nav { margin-top: 8px; }
+  #station-3 .choice { min-height: 96px; padding-top: 8px; padding-bottom: 8px; }
+  #station-3 .outcome-notes { margin-top: 8px; }
+  #station-3 .outcome-notes .tile { padding: 10px 12px; }
+  #station-3 .cut-block { margin-top: 10px; }
+  #station-3 .cut-title { margin-bottom: 8px; padding: 8px 12px; }
+  #station-3 .cut-title p:last-child { font-size: 0.88rem; }
+  #station-3 .wf { gap: 4px; }
+  #station-3 .wf .row { padding: 5px 10px; font-size: 0.84rem; }
+  #station-3 .btn-trim { margin-top: 0; min-height: 40px; }
+  #station-3 .cut-notes { align-content: start; }
+  #station-3 .station-nav { margin-top: 10px; }
+  #station-1 .title-tile { margin-bottom: 8px; padding-top: 10px; padding-bottom: 10px; }
+  #station-1 .title-tile h2 { font-size: 1.7rem; }
+  #station-1 .mission-shot { width: 132px; }
+  #station-1 .mission-copy { gap: 8px; }
+  #station-1 .lead-card, #station-1 .mission-copy .tile { padding: 10px 12px; }
+  #station-1 .lead-card p, #station-1 .mission-copy p { font-size: 0.9rem; }
+  #station-1 .experience-proof { margin-top: 8px; }
+  #station-1 .stat-tile { padding: 8px 12px; }
+  #station-1 .stat-tile strong { font-size: 1.12rem; }
+  #station-1 .builds-tile { margin-top: 8px; padding: 8px 12px; }
+  #station-1 .builds-tile p { margin: 4px 0 6px; font-size: 0.9rem; }
+  #station-1 .build-list span { font-size: 0.84rem; line-height: 1.35; }
+  #station-1 .station-nav { margin-top: 8px; }
   .builds-tile .build-list { grid-template-columns: 1fr 1fr 1fr; }
   .builds-tile .build-list li { border-top: 0; padding-top: 0; }
-  .contact-grid { grid-template-columns: 1.15fr 0.85fr; }
+  .contact-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: stretch;
+  }
   .contact-host { grid-column: 1 / -1; grid-template-columns: 92px 1fr; }
   .host-tile { width: 92px; }
+  .noteform, .contact-side { min-height: 280px; }
+  .noteform { display: flex; flex-direction: column; }
+  .noteform .chat-actions { margin-top: auto; }
+  .hire-card { flex: 1; }
+  .contact-side { grid-template-rows: auto 1fr; }
+  #contact .title-tile { margin-bottom: 10px; }
   .mission-grid { grid-template-columns: 132px minmax(0, 1fr); }
   .mission-shot { width: 132px; }
   .cable-stage { height: 332px; }
@@ -892,22 +928,22 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .dock { top: 258px; }
   .cable-stage.is-parked .jack { top: 128px; }
   .dock.locked, .cable-stage.is-parked .dock { top: 208px; }
-  #station-2 .title-tile { margin-bottom: 8px; padding-top: 10px; padding-bottom: 10px; }
-  #station-2 .title-tile h2 { font-size: 1.7rem; }
-  #station-2 .station-nav { margin-top: 8px; }
+  #station-4 .title-tile { margin-bottom: 8px; padding-top: 10px; padding-bottom: 10px; }
+  #station-4 .title-tile h2 { font-size: 1.7rem; }
+  #station-4 .station-nav { margin-top: 8px; }
   .piece { width: 190px; }
   h1 { font-size: 2.45rem; }
   h2 { font-size: 2.05rem; }
-  #station-4 .title-tile { margin-bottom: 8px; padding-top: 10px; padding-bottom: 10px; }
-  #station-4 .title-tile h2 { font-size: 1.8rem; }
-  #station-4 .title-tile p:last-child { margin-top: 4px; font-size: 0.88rem; }
-  #station-4 .showcase-grid { gap: 8px; }
-  #station-4 .showcase-card { gap: 3px; padding: 10px 10px 8px; }
-  #station-4 .thumb img { height: 96px; }
-  #station-4 .showcase-card strong { font-size: 1.02rem; }
-  #station-4 .showcase-card .blurb,
-  #station-4 .showcase-card .design { font-size: 0.82rem; line-height: 1.3; }
-  #station-4 .station-nav { margin-top: 8px; }
+  #station-2 .title-tile { margin-bottom: 8px; padding-top: 10px; padding-bottom: 10px; }
+  #station-2 .title-tile h2 { font-size: 1.8rem; }
+  #station-2 .title-tile p:last-child { margin-top: 4px; font-size: 0.88rem; }
+  #station-2 .showcase-grid { gap: 8px; }
+  #station-2 .showcase-card { gap: 3px; padding: 10px 10px 8px; }
+  #station-2 .thumb img { height: 108px; }
+  #station-2 .showcase-card strong { font-size: 1.02rem; }
+  #station-2 .showcase-card .blurb,
+  #station-2 .showcase-card .design { font-size: 0.82rem; line-height: 1.3; }
+  #station-2 .station-nav { margin-top: 8px; }
   .site-foot { text-align: left; padding-left: 212px; }
 }
 
@@ -919,19 +955,42 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .dock { top: 226px; }
   .cable-stage.is-parked .jack { top: 112px; }
   .dock.locked, .cable-stage.is-parked .dock { top: 184px; }
-  .hint { display: none; }
-  .work-chip img { height: 70px; }
-  #station-1 .title-tile { margin-bottom: 6px; padding-top: 8px; padding-bottom: 8px; }
-  #station-1 .choice { min-height: 82px; }
-  #station-1 .cut-title { margin-bottom: 6px; }
-  #station-1 .cut-title p:last-child { display: none; }
-  #station-1 .wf .row { padding: 4px 10px; }
-  #station-1 .station-nav { margin-top: 6px; }
+  .hint, .sample-note { display: none; }
+  .work-chip img { height: 64px; }
+  .welcome-grid .id-tile { width: 184px; }
+  .welcome-title h1 { font-size: 2.1rem; }
+  #station-3 .title-tile { margin-bottom: 6px; padding-top: 8px; padding-bottom: 8px; }
   #station-3 .title-tile p:last-child { display: none; }
-  #station-4 .title-tile { margin-bottom: 6px; }
-  #station-4 .thumb img { height: 72px; }
-  #station-4 .showcase-card { padding: 8px 10px 7px; }
-  #station-4 .station-nav { margin-top: 6px; }
+  #station-3 .choice { min-height: 72px; }
+  #station-3 .outcome-notes .tile { padding: 8px 10px; }
+  #station-3 .cut-block { margin-top: 6px; }
+  #station-3 .cut-title { margin-bottom: 6px; padding-top: 6px; padding-bottom: 6px; }
+  #station-3 .cut-title p:last-child { display: none; }
+  #station-3 .wf .row { padding: 3px 8px; }
+  #station-3 .station-nav { margin-top: 4px; }
+  #station-1 .title-tile p:last-child { display: none; }
+  #station-1 .mission-shot { width: 112px; }
+  #station-1 .builds-tile p { display: none; }
+  #station-1 .build-list span { font-size: 0.78rem; }
+  #station-1 .experience-proof { margin-top: 6px; }
+  #station-1 .builds-tile { margin-top: 6px; }
+  #station-2 .title-tile { margin-bottom: 6px; }
+  #station-2 .title-tile p:last-child { display: none; }
+  #station-2 .thumb img { height: 68px; }
+  #station-2 .showcase-card { padding: 8px 10px 7px; }
+  #station-2 .showcase-card .blurb,
+  #station-2 .showcase-card .design { font-size: 0.78rem; line-height: 1.28; }
+  #station-2 .station-nav { margin-top: 6px; }
+  .noteform, .contact-side { min-height: 0; }
+  #contact .contact-grid { align-items: start; }
+  #contact .host-tile { width: 76px; }
+  #contact .contact-host { grid-template-columns: 76px 1fr; }
+  #contact .title-tile { margin-bottom: 8px; padding-top: 8px; padding-bottom: 8px; }
+  #contact .title-tile h2 { font-size: 1.7rem; }
+  #contact .title-tile p:last-child { font-size: 0.88rem; }
+  .hire-card p { display: none; }
+  #open-bio { margin-top: 8px; }
+  #contact .station-nav { margin-top: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -965,7 +1024,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .proof-row { order: 2; }
   .work-strip { order: 3; margin-top: 2px; grid-column: 1 / -1; }
   .welcome-grid .id-tile, .welcome-note { order: 0; }
-  .work-chip img { height: 64px; }
+  .work-chip img { height: 78px; }
   .work-chip { padding: 6px; gap: 6px; }
   .work-chip strong { font-size: 0.86rem; }
   .proof-tile { min-height: 0; padding: 10px 11px 9px; }
@@ -975,8 +1034,8 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .sample-note { margin-top: 6px; font-size: 10px; }
   .choice { min-height: 0; padding: 10px 11px; }
   .choice .d { font-size: 0.88rem; }
-  #station-1 .title-tile { margin-bottom: 8px; padding: 10px 11px; }
-  #station-1 .listen-tile, #station-1 .stay-tile { padding: 10px 11px; }
+  #station-3 .title-tile { margin-bottom: 8px; padding: 10px 11px; }
+  #station-3 .listen-tile, #station-3 .stay-tile { padding: 10px 11px; }
   .mission-grid { grid-template-columns: 1fr; }
   .mission-shot { display: none; }
   .hint { display: none; }
@@ -985,14 +1044,16 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .dock { top: 236px; }
   .cable-stage.is-parked .jack { top: 118px; }
   .dock.locked, .cable-stage.is-parked .dock { top: 192px; }
-  #station-2 .title-tile { margin-bottom: 8px; }
-  #station-2 .title-tile p:last-child { font-size: 0.9rem; }
-  #station-2 .status-line { margin-top: 8px; }
-  #station-2 .cable-actions { margin-top: 8px; }
-  .noteform .btn-trim { width: 100%; }
+  #station-4 .title-tile { margin-bottom: 8px; }
   #station-4 .title-tile p:last-child { font-size: 0.9rem; }
+  #station-4 .status-line { margin-top: 8px; }
+  #station-4 .cable-actions { margin-top: 8px; }
+  .noteform .btn-trim { width: 100%; }
+  #station-2 .title-tile p:last-child { font-size: 0.9rem; }
   #contact .title-tile { margin-bottom: 8px; padding: 10px 11px; }
   #contact .title-tile h2 { font-size: 1.35rem; }
   #contact .title-tile p:last-child { font-size: 0.9rem; }
   .noteform textarea { min-height: 72px; }
+  .dock-nav { gap: 4px; padding: 6px; }
+  .dock-nav button small { font-size: 9px; }
 }
