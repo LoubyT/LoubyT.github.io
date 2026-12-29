@@ -884,6 +884,122 @@
     bindJumps(week);
   }
 
+  function capacityLines() {
+    var compare = compareRows({ site: true });
+    return data.sites.map(function (site) {
+      if (filters.site !== "all" && filters.site !== site.id) return null;
+      var subset = compare.filter(function (p) { return p.site === site.id; });
+      var waiting = subset.filter(waitingCoach).length;
+      var clinic = subset.filter(function (p) { return !p.certs.device || !p.certs.recert || dueSoon(p); }).length;
+      var over = waiting > site.signoffSlots || clinic > site.clinicSlots;
+      return {
+        coach: site.coach,
+        site: site.name,
+        over: over,
+        text: site.coach + ", " + site.name + ": " + (over ? "over this week's capacity" : "within this week's capacity") +
+          ". Sign-off shifts " + waiting + " of " + site.signoffSlots + ". Clinic checks " + clinic + " of " + site.clinicSlots + "."
+      };
+    }).filter(Boolean);
+  }
+
+  function briefingModel(rows) {
+    var ready = rows.filter(function (p) { return p.status === "ready"; }).length;
+    var blocked = rows.length - ready;
+    var overdue = rows.filter(function (p) { return p.status === "overdue"; }).length;
+    var due = rows.filter(dueSoon).length;
+    var moves = buildActions(rows).slice(0, 4);
+    var capacity = capacityLines();
+    var scope = groupActive() || filters.site !== "all" || filters.role !== "all" || filters.cohort !== "all" || filters.status !== "all" || filters.skill
+      ? "Current view"
+      : "Full sample";
+    return {
+      scope: scope,
+      headline: rows.length ? ready + " of " + rows.length + " can take a full assignment." : "No one matches the current filters.",
+      detail: rows.length
+        ? blocked + (blocked === 1 ? " person is" : " people are") + " not ready. " + overdue + " overdue recert" + (overdue === 1 ? "" : "s") + ". " + due + " recert" + (due === 1 ? "" : "s") + " due in 21 days."
+        : "Clear a filter to restore the weekly picture.",
+      moves: moves,
+      capacity: capacity
+    };
+  }
+
+  function briefingText(model) {
+    var lines = [
+      "Meridian Care · Week 12 briefing · sample data",
+      model.scope + ". " + model.headline,
+      model.detail,
+      "Ready means the course is complete, every certification is current, and a coach has signed the person off.",
+      "",
+      "This week"
+    ];
+    if (!model.moves.length) lines.push("Everyone in this view can take a full assignment. Keep the weekly check on recerts and coach sign-off.");
+    model.moves.forEach(function (item, i) {
+      lines.push((i + 1) + ". " + item.title + ". " + item.text + " " + item.meta);
+    });
+    lines.push("", "Coach capacity");
+    model.capacity.forEach(function (item) { lines.push(item.text); });
+    lines.push("", "Fictional sample. These figures are not a live result.");
+    return lines.join("\n");
+  }
+
+  function renderBriefing(rows) {
+    var host = document.getElementById("briefing-body");
+    var model = briefingModel(rows);
+    host._text = briefingText(model);
+    var moves = model.moves.length
+      ? "<ol class=\"briefing-list\">" + model.moves.map(function (item) {
+          var target = (item.meta.match(/Target: [^.]+\./) || [""])[0];
+          var owner = (item.meta.match(/Owner: [^.]+\./) || [""])[0];
+          return "<li><strong>" + item.title + ".</strong> " + target + " " + owner + "</li>";
+        }).join("") + "</ol>"
+      : "<p>Everyone in this view can take a full assignment. Keep the weekly check on recerts and coach sign-off.</p>";
+    host.innerHTML =
+      "<p><strong>" + model.headline + "</strong> " + model.detail + "</p>" +
+      "<p class=\"note\">" + model.scope + " · sample data</p>" +
+      "<div class=\"briefing-block\"><h3>This week</h3>" + moves + "</div>" +
+      "<div class=\"briefing-block\"><h3>Coach capacity</h3><ul class=\"briefing-list\">" +
+      model.capacity.map(function (item) {
+        return "<li>" + item.coach + ", " + item.site + ": " + (item.over ? "over this week's capacity" : "within this week's capacity") + ".</li>";
+      }).join("") + "</ul></div>";
+  }
+
+  function setBriefingStatus(text) {
+    var status = document.getElementById("briefing-status");
+    status.hidden = false;
+    status.textContent = text;
+    announce(text);
+  }
+
+  function copyBriefing() {
+    var text = document.getElementById("briefing-body")._text || "";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        setBriefingStatus("Briefing copied.");
+      }).catch(function () {
+        fallbackCopy(text);
+      });
+      return;
+    }
+    fallbackCopy(text);
+  }
+
+  function fallbackCopy(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    try {
+      document.execCommand("copy");
+      setBriefingStatus("Briefing copied.");
+    } catch (e) {
+      setBriefingStatus("Copy failed. Select the briefing text and copy it.");
+    }
+    document.body.removeChild(area);
+  }
+
   function renderCapacity() {
     var host = document.getElementById("capacity");
     var compare = compareRows({ site: true });
@@ -1002,6 +1118,7 @@
       toggle.textContent = bits.length ? "Filter the desk · " + bits.length + " on" : "Filter the desk";
     }
     renderMetrics(!rows.length ? [] : (groupActive() ? compareRows() : rows));
+    renderBriefing(rows);
     renderChips();
     renderSites();
     renderActions(rows);
@@ -1146,6 +1263,8 @@
       render();
     });
   });
+  document.getElementById("copy-briefing").addEventListener("click", copyBriefing);
+  document.getElementById("print-briefing").addEventListener("click", function () { window.print(); });
   document.getElementById("clear-filters").addEventListener("click", clearFilters);
   document.getElementById("filter-toggle").addEventListener("click", function () {
     var dock = document.getElementById("filter-dock");

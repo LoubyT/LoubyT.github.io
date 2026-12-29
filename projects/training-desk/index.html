@@ -35,6 +35,19 @@
     <p class="compare-caption" id="compare-caption" hidden>The cards still describe the current site, role, and cohort. The headline and people list follow the group you opened.</p>
     <section class="metrics" id="metrics" aria-label="This week's decision metrics"></section>
 
+    <section class="card briefing" id="briefing" aria-labelledby="briefing-title">
+      <div class="card-head">
+        <h2 id="briefing-title">Weekly briefing</h2>
+        <p class="note">A compact summary for the Monday staffing conversation. Sample data, fictional names.</p>
+      </div>
+      <div id="briefing-body"></div>
+      <div class="briefing-actions">
+        <button type="button" class="btn" id="copy-briefing">Copy briefing</button>
+        <button type="button" class="btn" id="print-briefing">Print briefing</button>
+      </div>
+      <p class="note" id="briefing-status" hidden></p>
+    </section>
+
     <div class="filter-dock" id="filter-dock">
       <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filters">Filter the desk</button>
       <form class="filters" id="filters">
@@ -115,6 +128,11 @@
         </div>
         <div id="week-actions"></div>
       </article>
+    </section>
+
+    <section class="evidence-head" id="evidence">
+      <h2>Evidence for this week's plan</h2>
+      <p class="note">Coach load, recerts due, certification gaps, and the people behind the numbers. Open a name or a matrix cell to see who is blocked.</p>
     </section>
 
     <section class="split">

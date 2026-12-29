@@ -293,6 +293,15 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
 .phone-only { display: none; }
 .desktop-only { display: block; }
 .plan-split { display: grid; gap: 12px; margin-bottom: 12px; scroll-margin-top: 160px; }
+.briefing { margin: 0 0 12px; padding: 14px; }
+.briefing-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.briefing-list { margin: 8px 0 0; padding-left: 1.15rem; }
+.briefing-list li { margin: 0 0 6px; }
+.briefing-block { margin-top: 12px; }
+.briefing-block h3 { margin: 0 0 4px; }
+.evidence-head { margin: 8px 0 10px; }
+.evidence-head h2 { font-size: 1.15rem; }
+.evidence-head .note { max-width: 46rem; }
 #week-card, #people-card, #plan { scroll-margin-top: 160px; }
 @media (max-width: 1100px) {
   .ops, .split, .charts { grid-template-columns: 1fr; }
@@ -319,13 +328,15 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
   .hero { order: 1; margin-bottom: 8px; }
   .compare-caption { order: 2; }
   .metrics { order: 3; grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
-  .filter-dock { order: 4; }
-  .filter-status { order: 5; }
-  .ops { order: 6; display: flex; flex-direction: column-reverse; }
-  .charts { order: 7; }
-  .split { order: 8; }
-  .wrap > .card { order: 9; }
-  .plan-split { order: 10; }
+  .wrap > .card.briefing { order: 4; }
+  .filter-dock { order: 5; }
+  .filter-status { order: 6; }
+  .ops { order: 7; display: flex; flex-direction: column-reverse; }
+  .charts { order: 8; }
+  .evidence-head { order: 9; }
+  .split { order: 10; }
+  .wrap > .card { order: 11; }
+  .plan-split { order: 12; }
   .week-more { display: inline-flex; margin-top: 8px; }
   #week-card.is-collapsed .action:nth-child(n+2) { display: none; }
   .metric { min-height: 0; padding: 10px; }
@@ -359,6 +370,14 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
   .note { font-size: 0.82rem; }
   .load { grid-template-columns: 1fr; }
   .plan-split, .card, #people-card, #week-card, #plan { scroll-margin-top: 110px; }
+}
+@media print {
+  body { background: #fff; color: #111; }
+  .top, .skip, .hero, .compare-caption, .metrics, .filter-dock, .filter-status, .charts, .ops, .evidence-head, .split, .wrap > .card:not(.briefing), .plan-split, .tooltip, dialog, .briefing-actions, #briefing-status { display: none !important; }
+  .wrap { max-width: none; padding: 0; }
+  .briefing { display: block !important; border: 0; background: #fff; color: #111; padding: 0; }
+  .briefing .note, .briefing-list, .briefing-block { color: #111; }
+  .briefing h2, .briefing h3 { color: #111; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
