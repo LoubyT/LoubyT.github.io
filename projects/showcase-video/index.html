@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#09090b">
   <meta name="robots" content="noindex">
   <link rel="icon" href="../../icons/favicon.ico" sizes="any">
+  <link rel="preload" href="art/room.webp" as="image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -20,12 +21,21 @@
     <p class="brand">Showcase · training videos</p>
     <p class="concept">Sample work</p>
   </header>
-  <main id="player" class="wrap">
-    <p class="kicker">Short training films</p>
-    <h1>Training videos</h1>
-    <p class="lede" id="lede">Two short sample films for a hiring manager reviewing Training Manager or Senior Instructional Designer work. Each note names the audience, the purpose, and how success would be checked from what the film teaches.</p>
-    <div id="slots" class="slots"></div>
-    <p class="about-line"><button type="button" class="about-link" id="open-about">About this design</button></p>
+  <main id="player" class="stage">
+    <img class="room" src="art/room.webp" alt="">
+    <div class="stage-inner">
+      <div class="intro">
+        <p class="kicker">Short training films · sample work</p>
+        <h1>Training videos</h1>
+        <p class="lede" id="lede">Two short sample films. Captions are on by default.</p>
+        <div class="intro-actions">
+          <a class="jump" href="#film-2">Why Time Zones Zig-Zag</a>
+          <button type="button" class="about-link" id="open-about">About this design</button>
+        </div>
+      </div>
+      <div id="slots" class="slots"></div>
+      <p class="about-line"><button type="button" class="about-link" id="open-about-foot">About this design</button></p>
+    </div>
   </main>
   <dialog class="about" id="about">
     <form method="dialog">

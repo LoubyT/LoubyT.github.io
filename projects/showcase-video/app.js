@@ -52,11 +52,12 @@
   if (!videos.length) {
     lede.textContent = "This player is ready for a short training film, with a poster, captions, and a note on the takeaway.";
   } else {
-    lede.textContent = "Two short sample films for a hiring manager reviewing Training Manager or Senior Instructional Designer work. Captions are on by default. Each note stays with what the film teaches. Music credits sit under each player.";
+    lede.textContent = "Two short sample films. Captions are on by default.";
 
     videos.forEach(function (item, i) {
       var article = document.createElement("article");
       article.className = "slot";
+      article.id = "film-" + (i + 1);
 
       var meta = document.createElement("p");
       meta.className = "slot-meta";
@@ -120,6 +121,9 @@
   }
 
   var about = document.getElementById("about");
+  function openAbout() { if (about) about.showModal(); }
   var open = document.getElementById("open-about");
-  if (open && about) open.addEventListener("click", function () { about.showModal(); });
+  var openFoot = document.getElementById("open-about-foot");
+  if (open) open.addEventListener("click", openAbout);
+  if (openFoot) openFoot.addEventListener("click", openAbout);
 })();
