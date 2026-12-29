@@ -1,8 +1,8 @@
 (function () {
   var sites = [
-    { id: "east", name: "East clinic" },
-    { id: "west", name: "West clinic" },
-    { id: "mobile", name: "Mobile team" }
+    { id: "east", name: "East clinic", coach: "Priya Shah" },
+    { id: "west", name: "West clinic", coach: "Owen Blake" },
+    { id: "mobile", name: "Mobile team", coach: "Marisol Vega" }
   ];
   var roles = [
     { id: "coord", name: "Care coordinator", target: 12 },
@@ -11,9 +11,9 @@
     { id: "field", name: "Field clinician", target: 18 }
   ];
   var cohorts = [
-    { id: "sep", name: "September start", startWeek: 1, daysSince: 84 },
-    { id: "oct", name: "October start", startWeek: 5, daysSince: 56 },
-    { id: "nov", name: "November start", startWeek: 9, daysSince: 28 }
+    { id: "sep", name: "September start", short: "September", startWeek: 1, daysSince: 84 },
+    { id: "oct", name: "October start", short: "October", startWeek: 5, daysSince: 56 },
+    { id: "nov", name: "November start", short: "November", startWeek: 9, daysSince: 28 }
   ];
   var skills = [
     { id: "privacy", name: "Privacy" },
@@ -36,11 +36,14 @@
     "Mateo Silva", "Noor Rahman", "Oscar Bennett", "Pia Holm", "Rafi Khan", "Soren Dahl",
     "Tess Romero", "Uri Levin", "Vera Novak", "Will Adeyemi", "Yara Costa", "Zoe Brennan"
   ];
-  var coaches = ["Priya Shah", "Owen Blake", "Marisol Vega", "Jonah Reed"];
 
   function hash(n) {
     var x = Math.sin(n * 999) * 10000;
     return x - Math.floor(x);
+  }
+
+  function missingSkills(certs) {
+    return skills.filter(function (skill) { return !certs[skill.id]; });
   }
 
   var people = [];
@@ -49,28 +52,66 @@
     var role = roles[i % 4];
     var cohort = cohorts[Math.floor(i / 24)];
     var days = cohort.daysSince + Math.round(hash(i + 3) * 4) - 2;
-    var certs = {};
-    skills.forEach(function (skill, s) {
-      var missRate = 0.04;
-      if (site.id === "west" && skill.id === "device") missRate = 0.42;
-      if (cohort.id === "nov" && skill.id === "docs") missRate = 0.28;
-      if (skill.id === "recert") missRate = site.id === "east" ? 0.06 : 0.14;
-      certs[skill.id] = hash(i * 11 + s + 4) > missRate;
-    });
-    var missing = skills.some(function (skill) { return !certs[skill.id]; });
-    var slip = (site.id === "mobile" ? 2 : 0) + (cohort.id === "nov" ? 5 : 0) + (cohort.id === "oct" ? 1 : 0);
-    var daysToReady = Math.round(role.target - 2 + hash(i + 19) * 4 + slip);
-    if (daysToReady > days) daysToReady = days;
-    var stillCoaching = hash(i + 27) > (cohort.id === "nov" ? 0.48 : 0.78);
-    var ready = !missing && !stillCoaching && days >= daysToReady;
-    var status = !certs.recert ? "overdue" : (ready ? "ready" : "coaching");
     var courseComplete = hash(i + 9) > 0.07;
-    var readyWeek = status === "ready" ? Math.min(12, cohort.startWeek + Math.max(0, Math.ceil(daysToReady / 7) - 1)) : 13;
-    var history = [];
-    for (var w = 1; w <= 12; w++) {
-      if (w < cohort.startWeek) history.push(null);
-      else history.push(w >= readyWeek);
+    var certs = { privacy: true, escalation: true, device: true, docs: true, recert: true };
+    if (hash(i * 11 + 1) < 0.03) certs.privacy = false;
+    if (hash(i * 11 + 2) < 0.03) certs.escalation = false;
+    if (site.id === "west" && hash(i * 13 + 7) < 0.42) certs.device = false;
+    else if (hash(i * 13 + 7) < 0.05) certs.device = false;
+    if (cohort.id === "nov" && hash(i * 17 + 5) < 0.32) certs.docs = false;
+    else if (hash(i * 17 + 5) < 0.06) certs.docs = false;
+    var recertMiss = site.id === "east" ? 0.04 : site.id === "west" ? 0.14 : 0.10;
+    if (hash(i * 19 + 8) < recertMiss) certs.recert = false;
+
+    var gaps = missingSkills(certs);
+    var skillGap = gaps.some(function (skill) { return skill.id !== "recert"; });
+    var slip = (site.id === "west" ? 2 : 0) + (site.id === "mobile" ? 1 : 0) + (cohort.id === "nov" ? 3 : 0) + (cohort.id === "oct" ? 1 : 0);
+    var plannedDays = Math.round(role.target - 1 + hash(i + 19) * 5 + slip);
+    var signedOff = courseComplete && certs.recert && !skillGap && days >= plannedDays;
+    if (signedOff) {
+      var hold = 0.08;
+      if (cohort.id === "nov") hold = 0.40;
+      if (site.id === "west") hold += 0.06;
+      if (role.id === "desk") hold += 0.05;
+      if (hash(i + 27) < hold) signedOff = false;
     }
+
+    var status;
+    if (!certs.recert) status = "overdue";
+    else if (skillGap) status = "gap";
+    else if (signedOff) status = "ready";
+    else status = "coaching";
+
+    var readyWeek = null;
+    var lapseWeek = null;
+    var daysToReady = null;
+    if (status === "ready") {
+      daysToReady = plannedDays;
+      readyWeek = Math.min(12, cohort.startWeek + Math.max(0, Math.ceil(plannedDays / 7) - 1));
+    } else if (status === "overdue" && courseComplete && !skillGap && hash(i + 33) > 0.35) {
+      daysToReady = Math.min(days - 7, Math.round(role.target + slip));
+      readyWeek = Math.min(11, cohort.startWeek + Math.max(0, Math.ceil(daysToReady / 7) - 1));
+      lapseWeek = 12;
+    }
+
+    var history = [];
+    var path = [];
+    for (var w = 1; w <= 12; w++) {
+      if (w < cohort.startWeek) {
+        history.push(null);
+        path.push("pre");
+      } else if (lapseWeek && w >= lapseWeek) {
+        history.push(false);
+        path.push("lapsed");
+      } else if (readyWeek && w >= readyWeek) {
+        history.push(true);
+        path.push("ready");
+      } else {
+        history.push(false);
+        path.push("training");
+      }
+    }
+
     people.push({
       id: "p" + i,
       name: names[i],
@@ -86,30 +127,23 @@
       daysToReady: status === "ready" ? daysToReady : null,
       status: status,
       courseComplete: courseComplete,
+      signedOff: status === "ready",
       certs: certs,
+      missing: gaps.map(function (skill) { return skill.id; }),
       history: history,
-      coach: coaches[i % coaches.length]
+      path: path,
+      readyWeek: readyWeek,
+      lapseWeek: lapseWeek,
+      coach: site.coach
     });
   }
 
-  sites.forEach(function (site) {
-    cohorts.forEach(function (cohort) {
-      var subset = people.filter(function (p) { return p.site === site.id && p.cohort === cohort.id; });
-      if (subset.some(function (p) { return p.status === "ready"; })) return;
-      var candidate = subset.filter(function (p) {
-        return p.status === "coaching" && skills.every(function (skill) { return p.certs[skill.id]; });
-      })[0];
-      if (!candidate) return;
-      candidate.status = "ready";
-      candidate.daysToReady = Math.min(candidate.days, candidate.target);
-      var readyWeek = Math.min(12, candidate.startWeek + Math.max(0, Math.ceil(candidate.daysToReady / 7) - 1));
-      candidate.history = candidate.history.map(function (value, idx) {
-        var week = idx + 1;
-        if (week < candidate.startWeek) return null;
-        return week >= readyWeek;
-      });
-    });
-  });
-
-  window.TRAINING_DESK = { sites: sites, roles: roles, cohorts: cohorts, skills: skills, people: people };
+  window.TRAINING_DESK = {
+    sites: sites,
+    roles: roles,
+    cohorts: cohorts,
+    skills: skills,
+    people: people,
+    asOf: "Week 12 of the sample quarter"
+  };
 })();

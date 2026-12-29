@@ -8,9 +8,8 @@
   <meta name="theme-color" content="#0e141b">
   <meta name="robots" content="noindex">
   <link rel="icon" href="../../icons/favicon.ico" sizes="any">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -26,89 +25,116 @@
 
   <main id="desk" class="wrap">
     <section class="hero">
-      <p class="kicker">For the training lead · sample quarter</p>
+      <p class="kicker">For the training lead · sample quarter · week 12</p>
       <h1>Ready to work is the story.</h1>
-      <p class="lede">Completion can look healthy while people are still waiting on a coach or a lapsed certification. Filter the board, open a cohort, then open a person.</p>
+      <p class="lede" id="lede">Course completion can look healthy while people are still waiting on a certification or a coach sign-off.</p>
+      <p class="briefing" id="briefing"></p>
     </section>
 
-    <form class="filters" id="filters">
-      <label>Site
-        <select id="f-site">
-          <option value="all">All sites</option>
-          <option value="east">East clinic</option>
-          <option value="west">West clinic</option>
-          <option value="mobile">Mobile team</option>
-        </select>
-      </label>
-      <label>Role
-        <select id="f-role">
-          <option value="all">All roles</option>
-          <option value="coord">Care coordinator</option>
-          <option value="nurse">Nurse educator</option>
-          <option value="desk">Front desk</option>
-          <option value="field">Field clinician</option>
-        </select>
-      </label>
-      <label>Cohort
-        <select id="f-cohort">
-          <option value="all">All cohorts</option>
-          <option value="sep">September start</option>
-          <option value="oct">October start</option>
-          <option value="nov">November start</option>
-        </select>
-      </label>
-      <label>Status
-        <select id="f-status">
-          <option value="all">All statuses</option>
-          <option value="ready">Ready to work</option>
-          <option value="coaching">In coaching</option>
-          <option value="overdue">Overdue cert</option>
-        </select>
-      </label>
-      <button type="button" class="btn" id="clear-filters">Clear filters</button>
-    </form>
+    <section class="gap" id="gap" aria-label="Completion versus readiness"></section>
+    <section class="kpis" id="kpis" aria-label="Supporting measures"></section>
 
-    <p class="filter-note" id="filter-note">Showing the full sample set.</p>
-    <section class="kpis" id="kpis" aria-label="Key measures"></section>
+    <div class="filter-dock" id="filter-dock">
+      <form class="filters" id="filters">
+        <label>Site
+          <select id="f-site">
+            <option value="all">All sites</option>
+            <option value="east">East clinic</option>
+            <option value="west">West clinic</option>
+            <option value="mobile">Mobile team</option>
+          </select>
+        </label>
+        <label>Role
+          <select id="f-role">
+            <option value="all">All roles</option>
+            <option value="coord">Care coordinator</option>
+            <option value="nurse">Nurse educator</option>
+            <option value="desk">Front desk</option>
+            <option value="field">Field clinician</option>
+          </select>
+        </label>
+        <label>Cohort
+          <select id="f-cohort">
+            <option value="all">All cohorts</option>
+            <option value="sep">September start</option>
+            <option value="oct">October start</option>
+            <option value="nov">November start</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="f-status">
+            <option value="all">All statuses</option>
+            <option value="ready">Ready to work</option>
+            <option value="coaching">In coaching</option>
+            <option value="gap">Certification gap</option>
+            <option value="overdue">Overdue recert</option>
+          </select>
+        </label>
+        <button type="button" class="btn" id="clear-filters">Clear filters</button>
+      </form>
+      <div class="chip-row" id="chip-row" hidden></div>
+      <p class="filter-note" id="filter-note" aria-live="polite">Showing the full sample set.</p>
+      <div class="empty-banner" id="empty-banner" hidden></div>
+    </div>
 
     <section class="charts">
       <article class="card">
-        <h2>Ready to work, last 12 weeks</h2>
-        <p class="note">Each line is a cohort. A line starts the week that cohort began. The value is the share who could take a full assignment without a coach.</p>
-        <div id="chart-trend" class="chart"></div>
+        <div class="card-head">
+          <h2>Ready to work, last 12 weeks</h2>
+          <p class="note">Each line is a cohort. A line starts the week that cohort began. Select a line or a week point to focus that cohort. Arrow keys move along the chart.</p>
+        </div>
+        <div id="chart-trend" class="chart" tabindex="0" role="application" aria-label="Ready to work by cohort over the last 12 weeks. Use arrow keys to inspect points, Enter to focus a cohort."></div>
       </article>
       <article class="card">
-        <h2>Days to ready by cohort</h2>
-        <p class="note">Median days from start to ready, among people who are ready now. Select a bar to open that cohort. The mark is the average role target in this view.</p>
-        <div id="chart-cohort" class="chart"></div>
+        <div class="card-head">
+          <h2>Days to ready by cohort</h2>
+          <p class="note">Median days from start to ready, among people who are ready now. Select a bar to focus that cohort. The gold line is the average role target in this comparison.</p>
+        </div>
+        <div id="chart-cohort" class="chart" tabindex="0" role="application" aria-label="Median days to ready by cohort. Use arrow keys to move between cohorts, Enter to focus one."></div>
       </article>
     </section>
 
     <section class="card">
-      <h2>Ready to work by site</h2>
-      <p class="note">Share of the filtered group who can take a full assignment. Select a bar to open that site.</p>
+      <div class="card-head">
+        <h2>Ready to work by site</h2>
+        <p class="note">Share of the comparison group who can take a full assignment. Select a bar to focus that site. Other sites stay visible so the gap remains readable.</p>
+      </div>
       <div id="chart-site" class="chart chart-site"></div>
     </section>
 
     <section class="card">
-      <h2>Certification matrix</h2>
-      <p class="note">Share of the filtered group whose certification is current. Select a cell to open the people who are missing it. Green is 85% or higher, gold is 70 to 84, coral is below 70.</p>
-      <p class="scroll-hint">Swipe sideways to see every certification.</p>
-      <div class="matrix-wrap">
+      <div class="card-head">
+        <h2>Certification matrix</h2>
+        <p class="note">Share of the comparison group whose certification is current. Select a cell to open the people missing it. The count under each percent is how many people are missing that check.</p>
+      </div>
+      <ul class="legend-inline" aria-label="Matrix colors">
+        <li><i class="swatch good"></i>85% or higher</li>
+        <li><i class="swatch watch"></i>70 to 84%</li>
+        <li><i class="swatch risk"></i>Below 70%</li>
+      </ul>
+      <div class="matrix-wrap desktop-only">
         <table class="matrix" id="matrix"></table>
       </div>
+      <div class="matrix-cards phone-only" id="matrix-cards"></div>
     </section>
 
     <section class="split">
       <article class="card">
-        <h2>Recommended actions</h2>
+        <div class="card-head">
+          <h2>Recommended actions</h2>
+          <p class="note">These follow the current view. Select one to focus the people behind it.</p>
+        </div>
         <div id="actions"></div>
       </article>
       <article class="card">
-        <h2>People</h2>
-        <p class="note">Select a row to open the person.</p>
-        <p class="scroll-hint">Swipe sideways to see status and days since start.</p>
-        <div class="table-wrap">
+        <div class="card-head">
+          <h2>People</h2>
+          <p class="note">Open a person to see why they are ready or still blocked. On a keyboard, use the arrow keys in the list.</p>
+        </div>
+        <label class="search">Find a person
+          <input id="people-search" type="search" placeholder="Name, site, or coach" autocomplete="off">
+        </label>
+        <div class="table-wrap desktop-only">
           <table>
             <thead>
               <tr>
@@ -116,25 +142,28 @@
                 <th>Site</th>
                 <th>Role</th>
                 <th>Status</th>
+                <th>Why</th>
                 <th title="Days since start">Days</th>
               </tr>
             </thead>
             <tbody id="people"></tbody>
           </table>
         </div>
+        <div class="people-cards phone-only" id="people-cards" role="list"></div>
       </article>
     </section>
+  </main>
 
-  <dialog class="person" id="person">
+  <dialog class="person" id="person" aria-labelledby="person-title">
     <div class="drill-head">
       <h2 id="person-title">Person</h2>
       <button type="button" class="btn" id="close-person">Close</button>
     </div>
     <div id="person-body"></div>
   </dialog>
-  </main>
 
-  <div class="tooltip" id="tooltip" hidden></div>
+  <div class="tooltip" id="tooltip" hidden role="tooltip"></div>
+  <div class="sr-only" id="live" aria-live="polite"></div>
 
   <dialog class="about" id="about">
     <form method="dialog">
@@ -142,7 +171,7 @@
       <h2>Training Desk</h2>
       <p><strong>Audience.</strong> A training lead who has to brief operations on who can work, not only who finished a course.</p>
       <p><strong>Objective.</strong> Find the cohort or site where readiness is lagging, see which certification is the hole, and open the people behind the average.</p>
-      <p><strong>Design choices.</strong> The board leads with ready-to-work beside course completion, then trend, cohort time, site comparison, and a certification matrix. Filters and cell clicks cross-filter the same sample set. Recommended actions are generated from the current view, and a person opens in a drill-down with the weekly history.</p>
+      <p><strong>Design choices.</strong> The board leads with the gap between course completion and ready-to-work. Ready means the course is complete, every certification is current, and a coach has signed the person off. Status separates coaching, a skill gap, and an overdue recert. Charts keep comparison context when you focus a site or cohort, and recommended actions follow the current view.</p>
       <p>Meridian Care and every name on this board are fictional. The numbers are sample data.</p>
       <button class="btn" value="close">Close</button>
     </form>
