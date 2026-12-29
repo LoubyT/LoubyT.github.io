@@ -556,17 +556,23 @@
   })();
 
   var touch = null;
-  board.addEventListener("pointerdown", function (e) {
-    if (e.target.closest(".plug, .jack, input, textarea, button, a")) return;
-    touch = { x: e.clientX, y: e.clientY, id: e.pointerId };
-  });
-  board.addEventListener("pointerup", function (e) {
-    if (!touch || touch.id !== e.pointerId) return;
-    var dx = e.clientX - touch.x;
-    var dy = e.clientY - touch.y;
+  function swipeBlocked(target) {
+    return target && target.closest && target.closest(".plug, .jack, input, textarea, button, a");
+  }
+  function beginSwipe(x, y, id, kind) {
+    touch = { x: x, y: y, id: id, kind: kind };
+  }
+  function finishSwipe(x, y, id, kind) {
+    if (!touch || touch.kind !== kind || touch.id !== id) return;
+    var dx = x - touch.x;
+    var dy = y - touch.y;
     touch = null;
-    if (Math.abs(dy) < 56 || Math.abs(dy) < Math.abs(dx)) return;
     var sc = document.querySelector(".station.is-on .station-scroll");
+    if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy)) {
+      go(station + (dx < 0 ? 1 : -1));
+      return;
+    }
+    if (Math.abs(dy) < 56 || Math.abs(dy) < Math.abs(dx)) return;
     if (sc) {
       var atTop = sc.scrollTop <= 2;
       var atBot = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2;
@@ -574,7 +580,28 @@
       if (dy > 0 && !atTop) return;
     }
     go(station + (dy < 0 ? 1 : -1));
+  }
+  board.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "touch" || swipeBlocked(e.target)) return;
+    beginSwipe(e.clientX, e.clientY, e.pointerId, "pointer");
   });
+  board.addEventListener("pointerup", function (e) {
+    if (e.pointerType === "touch") return;
+    finishSwipe(e.clientX, e.clientY, e.pointerId, "pointer");
+  });
+  board.addEventListener("touchstart", function (e) {
+    if (swipeBlocked(e.target) || !e.changedTouches[0]) return;
+    var t = e.changedTouches[0];
+    beginSwipe(t.clientX, t.clientY, t.identifier, "touch");
+  }, { passive: true });
+  board.addEventListener("touchend", function (e) {
+    if (!e.changedTouches[0]) return;
+    var t = e.changedTouches[0];
+    finishSwipe(t.clientX, t.clientY, t.identifier, "touch");
+  }, { passive: true });
+  board.addEventListener("touchcancel", function () {
+    if (touch && touch.kind === "touch") touch = null;
+  }, { passive: true });
 
   document.addEventListener("keydown", function () { keyboardNav = true; }, true);
   document.addEventListener("pointerdown", function () { keyboardNav = false; }, true);

@@ -18,7 +18,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body { min-height: 100%; }
-html { background: #070708; }
+html { background: #070708; overscroll-behavior-x: none; }
 body {
   font-family: var(--sans);
   background: #070708;
@@ -151,6 +151,7 @@ a { color: var(--soft); }
   max-height: calc(100dvh - var(--top) - var(--dock) - 78px);
   overflow: auto;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 .tile {
