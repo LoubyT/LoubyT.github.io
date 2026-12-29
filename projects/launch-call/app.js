@@ -113,7 +113,7 @@
       clock: "9:47 p.m.",
       beat: "A minute with Jules",
       call: "Side line · Lumen Desk",
-      line: "Eli will push, and Mara will too. Don't hide behind me. If you have not opened the list, you do not have a decision yet. If you want a second voice later, bring me the facts, not the feeling.",
+      line: "Eli will push, and Mara will too. If you have not opened the list, you do not have a decision yet. If you want a second voice later, bring me the facts, not the feeling.",
       choices: [
         { say: "I'll go back to Mara and open the list with her.", next: "review", tag: "back" },
         { say: "I'll tell Eli the date is in question until the list is clean.", next: "hold", tag: "hold-blind", reactWho: "jules", react: "Then bring him a reason. If you have not opened the list, you still do not have a decision." },
@@ -207,9 +207,9 @@
       call: "Live · Northline Health",
       line: function (s) {
         if (s.folded) {
-          return "Eli just told me we're clear. I'll leave the floor on 7. If those contractors show up tomorrow, we will sort it after the first clinic.";
+          return "Eli already told me we're clear. I'll leave the floor on 7. If those contractors show up tomorrow, we will sort it after the first clinic.";
         }
-        return "Thank you. I'll tell Eli we're clear. If those contractors show up tomorrow, we will sort it after the first clinic.";
+        return "I'll leave the floor on 7. If those contractors show up tomorrow, we will sort it after the first clinic.";
       },
       choices: [
         { say: "Before you close it, I want the overnight lead to know those two accounts still need a look.", next: "night-ping", tag: "note-early" },
@@ -881,7 +881,9 @@
       skipped: false,
       folded: false,
       quietClose: false,
-      sawNight: false
+      sawNight: false,
+      endingId: "",
+      endingView: null
     };
   }
 
@@ -1121,12 +1123,45 @@
     tick();
   }
 
-  function showEnding(id) {
+  function endingView(id) {
     var end = endings[id];
+    var view = {
+      title: end.title,
+      kicker: end.kicker,
+      clock: end.clock,
+      scene: end.scene,
+      lede: end.lede,
+      morning: end.morning,
+      launch: end.launch,
+      risk: end.risk,
+      trust: end.trust,
+      protected: end.protected,
+      traded: end.traded,
+      coach: end.coach
+    };
+    if (id === "end-green") {
+      var sharedOff = state.shared === "removed" || state.shared === "turned-off";
+      var inviteDone = state.starter === "invite-sent";
+      if (sharedOff && inviteDone) {
+        view.lede = "The shared login was already off, and Priya had a named invite. The written open items still lived in your notes.";
+        view.morning = "The floor stood down on a green check. At 6:40 the morning lead had to reconstruct the night, because the open items never left your notes.";
+        view.coach = "A green check is what a VP can show upstairs. It is not the same as a finished handoff. If the open items stay in your notes, the next shift inherits the reconstruction.";
+      } else if (sharedOff) {
+        view.lede = "The shared login was already coming off. Priya's invite was still unfinished, and the open items lived in your private notes.";
+        view.morning = "The floor stood down on a green review. At 6:40 Priya still had no confirmed account, and the morning lead had no written open items.";
+      }
+    }
+    return view;
+  }
+
+  function showEnding(id) {
+    var end = endingView(id);
     state.launch = end.launch;
     state.risk = end.risk;
     state.trust = end.trust;
     state.clock = end.clock;
+    state.endingId = id;
+    state.endingView = end;
     document.getElementById("play").hidden = true;
     document.getElementById("ending").hidden = false;
     document.getElementById("ending-bg").src = scenes[end.scene] || scenes.dawn;
@@ -1255,7 +1290,7 @@
     document.getElementById("ending").hidden = true;
     document.getElementById("debrief").hidden = false;
     var last = state.path[state.path.length - 1];
-    var end = endings[last.next];
+    var end = state.endingView || endingView(last.next);
     document.getElementById("debrief-lede").textContent = end.title + " " + end.lede;
     var turn = turnStep();
     var readout = document.getElementById("debrief-readout");
@@ -1269,7 +1304,7 @@
       "<h3>Competencies a manager would coach</h3>" +
       "<p>These are observation points for a coached replay. They are not a score, and finishing the scenario is not the measure.</p>" +
       "<ul>" + checks.map(function (item) {
-        return '<li class="' + (item.level === "observed" ? "met" : (item.level === "partial" ? "partial" : "miss")) + '"><strong>' + item.name + ".</strong> " + statusWord(item.level) + item.text + " " + item.evidence + "</li>";
+        return '<li class="' + (item.level === "observed" ? "met" : (item.level === "partial" ? "partial" : "miss")) + '"><strong>' + item.name + ".</strong> " + statusWord(item.level) + item.evidence + "</li>";
       }).join("") + "</ul>";
     document.getElementById("debrief-coach").innerHTML =
       "<h3>What this path protected, and what it traded</h3>" +
