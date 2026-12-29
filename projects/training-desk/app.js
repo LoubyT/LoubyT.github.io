@@ -28,15 +28,22 @@
     return sum(rows, "complete") / starts;
   }
 
-  function bars(el, items, max, color) {
+  function bars(el, items, max, color, target) {
     var w = 520;
     var h = 180;
-    var gap = 16;
-    var bw = (w - 40 - gap * items.length) / items.length;
+    var gap = 28;
+    var bw = 64;
+    var total = items.length * bw + Math.max(0, items.length - 1) * gap;
+    var start = (w - total) / 2;
     var svg = '<svg viewBox="0 0 ' + w + " " + h + '" aria-hidden="true">';
+    if (target) {
+      var ty = 140 - (target / max) * 120;
+      svg += '<line x1="24" y1="' + ty + '" x2="496" y2="' + ty + '" stroke="#3dbeb0" stroke-dasharray="4 4" stroke-width="1.5"/>';
+      svg += '<text x="496" y="' + (ty - 4) + '" text-anchor="end" fill="#3dbeb0" font-size="10">target ' + target + "</text>";
+    }
     items.forEach(function (item, i) {
       var bh = Math.max(4, (item.value / max) * 120);
-      var x = 24 + i * (bw + gap);
+      var x = start + i * (bw + gap);
       var y = 140 - bh;
       svg += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bh + '" fill="' + (item.alert ? "#e07a6a" : color) + '"/>';
       svg += '<text x="' + (x + bw / 2) + '" y="158" text-anchor="middle" fill="#9aadc0" font-size="11">' + item.label + "</text>";
@@ -81,12 +88,13 @@
 
   function renderCharts(rows) {
     var sites = bySite(rows);
+    var soloTarget = roleSel.value === "all" ? 12 : data.targets[roleSel.value];
     bars(document.getElementById("chart-solo"), sites.map(function (site) {
-      return { label: data.sites[site.id].split(" ")[0], value: Number(site.solo.toFixed(1)), alert: site.solo > 12 };
-    }), 22, "#3dbeb0");
+      return { label: data.sites[site.id].split(" ")[0], value: Number(site.solo.toFixed(1)), alert: site.solo > soloTarget };
+    }), 22, "#3dbeb0", soloTarget);
     bars(document.getElementById("chart-recert"), sites.map(function (site) {
       return { label: data.sites[site.id].split(" ")[0], value: site.overdue, alert: site.overdue >= 4 };
-    }), Math.max(8, Math.max.apply(null, sites.map(function (s) { return s.overdue; }))), "#e0b15a");
+    }), 16, "#e0b15a");
   }
 
   function renderSites(rows) {

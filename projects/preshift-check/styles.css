@@ -54,6 +54,22 @@ h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); }
 }
 .machine { width: 100%; height: auto; display: block; background: #d9c7a4; }
 .machine-card { position: relative; }
+.pins { position: absolute; left: 12px; right: 12px; top: 12px; height: auto; aspect-ratio: 640 / 360; pointer-events: none; }
+.pin {
+  pointer-events: auto;
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 2px solid #241c12;
+  background: #f7f0de;
+  color: #241c12;
+  font: 700 11px/1 "Nunito Sans", sans-serif;
+  cursor: pointer;
+}
+.pin.checked { background: #215c45; color: #f4fff8; border-color: #163d2e; }
+.pin.issue { background: #9d2f24; color: #fff; border-color: #6d1f18; }
 .hotspots {
   display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
 }

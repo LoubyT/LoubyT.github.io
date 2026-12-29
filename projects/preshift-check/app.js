@@ -2,6 +2,7 @@
   var points = [
     {
       id: "estop",
+      pin: { x: 18, y: 29 },
       n: "01",
       name: "Emergency stop",
       ok: true,
@@ -10,6 +11,7 @@
     },
     {
       id: "guard",
+      pin: { x: 61, y: 47 },
       n: "02",
       name: "Infeed guard",
       ok: false,
@@ -18,6 +20,7 @@
     },
     {
       id: "eye",
+      pin: { x: 70, y: 47 },
       n: "03",
       name: "Photo-eye",
       ok: false,
@@ -26,6 +29,7 @@
     },
     {
       id: "oil",
+      pin: { x: 39, y: 69 },
       n: "04",
       name: "Gearbox drip",
       ok: false,
@@ -34,6 +38,7 @@
     },
     {
       id: "loto",
+      pin: { x: 70, y: 25 },
       n: "05",
       name: "Lockout point",
       ok: false,
@@ -42,6 +47,7 @@
     },
     {
       id: "floor",
+      pin: { x: 88, y: 70 },
       n: "06",
       name: "Floor and walk path",
       ok: true,
@@ -50,6 +56,7 @@
     },
     {
       id: "start",
+      pin: { x: 84, y: 54 },
       n: "07",
       name: "Start control",
       ok: true,
@@ -77,13 +84,27 @@
 
   function renderHotspots() {
     hotspots.innerHTML = "";
+    var pins = document.getElementById("pins");
+    if (pins) pins.innerHTML = "";
     points.forEach(function (p) {
+      var stateClass = (checked[p.id] ? " checked" : "") + (checked[p.id] && !p.ok ? " issue" : "");
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "hot" + (checked[p.id] ? " checked" : "") + (checked[p.id] && !p.ok ? " issue" : "");
+      btn.className = "hot" + stateClass;
       btn.innerHTML = "<b>" + p.n + " · " + p.name + "</b>" + (checked[p.id] ? (p.ok ? "Looks right" : "Needs a hold") : "Not checked yet");
       btn.addEventListener("click", function () { inspect(p); });
       hotspots.appendChild(btn);
+      if (pins && p.pin) {
+        var pin = document.createElement("button");
+        pin.type = "button";
+        pin.className = "pin" + stateClass;
+        pin.style.left = p.pin.x + "%";
+        pin.style.top = p.pin.y + "%";
+        pin.setAttribute("aria-label", p.n + " " + p.name);
+        pin.textContent = p.n.replace(/^0/, "");
+        pin.addEventListener("click", function () { inspect(p); });
+        pins.appendChild(pin);
+      }
     });
     paintProgress();
   }
