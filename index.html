@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Louby Trahan · Instructional Designer II at SpaceX</title>
-  <meta name="description" content="I'm Louby. I train people for hard jobs at SpaceX, and I build the tools that make that training stick. Take a short lesson about who I am.">
-  <meta name="theme-color" content="#0a0a0b">
+  <meta name="description" content="I'm Louby. I train people for hard jobs at SpaceX, and I build the tools that make that training stick. Walk the training board.">
+  <meta name="theme-color" content="#070708">
   <link rel="canonical" href="https://www.louby.net/">
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.louby.net/">
   <meta property="og:title" content="Louby Trahan · Instructional Designer II at SpaceX">
-  <meta property="og:description" content="I train people for hard jobs, and I build the tools that make training stick. A short interactive lesson about who I am.">
+  <meta property="og:description" content="I train people for hard jobs, and I build the tools that make training stick. Walk the training board.">
   <meta property="og:image" content="https://www.louby.net/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -28,419 +28,481 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="whimsy-classroom.css">
-  <link rel="stylesheet" href="whimsy-glance.css">
-  <link rel="stylesheet" href="whimsy-r2.css">
-  <link rel="stylesheet" href="whimsy-r3.css">
-  <link rel="stylesheet" href="whimsy-traveler.css">
 </head>
-<body data-contact-concept="b">
-  <a class="skip" href="#lesson">Skip to lesson</a>
-  <div class="flash" id="flash" aria-hidden="true"></div>
-
-  <div class="stage" aria-hidden="true">
-      <div class="aurora"></div>
-    <canvas class="stars-canvas" id="stars" width="1" height="1"></canvas>
-    <div class="horizon"></div>
-    <div class="sun"></div>
-    <div class="grid-floor"></div>
-    <div class="cursor-glow"></div>
-    <div class="scan"></div>
-    <div class="vignette"></div>
-  </div>
-
-  <div class="margin-doodles" aria-hidden="true">
-    <svg class="doodle doodle-star s1" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2.2l1.6 5.1H19l-4.2 3.1 1.6 5.1L12 12.4 7.6 15.5l1.6-5.1L5 7.3h5.4L12 2.2z"/></svg>
-    <svg class="doodle doodle-star s2" viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 3.5l1.2 3.8H17l-3.1 2.3 1.2 3.8L12 11.1 8.9 13.4l1.2-3.8L7 7.3h3.8L12 3.5z"/></svg>
-    <svg class="doodle doodle-star s3" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2.2l1.6 5.1H19l-4.2 3.1 1.6 5.1L12 12.4 7.6 15.5l1.6-5.1L5 7.3h5.4L12 2.2z"/></svg>
-    <svg class="doodle doodle-squiggle s4" viewBox="0 0 48 16" width="36" height="12"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2 10c4-8 8 8 12 0s8 8 12 0 8 8 12 0"/></svg>
-    <svg class="doodle doodle-plane" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M3.2 11.2 20.1 3.4c.7-.3 1.4.4 1.1 1.1l-7.8 16.9c-.3.7-1.3.6-1.5-.2l-1.7-6.3-6.3-1.7c-.8-.2-.9-1.2-.2-1.5z"/></svg>
-    <svg class="doodle doodle-sat" id="doodle-sat" viewBox="0 0 32 20" width="28" height="16"><rect x="11" y="6" width="10" height="8" rx="2" fill="currentColor" opacity="0.85"/><rect x="2" y="8" width="8" height="4" rx="1" fill="currentColor" opacity="0.55"/><rect x="22" y="8" width="8" height="4" rx="1" fill="currentColor" opacity="0.55"/><circle cx="16" cy="4" r="1.6" fill="currentColor"/></svg>
-  </div>
+<body>
+  <a class="skip" href="#board">Skip to the board</a>
+  <a class="skip skip-contact" href="#contact">Skip to contact</a>
 
   <div class="app">
-    <header class="bar">
-      <a class="brand" href="#" id="restart" title="Start over">
-        <img src="assets/logo.svg" width="34" height="34" alt="">
-        <span>Louby <small>Trahan</small></span>
+    <header class="topbar">
+      <a class="brand" href="#station-0" id="brand-home">
+        <img src="assets/logo.svg" width="28" height="28" alt="">
+        <span>Louby Trahan</span>
       </a>
-      <div class="progress" aria-live="polite">
-        <span class="sr-only" id="step-announce"></span>
-        <span id="step-label">00 / 06</span>
-        <div class="progress-track" aria-hidden="true">
-          <div class="progress-fill" id="progress-fill"></div>
-                    <span class="progress-traveler" id="progress-traveler" title="lesson rocket" aria-hidden="true">
-            <svg class="tv-rocket" viewBox="0 0 44 22" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <g class="tv-rocket-g">
-                <path d="M9 7.2 L9 14.8 L27 14.8 L38.5 11 L27 7.2 Z"
-                      fill="#6b5ce0" fill-opacity="0.55"
-                      stroke="#ede9fe" stroke-width="1.85"
-                      stroke-linejoin="round"/>
-                <circle cx="20.5" cy="11" r="2.0" fill="#ede9fe"/>
-                <path d="M11.2 7.2 L5.2 2.6 L9 7.2 Z"
-                      fill="#a89bff" stroke="#c4b5fd" stroke-width="1.2" stroke-linejoin="round"/>
-                <path d="M11.2 14.8 L5.2 19.4 L9 14.8 Z"
-                      fill="#a89bff" stroke="#c4b5fd" stroke-width="1.2" stroke-linejoin="round"/>
-                <path class="tv-flame" d="M9 11 L2.2 8.4 L3.8 11 L2.2 13.6 Z"
-                      fill="#e8c478" fill-opacity="0.95"/>
-              </g>
-            </svg>
-          </span>
-        </div>
-      </div>
+      <p class="top-meta">Training board</p>
+      <a class="btn-skip" href="#contact" id="skip-contact">Skip to contact</a>
     </header>
 
-    <main class="lesson" id="lesson">
-      <!-- 0 INTRO -->
-      <section class="panel active" data-step="0" aria-labelledby="t0">
-        <div class="intro-grid">
-          <div class="intro-copy">
-            <p class="eyebrow"><span class="eyebrow-chalk">A short lesson · about me</span></p>
-            <h1 id="t0" class="hero-title">Learn who I am<br><em class="hero-em">the way I teach.<span class="chalk-underline" aria-hidden="true"></span></em></h1>
-            <p class="lede">
-              I'm Louby Trahan. Instructional Designer II at SpaceX.
-              I train people for hard jobs, and I build the tools that make that training stick.
-            </p>
-            <div class="btn-row">
-              <button type="button" class="btn btn-primary" data-next>Start the lesson</button>
-              <button type="button" class="btn btn-ghost" data-jump="6">Skip to contact</button>
-            </div>
-            <p class="hero-aside" aria-hidden="true">Grab a seat. It only takes a minute.</p>
-          </div>
-          <div class="portrait is-hero-portrait">
-            <div class="ring" aria-hidden="true"></div>
-            <div class="frame">
-              <img src="assets/headshot.webp" alt="Louby Trahan" width="751" height="770" fetchpriority="high">
-            </div>
-            <span class="frame-corner tl" aria-hidden="true"></span>
-            <span class="frame-corner br" aria-hidden="true"></span>
-            <span class="chalk-hi" aria-hidden="true">hi</span>
-          </div>
-        </div>
-      </section>
+    <div class="shell">
+      <nav class="rail-nav" aria-label="Stations">
+        <p class="rail-kicker">Stations</p>
+        <ol>
+          <li><button type="button" data-go="0"><span>00</span> Welcome</button></li>
+          <li><button type="button" data-go="1"><span>01</span> The bar</button></li>
+          <li><button type="button" data-go="2"><span>02</span> The cable</button></li>
+          <li><button type="button" data-go="3"><span>03</span> The cut</button></li>
+          <li><button type="button" data-go="4"><span>04</span> The mission</button></li>
+          <li><button type="button" data-go="5"><span>05</span> Receipts</button></li>
+          <li><button type="button" data-go="6"><span>06</span> The note</button></li>
+        </ol>
+      </nav>
 
-      <!-- 1 CHOICE -->
-      <section class="panel" data-step="1" aria-labelledby="t1" hidden>
-        <p class="eyebrow">Beat 01 · The bar</p>
-        <h2 id="t1">What should training change?</h2>
-        <p class="lede">Pick one. One of these is a lot closer to how I think.</p>
-        <div class="choices two" role="group" aria-label="What training should change">
-          <button type="button" class="choice" data-choice="slides" aria-pressed="false">
-            <div class="k">Option A</div>
-            <div class="t">Nice looking courses</div>
-            <div class="d">Pretty modules, high completion numbers, a library that looks finished.</div>
-          </button>
-          <button type="button" class="choice" data-choice="monday" aria-pressed="false">
-            <div class="k">Option B</div>
-            <div class="t">People who can do the job tomorrow</div>
-            <div class="d">Folks who handle the hard thing without pinging someone every five minutes.</div>
-          </button>
-        </div>
-        <div class="feedback" id="fb1" role="status"></div>
-        <div class="nav-lesson">
-          <button type="button" class="ghost-link" data-back>Back</button>
-          <button type="button" class="btn btn-primary" data-next disabled id="next1">Keep going</button>
-        </div>
-      </section>
-
-      <!-- 2 FUSE -->
-      <section class="panel" data-step="2" aria-labelledby="t2" hidden>
-        <p class="eyebrow">Beat 02 · The role</p>
-        <h2 id="t2">Put the job together.</h2>
-        <p class="lede">
-          Drag both pieces into the box. On a phone, tap a piece, then tap the box.
-          Keyboard: select a piece, then press Enter on the box.
-        </p>
-        <p class="sr-only" id="fuse-live" aria-live="polite"></p>
-        <div class="fuse">
-          <div class="pieces" id="pieces">
-            <button type="button" class="piece design" data-piece="design" draggable="true">Learning design</button>
-            <button type="button" class="piece build" data-piece="build" draggable="true">Tool building</button>
-          </div>
-          <div class="slot" id="slot" tabindex="0" role="button" aria-label="Drop zone. Place both pieces here.">
-            <span class="hint" id="slot-hint">Park both pieces here</span>
-          </div>
-        </div>
-        <div class="feedback" id="fb2" role="status"></div>
-        <div class="nav-lesson">
-          <button type="button" class="ghost-link" data-back>Back</button>
-          <button type="button" class="btn btn-primary" data-next disabled id="next2">Keep going</button>
-        </div>
-      </section>
-
-      <!-- 3 WORKFLOW -->
-      <section class="panel" data-step="3" aria-labelledby="t3" hidden>
-        <p class="eyebrow">Beat 03 · Busywork</p>
-        <h2 id="t3">I cut the junk out of workflows.</h2>
-        <p class="lede">
-          I'm good at automating the boring stuff and deleting steps that never needed to exist.
-          Hit the button and watch a messy process get honest.
-        </p>
-        <div class="workflow" id="workflow" aria-label="Sample workflow">
-          <div class="wf-row kept-base">
-            <span class="n">01</span>
-            <span class="label">Figure out what people actually need</span>
-            <span class="badge">keep</span>
-          </div>
-          <div class="wf-row cuttable">
-            <span class="n">02</span>
-            <span class="label">Schedule three meetings to talk about scheduling</span>
-            <span class="badge">cut</span>
-          </div>
-          <div class="wf-row cuttable">
-            <span class="n">03</span>
-            <span class="label">Copy the same spreadsheet by hand, again</span>
-            <span class="badge">cut</span>
-          </div>
-          <div class="wf-row kept-base">
-            <span class="n">04</span>
-            <span class="label">Build the training people can use today</span>
-            <span class="badge">keep</span>
-          </div>
-          <div class="wf-row cuttable">
-            <span class="n">05</span>
-            <span class="label">Ask five people to approve a font change</span>
-            <span class="badge">cut</span>
-          </div>
-          <div class="wf-row kept-base">
-            <span class="n">06</span>
-            <span class="label">Ship it, measure it, fix what broke</span>
-            <span class="badge">keep</span>
-          </div>
-        </div>
-        <div class="wf-actions">
-          <button type="button" class="btn btn-primary" id="trim-btn">Cut the busywork</button>
-        </div>
-        <div class="feedback" id="fb3" role="status"></div>
-        <div class="nav-lesson">
-          <button type="button" class="ghost-link" data-back>Back</button>
-          <button type="button" class="btn btn-primary" data-next disabled id="next3">Keep going</button>
-        </div>
-      </section>
-
-      <!-- 4 MISSION / CONTEXT -->
-      <section class="panel" data-step="4" aria-labelledby="t4" hidden>
-        <p class="eyebrow">Beat 04 · Why this work</p>
-        <h2 id="t4">The mission has to matter.</h2>
-        <div class="mission">
-          <div class="mini-port">
-            <img src="assets/headshot.webp" alt="" width="751" height="770" loading="lazy">
-          </div>
-          <div>
-            <p class="lede">
-              Right now I work at SpaceX. Starlink's mission is what gets me moving.
-              Connecting people who never had a fair shot at solid internet is a big deal to me.
-            </p>
-            <p class="mission-body">
-              Before that I was at EA, supporting teams across Apex Legends, Battlefield 6, and Star Wars Jedi.
-              Making games played by people all over the world mattered to me the same way my work at SpaceX does now, because both end up in real people's hands.
-            </p>
-            <p class="mission-body">
-              I've onboarded 1,500+ employees so far.
-              I'm an expert in Articulate Storyline 360, and I use AI to build the tools and dashboards that keep training operations running clean.
-            </p>
-          </div>
-        </div>
-        <div class="nav-lesson">
-          <button type="button" class="ghost-link" data-back>Back</button>
-          <button type="button" class="btn btn-primary" data-next>Show me a little proof</button>
-        </div>
-      </section>
-
-      <!-- 5 PROOF + BUILDS -->
-      <section class="panel" data-step="5" aria-labelledby="t5" hidden>
-        <p class="eyebrow">Beat 05 · Receipts</p>
-        <h2 id="t5">A couple numbers. Then the side projects.</h2>
-        <div class="stack" style="margin-bottom:1.25rem">
-          <div class="ab">
-            <div class="ab-inner">
-              <div class="label">EA chapter</div>
-              <p class="metric">10 days down to 4</p>
-              <p class="metric-note">New folks stood on their own a lot sooner after we rebuilt QA onboarding.</p>
-            </div>
-          </div>
-          <div class="ab">
-            <div class="ab-inner">
-              <div class="label">EA chapter</div>
-              <p class="metric">About 5,000 to 6,000 people</p>
-              <p class="metric-note">A role-based AI hub, built with leadership, matched to how folks actually work.</p>
-            </div>
-          </div>
-        </div>
-        <p class="builds-intro">
-          Outside work I build small apps for my household. They're encrypted and PIN gated, with a demo mode so nothing real walks out.
-        </p>
-        <div class="builds">
-          <article class="build-card">
-            <h3>Family budget dashboard</h3>
-            <p>A live look at the household money picture, without putting private data on blast.</p>
-            <div class="meta">Encrypted · PIN · Demo</div>
-          </article>
-          <article class="build-card">
-            <h3>Equity vest tracker</h3>
-            <p>Keeps the grant story honest so I'm not guessing what vests when.</p>
-            <div class="meta">Encrypted · PIN · Demo</div>
-          </article>
-          <article class="build-card">
-            <h3>Savings and deals desk</h3>
-            <p>Tracks what actually saves us money, without turning into another noisy app.</p>
-            <div class="meta">Encrypted · PIN · Demo</div>
-          </article>
-        </div>
-        <p class="archive-line">
-          Older public sample:
-          <a href="/Featured-Project/">AI at Work case study</a>
-          ·
-          <a href="/projects/AIatWork/" target="_blank" rel="noopener noreferrer">live module</a>
-        </p>
-        <div class="nav-lesson">
-          <button type="button" class="ghost-link" data-back>Back</button>
-          <button type="button" class="btn btn-primary" data-next>Wrap it up</button>
-        </div>
-      </section>
-
-      <!-- 6 GRADUATION -->
-      <section class="panel" data-step="6" aria-labelledby="t6" hidden>
-        <div class="diploma diploma-restored">
-          <p class="eyebrow">You made it</p>
-          <h2 id="t6">Alright. You get the idea.</h2>
-          <p class="lede diploma-bio">
-            I want to lead a training team that can do the whole job,
-            and I want that team full of people who are better than me at what they do.
-            If I'm the smartest person in the room, I&nbsp;hired&nbsp;wrong.
-          </p>
+      <div class="board" id="board">
+        <div class="board-rail">
+          <span>Training board · LT</span>
+          <b id="station-label">Station 00</b>
         </div>
 
-        <div class="ab contact-box contact-stage concept-b" data-concept="chat">
-          <div class="ab-inner contact-grid contact-grid-v2">
-            <div class="contact-copy contact-host">
-              <div class="contact-seal contact-host-shot" aria-hidden="true">
-                <img src="assets/headshot.webp" alt="" width="160" height="160">
-                <span class="host-spark" aria-hidden="true">✦</span>
+        <div class="world" id="world">
+          <!-- 00 WELCOME -->
+          <section class="station" data-s="0" id="station-0" aria-labelledby="t0">
+            <div class="station-scroll">
+              <div class="welcome-grid">
+                <figure class="tile id-tile">
+                  <i class="magnet" aria-hidden="true"></i>
+                  <img src="assets/headshot.webp" alt="Louby Trahan" width="751" height="770" fetchpriority="high">
+                  <figcaption>
+                    <div class="cap">Instructor</div>
+                    <div class="name">Louby Trahan</div>
+                  </figcaption>
+                </figure>
+                <aside class="tile note-tile">
+                  <i class="magnet" aria-hidden="true"></i>
+                  <p>I train people for hard jobs, and I build the tools that make that training stick.</p>
+                  <small>Instructional Designer II · SpaceX</small>
+                </aside>
+                <div class="tile title-tile welcome-title">
+                  <i class="magnet l" aria-hidden="true"></i>
+                  <i class="magnet r" aria-hidden="true"></i>
+                  <p class="eyebrow">A short walk · about me</p>
+                  <h1 id="t0">Learn who I am <em>the way I teach.</em></h1>
+                  <p>Walk the board. On station 02, pull the cable and park both pieces of the job.</p>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-primary" data-go="1">Start the tour</button>
+                    <a class="btn btn-ghost" href="#contact">Skip to contact</a>
+                  </div>
+                </div>
+                <div class="tile map-tile">
+                  <b>Seven stations</b>
+                  <span>01 the bar · 02 the cable · 03 the cut</span>
+                  <span>04 the mission · 05 receipts · 06 the note</span>
+                </div>
+                <div class="preview-row" aria-hidden="true">
+                  <div class="tile preview-piece a"><i class="magnet"></i><small>Piece A</small>Learning design</div>
+                  <div class="tile preview-piece b"><i class="magnet"></i><small>Piece B</small>Tool building</div>
+                  <svg class="preview-cable" id="preview-cable"></svg>
+                  <div class="tile preview-dock">Park both pieces here</div>
+                </div>
               </div>
-              <div class="speech-intro" role="note">
-                <p class="speech-text contact-line">Hey. Tell me a little, one thing at a time. No giant form staring you down.</p>
-              </div>
-              <div class="note-preview" id="note-preview" aria-live="polite">
-                <p class="note-label">Your note so far</p>
-                <div class="note-name" id="note-name"><span class="note-empty">name…</span></div>
-                <div class="note-email" id="note-email"><span class="note-empty">email…</span></div>
-                <div class="note-msg" id="note-msg"><span class="note-empty">message…</span></div>
-              </div>
-              <a class="btn btn-li" href="https://www.linkedin.com/in/Louby" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.78C.8 0 0 .77 0 1.73v20.54C0 23.23.8 24 1.78 24h20.44c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
-                <span>LinkedIn</span>
-              </a>
+              <p class="hint">Swipe, tap a station, or use the left and right arrows</p>
             </div>
-            <form class="form form-whimsy form-chat form-chat-v2" id="contact-form" action="https://formspree.io/f/myyovwbz" method="POST">
-              <div class="chat-thread" id="chat-thread" aria-live="polite">
-                <!-- bubbles filled by JS -->
+          </section>
+
+          <!-- 01 THE BAR -->
+          <section class="station" data-s="1" id="station-1" aria-labelledby="t1" hidden>
+            <div class="station-scroll">
+              <div class="tile title-tile">
+                <i class="magnet l" aria-hidden="true"></i>
+                <i class="magnet r" aria-hidden="true"></i>
+                <p class="eyebrow">Station 01 · The bar</p>
+                <h2 id="t1">What should training <em>change?</em></h2>
+                <p>Pick one. One of these is a lot closer to how I think.</p>
               </div>
-              <div class="chat-composer">
-                <div class="cq-step" data-step-field="0">
-                  <div class="field">
-                    <label class="sr-only" for="name">Name</label>
+              <div class="choice-grid" role="group" aria-label="What training should change">
+                <button type="button" class="tile choice" data-choice="slides" aria-pressed="false">
+                  <span class="k">Option A</span>
+                  <span class="t">Nice looking courses</span>
+                  <span class="d">Pretty modules, high completion numbers, a library that looks finished.</span>
+                </button>
+                <button type="button" class="tile choice" data-choice="monday" aria-pressed="false">
+                  <span class="k">Option B</span>
+                  <span class="t">People who can do the job tomorrow</span>
+                  <span class="d">Folks who handle the hard thing without pinging someone every five minutes.</span>
+                </button>
+              </div>
+              <div class="tile listen-tile">
+                <i class="magnet" aria-hidden="true"></i>
+                <b>What I listen for</b>
+                <p>Can they do the hard thing tomorrow without pinging someone every five minutes?</p>
+                <p class="fb" id="fb1" role="status"></p>
+              </div>
+              <div class="tile note-tile stay-tile">
+                <i class="magnet" aria-hidden="true"></i>
+                <b>What stays on the board</b>
+                <p>The answer you pick. It comes back when the lesson ends.</p>
+              </div>
+              <div class="station-nav">
+                <button type="button" class="ghost-link" data-go="0">Back</button>
+                <button type="button" class="btn btn-primary" data-go="2">Next station</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 02 THE CABLE -->
+          <section class="station" data-s="2" id="station-2" aria-labelledby="t2" hidden>
+            <div class="station-scroll">
+              <div class="tile title-tile">
+                <i class="magnet l" aria-hidden="true"></i>
+                <i class="magnet r" aria-hidden="true"></i>
+                <p class="eyebrow">Station 02 · The role</p>
+                <h2 id="t2">Put the job <em>together.</em></h2>
+                <p>Drag the plug into the jack. Both pieces snap in when the cable lands. You can also tap the plug, then the jack, or focus the plug and press Enter.</p>
+              </div>
+
+              <div class="cable-stage" id="cable-stage">
+                <div class="tile piece a" id="piece-a">
+                  <i class="magnet" aria-hidden="true"></i>
+                  <small>Piece A</small>
+                  Learning design
+                </div>
+                <div class="tile piece b" id="piece-b">
+                  <i class="magnet" aria-hidden="true"></i>
+                  <small>Piece B</small>
+                  Tool building
+                </div>
+                <svg class="cable" id="cable" aria-hidden="true"></svg>
+                <button type="button" class="jack" id="jack" aria-label="Jack. Seat the cable here.">
+                  <span>Jack</span>
+                </button>
+                <div class="tile dock" id="dock">Park both pieces here</div>
+                <button type="button" class="plug" id="plug" aria-label="Cable plug. Drag into the jack, or press Enter to seat it.">
+                  <i class="pin l" aria-hidden="true"></i>
+                  <i class="pin r" aria-hidden="true"></i>
+                  <i class="body" aria-hidden="true"></i>
+                  <i class="boot" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <p class="status-line" id="cable-status">Cable loose · drag the plug</p>
+              <p class="sr-only" id="cable-live" aria-live="polite"></p>
+
+              <div class="tile note-tile" id="cable-note">
+                <i class="magnet" aria-hidden="true"></i>
+                <b>Why a cable</b>
+                <p>Learning design and tool building are one job. Pull the plug into the jack and both pieces park together.</p>
+              </div>
+              <div class="tile result-tile" id="cable-result" hidden>
+                <b>The role, put together.</b>
+                <p>Most days I turn complicated work into training people can use right away, and I build the tools that keep that training running.</p>
+              </div>
+              <div class="tile note-tile" id="role-note" hidden>
+                <i class="magnet" aria-hidden="true"></i>
+                <b>Both pieces stay on the board</b>
+                <p>Learning design and tool building. The cable holds them together.</p>
+              </div>
+              <p class="role-extra" id="role-extra" hidden>That's me. I design the learning and build the tools in the same week. I'm not sitting around waiting on a ticket queue.</p>
+
+              <div class="btn-row cable-actions">
+                <button type="button" class="btn btn-ghost" id="seat-cable">Seat the cable</button>
+              </div>
+
+              <div class="station-nav">
+                <button type="button" class="ghost-link" data-go="1">Back</button>
+                <button type="button" class="btn btn-primary" data-go="3">Next station</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 03 THE CUT -->
+          <section class="station" data-s="3" id="station-3" aria-labelledby="t3" hidden>
+            <div class="station-scroll">
+              <div class="tile title-tile">
+                <i class="magnet l" aria-hidden="true"></i>
+                <i class="magnet r" aria-hidden="true"></i>
+                <p class="eyebrow">Station 03 · Busywork</p>
+                <h2 id="t3">I cut the junk out of <em>workflows.</em></h2>
+                <p>I'm good at automating the boring stuff and deleting steps that never needed to exist. Hit the button and watch a messy process get honest.</p>
+              </div>
+              <div class="cut-layout">
+                <div>
+                <div class="wf" id="wf" aria-label="Sample workflow">
+                  <div class="row">
+                    <span class="n">01</span>
+                    <span class="label">Figure out what people actually need</span>
+                    <span class="badge">keep</span>
+                  </div>
+                  <div class="row cuttable">
+                    <span class="n">02</span>
+                    <span class="label">Schedule three meetings to talk about scheduling</span>
+                    <span class="badge">cut</span>
+                  </div>
+                  <div class="row cuttable">
+                    <span class="n">03</span>
+                    <span class="label">Copy the same spreadsheet by hand, again</span>
+                    <span class="badge">cut</span>
+                  </div>
+                  <div class="row">
+                    <span class="n">04</span>
+                    <span class="label">Build the training people can use today</span>
+                    <span class="badge">keep</span>
+                  </div>
+                  <div class="row cuttable">
+                    <span class="n">05</span>
+                    <span class="label">Ask five people to approve a font change</span>
+                    <span class="badge">cut</span>
+                  </div>
+                  <div class="row">
+                    <span class="n">06</span>
+                    <span class="label">Ship it, measure it, fix what broke</span>
+                    <span class="badge">keep</span>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-trim" id="trim">Cut the busywork</button>
+                </div>
+                <div class="cut-notes">
+                  <div class="tile note-tile" id="cut-note">
+                    <i class="magnet" aria-hidden="true"></i>
+                    <b>The messy version</b>
+                    <p>Meetings about meetings, copied spreadsheets, and font approvals. Those are the steps that never needed to exist.</p>
+                  </div>
+                  <div class="tile result-tile" id="kept" hidden>
+                    <b>What stays</b>
+                    <p>Figure out what people need. Build training they can use today. Ship it, measure it, fix what broke.</p>
+                  </div>
+                  <p class="fb" id="fb3" role="status"></p>
+                </div>
+              </div>
+              <div class="station-nav">
+                <button type="button" class="ghost-link" data-go="2">Back</button>
+                <button type="button" class="btn btn-primary" data-go="4">Next: the mission</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 04 THE MISSION -->
+          <section class="station" data-s="4" id="station-4" aria-labelledby="t4" hidden>
+            <div class="station-scroll">
+              <div class="tile title-tile">
+                <i class="magnet l" aria-hidden="true"></i>
+                <i class="magnet r" aria-hidden="true"></i>
+                <p class="eyebrow">Station 04 · Why this work</p>
+                <h2 id="t4">The mission has to <em>matter.</em></h2>
+              </div>
+              <div class="mission-grid">
+                <figure class="tile id-tile mission-shot">
+                  <i class="magnet" aria-hidden="true"></i>
+                  <img src="assets/headshot.webp" alt="" width="751" height="770" loading="lazy">
+                </figure>
+                <div class="mission-copy">
+                  <div class="tile">
+                    <i class="magnet" aria-hidden="true"></i>
+                    <p>Right now I work at SpaceX. Connecting people who never had a fair shot at solid internet is a big deal to me.</p>
+                  </div>
+                  <div class="tile">
+                    <p>Before that I was at EA, supporting teams across Apex Legends, Battlefield 6, and Star Wars Jedi. Making games played by people all over the world mattered to me the same way my work at SpaceX does now, because both end up in real people's hands.</p>
+                  </div>
+                  <div class="tile note-tile">
+                    <i class="magnet" aria-hidden="true"></i>
+                    <p>I've onboarded 1,500+ employees so far. I'm an expert in Articulate Storyline 360, and I use AI to build the tools and dashboards that keep training operations running clean.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="station-nav">
+                <button type="button" class="ghost-link" data-go="3">Back</button>
+                <button type="button" class="btn btn-primary" data-go="5">Show me a little proof</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 05 RECEIPTS -->
+          <section class="station" data-s="5" id="station-5" aria-labelledby="t5" hidden>
+            <div class="station-scroll">
+              <div class="tile title-tile">
+                <i class="magnet l" aria-hidden="true"></i>
+                <i class="magnet r" aria-hidden="true"></i>
+                <p class="eyebrow">Station 05 · Receipts</p>
+                <h2 id="t5">A couple numbers. <em>Then the side projects.</em></h2>
+                <p>EA chapter, then the household apps.</p>
+              </div>
+              <div class="receipt-grid">
+                <article class="tile stat-tile">
+                  <i class="magnet" aria-hidden="true"></i>
+                  <small>EA chapter</small>
+                  <strong>10 days down to 4</strong>
+                  <p>New folks stood on their own a lot sooner after we rebuilt QA onboarding.</p>
+                </article>
+                <article class="tile stat-tile">
+                  <i class="magnet" aria-hidden="true"></i>
+                  <small>EA chapter</small>
+                  <strong>About 5,000 to 6,000 people</strong>
+                  <p>A role-based AI hub, built with leadership, matched to how folks actually work.</p>
+                </article>
+                <article class="tile stat-tile">
+                  <small>EA chapter</small>
+                  <strong>Facilitator bench</strong>
+                  <p>Curriculum across regions.</p>
+                </article>
+              </div>
+              <div class="tile builds-tile">
+                <i class="magnet" aria-hidden="true"></i>
+                <b>Outside work</b>
+                <p>Outside work I build small apps for my household. They're encrypted and PIN gated, with a demo mode so nothing real walks out.</p>
+                <ul class="build-list">
+                  <li>
+                    <strong>Family budget dashboard</strong>
+                    <span>A live look at the household money picture, without putting private data on blast.</span>
+                    <em>Encrypted · PIN · Demo</em>
+                  </li>
+                  <li>
+                    <strong>Equity vest tracker</strong>
+                    <span>Keeps the grant story honest so I'm not guessing what vests when.</span>
+                    <em>Encrypted · PIN · Demo</em>
+                  </li>
+                  <li>
+                    <strong>Savings and deals desk</strong>
+                    <span>Tracks what actually saves us money, without turning into another noisy app.</span>
+                    <em>Encrypted · PIN · Demo</em>
+                  </li>
+                </ul>
+              </div>
+              <div class="tile note-tile">
+                <i class="magnet" aria-hidden="true"></i>
+                <b>Also true</b>
+                <p>1,500+ employees onboarded. Articulate Storyline 360, plus the tools that keep training operations running clean.</p>
+              </div>
+              <p class="archive-line">
+                Older public sample:
+                <a href="/Featured-Project/">AI at Work case study</a>
+                ·
+                <a href="/projects/AIatWork/" target="_blank" rel="noopener noreferrer">live module</a>
+              </p>
+              <div class="station-nav">
+                <button type="button" class="ghost-link" data-go="4">Back</button>
+                <button type="button" class="btn btn-primary" data-go="6">Wrap it up</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 06 THE NOTE -->
+          <section class="station" data-s="6" id="contact" aria-labelledby="t6" hidden>
+            <div class="station-scroll">
+              <div class="tile title-tile">
+                <i class="magnet l" aria-hidden="true"></i>
+                <i class="magnet r" aria-hidden="true"></i>
+                <p class="eyebrow">Station 06 · The note</p>
+                <h2 id="t6">Alright. You get the idea.</h2>
+                <p>I want to lead a training team that can do the whole job, and I want that team full of people who are better than me at what they do. If I'm the smartest person in the room, I hired wrong.</p>
+              </div>
+
+              <div class="contact-grid">
+                <div class="contact-host">
+                  <figure class="tile host-tile">
+                    <img src="assets/headshot.webp" alt="" width="751" height="770">
+                  </figure>
+                  <div class="tile bubble" id="speech">Hey. Tell me a little, one thing at a time. No giant form staring you down.</div>
+                </div>
+
+                <form class="tile noteform" id="contact-form" action="https://formspree.io/f/myyovwbz" method="POST">
+                  <i class="magnet" aria-hidden="true"></i>
+                  <div class="chat-thread" id="chat-thread" aria-live="polite"></div>
+
+                  <div class="cq-step" data-step-field="0">
+                    <label for="name">Name</label>
                     <input id="name" name="sender-name" autocomplete="name" required placeholder="Your name">
                   </div>
-                </div>
-                <div class="cq-step" data-step-field="1" hidden>
-                  <div class="field">
-                    <label class="sr-only" for="email">Email</label>
+                  <div class="cq-step" data-step-field="1" hidden>
+                    <label for="email">Email</label>
                     <input id="email" name="sender-email" type="email" autocomplete="email" required placeholder="you@company.com">
                   </div>
-                </div>
-                <div class="cq-step" data-step-field="2" hidden>
-                  <div class="field">
-                    <label class="sr-only" for="message">Message</label>
-                    <textarea id="message" name="message" rows="2" required placeholder="What's on your mind?"></textarea>
+                  <div class="cq-step" data-step-field="2" hidden>
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" rows="3" required placeholder="What's on your mind?"></textarea>
                   </div>
-                </div>
-                <div class="chat-actions">
-                  <button type="button" class="btn btn-ghost btn-chat-back" id="chat-back" hidden>Edit</button>
-                  <button type="button" class="btn btn-send" id="chat-next">
-                    <span class="btn-send-label">Next</span>
-                  </button>
-                  <button class="btn btn-send" type="submit" id="send-btn" hidden>
-                    <span class="btn-send-label">Send</span>
-                    <svg class="ico-plane" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.2 11.2 20.1 3.4c.7-.3 1.4.4 1.1 1.1l-7.8 16.9c-.3.7-1.3.6-1.5-.2l-1.7-6.3-6.3-1.7c-.8-.2-.9-1.2-.2-1.5z"/></svg>
-                  </button>
-                </div>
-              </div>
-              <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-              <div class="sat-stage" aria-hidden="true"></div>
-              <div class="plane-stage" aria-hidden="true"></div>
-            </form>
-              <div class="contact-actions nav-lesson" role="navigation" aria-label="Lesson and bio">
-                <button type="button" class="ghost-link" data-back>Back</button>
-                <button type="button" class="btn btn-ghost" id="open-dossier" aria-expanded="false" aria-controls="dossier">Open the longer bio</button>
-              </div>
-          </div>
-        </div>
-      </section>
-    </main>
 
-    <div class="dossier-root" id="dossier" hidden aria-hidden="true">
-      <div class="dossier-backdrop" data-dossier-close tabindex="-1"></div>
-      <div class="dossier-panel" role="dialog" aria-modal="true" aria-labelledby="dossier-heading">
-        <button type="button" class="dossier-close" aria-label="Close" data-dossier-close>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-            <path fill="currentColor" d="M6.4 6.4a1 1 0 0 1 1.4 0L12 10.6l4.2-4.2a1 1 0 1 1 1.4 1.4L13.4 12l4.2 4.2a1 1 0 0 1-1.4 1.4L12 13.4l-4.2 4.2a1 1 0 0 1-1.4-1.4L10.6 12 6.4 7.8a1 1 0 0 1 0-1.4z"/>
-          </svg>
-        </button>
-        <header class="dossier-head dossier-stagger">
-          <div class="dossier-avatar" aria-hidden="false">
-            <img src="assets/headshot.webp" alt="Louby Trahan" width="192" height="192">
-          </div>
-          <div class="dossier-titles">
-            <h3 id="dossier-heading" tabindex="-1">Louby Trahan</h3>
-            <p class="dossier-role">Instructional Designer II at SpaceX</p>
-          </div>
-        </header>
-        <div class="dossier-body">
-          <p class="dossier-stagger">
-            Most days I'm turning complicated work into training people can use right away,
-            for teams that move fast and sweat the details.
-          </p>
-          <p class="dossier-stagger">
-            Before SpaceX I led learning and development ops for Quality Verification at EA,
-            supporting teams across Apex Legends, Battlefield 6, and Star Wars Jedi.
-          </p>
-          <p class="dossier-stagger">
-            I've onboarded 1,500+ employees so far.
-            I'm an expert in Articulate Storyline 360, and I use AI to build the tools and dashboards that keep training operations running clean.
-          </p>
-          <div class="dossier-stats dossier-stagger" aria-label="Quiet extras from the EA chapter">
-            <div class="dossier-stat">
-              <span class="dossier-stat-val">10 days to 4</span>
-              <span class="dossier-stat-label">QA onboarding</span>
+                  <div class="chat-actions">
+                    <button type="button" class="btn btn-ghost" id="chat-back" hidden>Edit</button>
+                    <button type="button" class="btn btn-primary" id="chat-next">Next</button>
+                    <button class="btn btn-trim" type="submit" id="send-btn" hidden>Pin the note</button>
+                  </div>
+                  <a class="li" href="https://www.linkedin.com/in/Louby" target="_blank" rel="noopener noreferrer">LinkedIn · Louby</a>
+                  <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+                </form>
+
+                <aside class="tile note-preview" id="note-preview" aria-live="polite">
+                  <i class="magnet" aria-hidden="true"></i>
+                  <b>Your note so far</b>
+                  <div class="note-name" id="note-name"><span class="note-empty">name…</span></div>
+                  <div class="note-email" id="note-email"><span class="note-empty">email…</span></div>
+                  <div class="note-msg" id="note-msg"><span class="note-empty">message…</span></div>
+                </aside>
+              </div>
+
+              <div class="tile pinnote" id="pinnote" hidden>
+                <b>Pinned to the board</b>
+                <p id="pinnote-text"></p>
+              </div>
+              <div class="tile note-tile signoff">
+                <b>Louby Trahan</b>
+                <p>Instructional Designer II at SpaceX. The note stays on the board.</p>
+              </div>
+              <div class="tile" id="board-foot">
+                <b>Still on the board</b>
+                <p id="still-on-board">The bar: people who can do the job tomorrow. SpaceX now. EA before that.</p>
+              </div>
+
+              <button type="button" class="btn btn-ghost" id="open-bio" aria-expanded="false" aria-controls="bio-panel">Open the longer bio</button>
+              <div class="tile bio-panel" id="bio-panel" hidden>
+                <i class="magnet" aria-hidden="true"></i>
+                <h3>Louby Trahan</h3>
+                <p class="bio-role">Instructional Designer II at SpaceX</p>
+                <p>Most days I'm turning complicated work into training people can use right away, for teams that move fast and sweat the details.</p>
+                <p>Before SpaceX I led learning and development ops for Quality Verification at EA, supporting teams across Apex Legends, Battlefield 6, and Star Wars Jedi.</p>
+                <p>I've onboarded 1,500+ employees so far. I'm an expert in Articulate Storyline 360, and I use AI to build the tools and dashboards that keep training operations running clean.</p>
+                <div class="chips">
+                  <span>Storyline 360</span>
+                  <span>Onboarding</span>
+                  <span>AI enablement</span>
+                  <span>Workflow automation</span>
+                  <span>Adobe Premiere Pro · learning</span>
+                  <span>After Effects · learning</span>
+                </div>
+              </div>
+
+              <div class="station-nav">
+                <button type="button" class="ghost-link" data-go="5">Back</button>
+                <button type="button" class="btn btn-ghost" data-go="0">Back to the start</button>
+              </div>
             </div>
-            <div class="dossier-stat">
-              <span class="dossier-stat-val">5,000 to 6,000</span>
-              <span class="dossier-stat-label">AI hub reach</span>
-            </div>
-            <div class="dossier-stat">
-              <span class="dossier-stat-val">Facilitator bench</span>
-              <span class="dossier-stat-label">Curriculum across regions</span>
-            </div>
-          </div>
-          <div class="chips dossier-stagger">
-            <span class="chip-tag">Storyline 360</span>
-            <span class="chip-tag">Onboarding</span>
-            <span class="chip-tag">AI enablement</span>
-            <span class="chip-tag">Workflow automation</span>
-            <span class="chip-tag chip-tag-quiet">Adobe Premiere Pro <span class="chip-note">learning</span></span>
-            <span class="chip-tag chip-tag-quiet">After Effects <span class="chip-note">learning</span></span>
-          </div>
+          </section>
         </div>
       </div>
     </div>
 
-<footer>
-      <p><span class="made-with" title="Made with snacks and late commits">© 2026 Louby Trahan</span></p>
+    <nav class="dock-nav" id="stations" aria-label="Stations">
+      <button type="button" data-go="0" class="on">00</button>
+      <button type="button" data-go="1">01</button>
+      <button type="button" data-go="2">02</button>
+      <button type="button" data-go="3">03</button>
+      <button type="button" data-go="4">04</button>
+      <button type="button" data-go="5">05</button>
+      <button type="button" data-go="6">06</button>
+    </nav>
+
+    <p class="sr-only" id="station-announce" aria-live="polite"></p>
+    <footer class="site-foot">
+      <p>© 2026 Louby Trahan</p>
     </footer>
   </div>
+
+  <noscript>
+    <style>
+      .station[hidden] { display: block !important; }
+      .dock-nav, .rail-nav, .skip-contact { display: none; }
+    </style>
+    <p>This board works best with JavaScript. The stations are listed below.</p>
+  </noscript>
 
   <script src="app.js" defer></script>
 </body>
