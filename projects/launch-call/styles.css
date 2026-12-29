@@ -54,6 +54,7 @@ img { max-width: 100%; display: block; }
   min-height: 40px; padding: 6px 10px; cursor: pointer; font: inherit; white-space: nowrap;
 }
 .about-link { border: 0; color: var(--gold); padding-left: 0; }
+.brief-hint { margin: 10px 0 0; max-width: 34rem; color: var(--mute); font-size: 0.92rem; }
 .hero, .ending { position: relative; min-height: calc(100dvh - 58px); display: grid; align-items: end; overflow: hidden; }
 .hero-bg {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
@@ -130,17 +131,18 @@ blockquote:focus { outline: none; }
 .board {
   position: absolute; right: 12px; top: 18px; z-index: 1;
   width: min(268px, calc(100% - 24px));
-  padding: 12px 14px; background: var(--panel); border: 1px solid var(--line);
+  max-height: calc(100% - 36px); overflow: auto;
+  padding: 10px 12px; background: var(--panel); border: 1px solid var(--line);
   backdrop-filter: blur(12px);
 }
-.meters { margin: 8px 0 10px; display: grid; gap: 8px; }
+.meters { margin: 6px 0 8px; display: grid; gap: 5px; }
 .meters div { display: grid; gap: 1px; }
 .meters dt {
   margin: 0; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute);
 }
 .meters dd { margin: 0; color: var(--ink); font-size: 0.95rem; }
 .roster { list-style: none; margin: 0; padding: 8px 0 0; border-top: 1px solid var(--line); }
-.roster li { margin: 0 0 6px; color: #efe6d6; font-size: 0.86rem; }
+.roster li { margin: 0 0 4px; color: #efe6d6; font-size: 0.84rem; }
 .roster li span { display: block; color: var(--mute); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .roster li.hot { color: #f0c9a0; }
 .roster li.ok { color: #d7f0cc; }
@@ -183,12 +185,17 @@ blockquote:focus { outline: none; }
 .beat-meters { color: var(--gold) !important; font-size: 0.88rem; }
 .teach { margin-top: 18px; padding: 14px; border: 1px solid var(--line); background: #121820; }
 .teach ul { color: var(--mute); }
+.teach p { margin: 12px 0 0; }
+.coach ul { margin: 8px 0 0; padding-left: 1.1rem; color: #efe6d6; }
+.coach li { margin: 0 0 6px; }
 .end-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .about {
-  width: min(560px, calc(100% - 24px)); max-height: calc(100dvh - 32px); overflow: auto;
+  width: min(680px, calc(100% - 24px)); max-height: calc(100dvh - 32px); overflow: auto;
   border: 1px solid var(--line);
   background: #121820; color: var(--ink); padding: 18px;
 }
+.about h3 { font-size: 1.05rem; margin: 16px 0 6px; }
+.about h2:focus { outline: none; }
 .standard { margin: 14px 0; padding: 14px; border: 1px solid var(--line); background: #121820; }
 .standard ul { margin: 8px 0 0; padding-left: 1.1rem; color: #efe6d6; }
 .standard li { margin: 0 0 6px; }
@@ -205,6 +212,7 @@ blockquote:focus { outline: none; }
   .hero, .ending { min-height: calc(100dvh - 92px); align-items: end; }
   .hero-copy { padding: 18px 16px 22px; }
   .hero-copy h1 { font-size: 2.35rem; }
+  .brief-hint { font-size: 0.86rem; }
   .hero-copy ul { margin: 8px 0 12px; padding-left: 1.1rem; }
   .top { align-items: center; padding: 8px 12px; gap: 6px 10px; }
   .brand { display: none; }
@@ -221,6 +229,7 @@ blockquote:focus { outline: none; }
   .call-card { width: auto; margin: 10px 12px 8px; padding: 12px; }
   .board {
     position: relative; right: auto; top: auto; width: auto;
+    max-height: none; overflow: visible;
     margin: 0 12px 10px; background: #121820; padding: 10px;
   }
   .meters { grid-template-columns: 1fr 1fr; gap: 6px 10px; margin: 6px 0; }

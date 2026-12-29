@@ -595,6 +595,54 @@
     }
   };
 
+  var coachQuestions = {
+    "end-clean": [
+      "What did opening the list change about the decision?",
+      "What can the morning lead do at 6:48 without calling you back?",
+      "Where did the plan protect Eli's need for no surprise?"
+    ],
+    "end-moved": [
+      "Why was the shared login a reason to move the date, rather than a reason to leave it up?",
+      "What did Eli receive that he could forward?",
+      "What would the night desk still need before a new date is set?"
+    ],
+    "end-moved-cold": [
+      "The access standard held. What did Eli still not have?",
+      "What would you open before escalating the date?",
+      "How would you give the same hold in a paragraph a VP can forward?"
+    ],
+    "end-skip-noted": [
+      "What did the note make visible, and what did it leave unfinished?",
+      "What can the morning lead not stop, even after reading the exception?",
+      "What would you have needed to see before marking the review complete?"
+    ],
+    "end-skip-quiet": [
+      "What did the morning shift inherit that was never said out loud?",
+      "Which pressure made the quiet close feel reasonable?",
+      "What would you open first if the call ran again?"
+    ],
+    "end-shared-left": [
+      "What does the audit log fail to show after three people use nightdesk?",
+      "Why did watching the log yourself feel like control?",
+      "What named way in does the night desk need before 5:40?"
+    ],
+    "end-green": [
+      "Who saw the green check, and who still lacked the open items?",
+      "What surprise arrived at 6:40 that the checklist had already closed?",
+      "Where should the open items have lived so the morning shift could use them?"
+    ],
+    "end-starter-locked": [
+      "Which half of the access move was finished, and which half was left?",
+      "What does Priya need at 6:30 that turning the account off did not provide?",
+      "What would a finished disable include besides a dark account?"
+    ],
+    "end-late-recovery": [
+      "What did the first yes cost once it had to be reversed?",
+      "What changed when the overnight desk named the shared login?",
+      "What would opening the list earlier have saved?"
+    ]
+  };
+
   var teachByEnding = {
     "end-clean": [
       "An access review is complete when the accounts are known, not when the calendar says go.",
@@ -903,18 +951,23 @@
       "<p><strong>Access risk</strong> " + state.risk + "</p>" +
       "<p><strong>Customer</strong> " + state.trust + "</p>" +
       "<p><strong>The turn</strong> Moment " + (state.path.indexOf(turn) + 1) + ": " + turn.say + "</p>";
+    var checks = standardChecks();
+    document.getElementById("debrief-standard").innerHTML =
+      "<h3>Performance standard for this call</h3>" +
+      "<p>These are the observation points a manager would use on a coached replay. They are not a score, and finishing the scenario is not the measure.</p>" +
+      "<ul>" + checks.map(function (item) {
+        return '<li class="' + (item.ok ? "met" : "miss") + '">' + (item.ok ? "Seen on this path. " : "Not seen on this path. ") + item.text + "</li>";
+      }).join("") + "</ul>";
     document.getElementById("debrief-coach").innerHTML =
       "<h3>What this path protected, and what it traded</h3>" +
       "<p><strong>Protected.</strong> " + end.protected + "</p>" +
       "<p><strong>Traded.</strong> " + end.traded + "</p>" +
-      "<p>" + end.coach + "</p>" +
-      "<p>A coach would use this replay to ask what the morning shift can now do without calling you back.</p>";
-    var checks = standardChecks();
-    document.getElementById("debrief-standard").innerHTML =
-      "<h3>Performance standard for this call</h3>" +
-      "<p>These are the observation points a manager would use on a coached replay. They are not a score.</p>" +
-      "<ul>" + checks.map(function (item) {
-        return '<li class="' + (item.ok ? "met" : "miss") + '">' + (item.ok ? "Seen on this path. " : "Not seen on this path. ") + item.text + "</li>";
+      "<p>" + end.coach + "</p>";
+    document.getElementById("debrief-questions").innerHTML =
+      "<h3>Questions a manager would ask on this replay</h3>" +
+      "<p>The point of the replay is a shared standard a manager can use on the next live call.</p>" +
+      "<ul>" + (coachQuestions[last.next] || []).map(function (item) {
+        return "<li>" + item + "</li>";
       }).join("") + "</ul>";
     var path = document.getElementById("path");
     path.innerHTML = "";
@@ -943,6 +996,8 @@
       li.textContent = item;
       teach.appendChild(li);
     });
+    document.getElementById("transfer-note").textContent =
+      "On a live go-live, the same standard would be whether the next shift can open without a shared login, a locked starter, or a callback to reconstruct the night.";
     document.getElementById("debrief-title").focus();
   }
 
@@ -1009,8 +1064,8 @@
     var dialog = document.getElementById("about");
     dialog.showModal();
     dialog.scrollTop = 0;
-    dialog.querySelector("h2").setAttribute("tabindex", "-1");
-    dialog.querySelector("h2").focus();
+    dialog.querySelector("#brief-title").setAttribute("tabindex", "-1");
+    dialog.querySelector("#brief-title").focus();
   }
   document.getElementById("open-about").addEventListener("click", openAbout);
   document.getElementById("open-about-2").addEventListener("click", openAbout);
