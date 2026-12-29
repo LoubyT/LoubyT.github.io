@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Training Desk · Weekly readiness</title>
+  <meta name="description" content="A concept training-operations desk. Fictional sample data for a fictional care organization. Built for the weekly staffing and coaching decision.">
+  <meta name="theme-color" content="#0e141b">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../../icons/favicon.ico" sizes="any">
+  <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#desk">Skip to the dashboard</a>
+  <header class="top">
+    <a class="back" href="../../index.html#station-2">Back to the board</a>
+    <p class="brand">Meridian Care · Training desk</p>
+    <div class="top-actions">
+      <button type="button" class="about-link" id="open-about">Design brief</button>
+      <p class="concept"><span class="concept-full">Concept sample · fictional data</span><span class="concept-short">Sample</span></p>
+    </div>
+  </header>
+
+  <main id="desk" class="wrap">
+    <section class="hero">
+      <p class="kicker">Week 12 briefing · sample quarter</p>
+      <h1 id="headline">35 of 72 can take a full assignment</h1>
+      <p class="lede" id="lede">37 people are not ready. West clinic is at 25% ready.</p>
+      <p class="ready-def">Ready means the course is complete, every certification is current, and a coach has signed the person off.</p>
+      <p class="ready-def">Open a number to see who is blocked, then use this week's moves.</p>
+    </section>
+
+    <p class="compare-caption" id="compare-caption" hidden>The cards still describe the current site, role, and cohort. The headline and people list follow the group you opened.</p>
+    <section class="metrics" id="metrics" aria-label="This week's decision metrics"></section>
+
+    <section class="card briefing" id="briefing" aria-labelledby="briefing-title">
+      <div class="card-head">
+        <h2 id="briefing-title">Weekly briefing</h2>
+        <p class="note">A compact summary for the Monday staffing conversation. Sample data, fictional names.</p>
+      </div>
+      <div id="briefing-body"></div>
+      <div class="briefing-actions">
+        <button type="button" class="btn" id="copy-briefing">Copy briefing</button>
+        <button type="button" class="btn" id="print-briefing">Print briefing</button>
+      </div>
+      <p class="note" id="briefing-status" hidden></p>
+    </section>
+
+    <div class="filter-dock" id="filter-dock">
+      <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filters">Filter the desk</button>
+      <form class="filters" id="filters">
+        <label>Site
+          <select id="f-site">
+            <option value="all">All sites</option>
+            <option value="east">East clinic</option>
+            <option value="west">West clinic</option>
+            <option value="mobile">Mobile team</option>
+          </select>
+        </label>
+        <label>Role
+          <select id="f-role">
+            <option value="all">All roles</option>
+            <option value="coord">Care coordinator</option>
+            <option value="nurse">Nurse educator</option>
+            <option value="desk">Front desk</option>
+            <option value="field">Field clinician</option>
+          </select>
+        </label>
+        <label>Cohort
+          <select id="f-cohort">
+            <option value="all">All cohorts</option>
+            <option value="sep">September start</option>
+            <option value="oct">October start</option>
+            <option value="nov">November start</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="f-status">
+            <option value="all">All statuses</option>
+            <option value="ready">Ready to work</option>
+            <option value="blocked">Not ready</option>
+            <option value="coaching">Waiting on coach</option>
+            <option value="gap">Certification gap</option>
+            <option value="overdue">Overdue recert</option>
+            <option value="due">Recert due in 21 days</option>
+          </select>
+        </label>
+        <button type="button" class="btn" id="clear-filters">Clear filters</button>
+      </form>
+    </div>
+    <div class="filter-status" id="filter-status">
+      <div class="chip-row" id="chip-row" hidden></div>
+      <p class="filter-note" id="filter-note" aria-live="polite">Showing the full sample.</p>
+      <div class="empty-banner" id="empty-banner" hidden></div>
+    </div>
+
+    <section class="charts">
+      <article class="card">
+        <div class="card-head">
+          <h2>Ready to work, last 12 weeks</h2>
+          <p class="note">Select a line or week to focus a cohort.</p>
+        </div>
+        <div id="chart-trend" class="chart" tabindex="0" role="application" aria-label="Ready to work by cohort over the last 12 weeks. Use arrow keys to inspect points, Enter to focus a cohort."></div>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <h2>Days to ready by cohort</h2>
+          <p class="note" id="cohort-note">Median days from start to coach sign-off, among people who are ready now. People still not ready are counted beside each bar.</p>
+        </div>
+        <div id="chart-cohort" class="chart" tabindex="0" role="application" aria-label="Median days to ready by cohort. Use arrow keys to move between cohorts, Enter to focus one."></div>
+      </article>
+    </section>
+
+    <section class="ops" aria-label="Sites and this week's first moves">
+      <article class="card">
+        <div class="card-head">
+          <h2>Ready by site</h2>
+          <p class="note">Select a site to focus the desk. Arrow keys move between sites.</p>
+        </div>
+        <div id="chart-site" class="chart-site"></div>
+      </article>
+      <article class="card" id="week-card">
+        <div class="card-head">
+          <h2>This week</h2>
+          <p class="note">Ranked by staffing impact. Each item names the owner, the target day, and what done looks like.</p>
+        </div>
+        <div id="week-actions"></div>
+      </article>
+    </section>
+
+    <section class="evidence-head" id="evidence">
+      <h2>Evidence for this week's plan</h2>
+      <p class="note">Coach load, recerts due, certification gaps, and the people behind the numbers. Open a name or a matrix cell to see who is blocked.</p>
+    </section>
+
+    <section class="split">
+      <article class="card">
+        <div class="card-head">
+          <h2>Coach capacity this week</h2>
+          <p class="note">Sample planning figures, not a live roster. A clinic check counts a person once if they need a device check, an overdue recert, or a recert due in 21 days.</p>
+        </div>
+        <div id="capacity"></div>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <h2>Recerts due in 21 days</h2>
+          <p class="note">People whose annual recert is still current and expires within three weeks. Open a name to see the rest of the record.</p>
+        </div>
+        <div id="expiring"></div>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Certification matrix</h2>
+        <p class="note">Share of the current comparison whose certification is current. Select a cell to open the people missing it. Arrow keys move across the matrix.</p>
+      </div>
+      <ul class="legend-inline" aria-label="Matrix colors">
+        <li><i class="swatch good"></i>85% or higher</li>
+        <li><i class="swatch watch"></i>70 to 84%</li>
+        <li><i class="swatch risk"></i>Below 70%</li>
+      </ul>
+      <div class="matrix-wrap desktop-only">
+        <table class="matrix" id="matrix"></table>
+      </div>
+      <div class="matrix-cards phone-only" id="matrix-cards"></div>
+    </section>
+
+    <section class="plan-split" id="plan">
+      <article class="card" id="people-card">
+        <div class="card-head">
+          <h2>People</h2>
+          <p class="note">People who are not ready are listed first. Open a person to see why.</p>
+        </div>
+        <label class="search">Find a person
+          <input id="people-search" type="search" placeholder="Name, site, coach, or role" autocomplete="off">
+        </label>
+        <div class="table-wrap desktop-only">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Site</th>
+                <th>Coach</th>
+                <th>Status</th>
+                <th>Why</th>
+                <th title="Days since start / role target">Days / target</th>
+              </tr>
+            </thead>
+            <tbody id="people"></tbody>
+          </table>
+        </div>
+        <div class="people-cards phone-only" id="people-cards" role="list"></div>
+      </article>
+    </section>
+  </main>
+
+  <dialog class="person" id="person" aria-labelledby="person-title">
+    <div class="drill-head">
+      <h2 id="person-title">Person</h2>
+      <button type="button" class="btn" id="close-person">Close</button>
+    </div>
+    <div id="person-body"></div>
+  </dialog>
+
+  <div class="tooltip" id="tooltip" hidden role="tooltip"></div>
+  <div class="sr-only" id="live" aria-live="polite"></div>
+
+  <dialog class="about" id="about" aria-labelledby="about-title">
+    <div class="drill-head">
+      <div>
+        <p class="kicker">Design brief</p>
+        <h2 id="about-title">Training Desk</h2>
+      </div>
+      <button type="button" class="btn" id="close-about">Close</button>
+    </div>
+    <h3>Problem</h3>
+    <p>A completion report can look healthy while clinic operations still cannot put people on a full assignment. The weekly question is who can work independently, what is blocking the rest, and where coach time should go. Without that picture, the briefing becomes a list of unfinished courses, and West clinic can sit at 25% ready while the quarter still looks busy.</p>
+    <h3>Audience</h3>
+    <p>The training lead preparing the weekly briefing, the site coaches who own sign-off, and the operations partners who need a staffing picture before they assign a full shift. The desk is built for that Monday conversation, when the question is what to do this week.</p>
+    <h3>Needs analysis this design assumes</h3>
+    <p>This concept sample assumes three sites, four roles, three onboarding cohorts, and one coach per site. Blocks have different causes: an unfinished course, a missing skill check, a lapsed recert, a recert about to expire, or a wait on coach sign-off. Those causes need different actions, so the desk separates them. A training manager would confirm those causes against the live roster before using this layout for the weekly briefing. This is an assumed picture for the sample. It is not a live needs study.</p>
+    <h3>Approach</h3>
+    <p>One readiness definition ties training to the handoff into independent work. Role targets differ, so days to ready are read against the role. The desk also shows coach load and recerts due in the next 21 days, because a weekly plan fails if the work exceeds the people who can clear it. Each move names an owner, a target day, and what done looks like. Charts keep the site and cohort comparison when a group is opened, so a filter cannot hide the rest of the staffing picture. The desk assumes the course and skill checks already exist. It does not redesign the learning path.</p>
+    <h3>How success would be measured</h3>
+    <p>Ready-to-work rate, people still not ready after the role target, median days to ready against that target, certification currency, recerts recovered before they lapse, and whether coach sign-off demand fits the week's capacity. A cleared gap would show up as people moving to ready, and as a weekly move closing on its target day. Opening the desk is not the measure. The sample does not report a live result.</p>
+    <h3>Tradeoff</h3>
+    <p>Operations needs people who can take a full assignment. Training keeps that assignment closed until certifications are current and a coach has signed the person off. The desk does not score course quality or patient outcomes. A fuller evaluation would add observed job performance after sign-off. Sample dates stay inside week 12 so the briefing can be read without inventing a live calendar. Meridian Care and every name on this desk are fictional. The numbers are sample data.</p>
+  </dialog>
+
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
