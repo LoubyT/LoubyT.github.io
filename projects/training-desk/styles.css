@@ -273,6 +273,7 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
   margin: -18px -18px 12px; padding: 14px 18px;
   background: var(--card); border-bottom: 1px solid var(--line);
 }
+.about h3 { margin: 14px 0 6px; font-size: 0.98rem; }
 .about p { margin: 0 0 12px; }
 .person::backdrop, .about::backdrop { background: rgba(0, 0, 0, 0.62); }
 .why {

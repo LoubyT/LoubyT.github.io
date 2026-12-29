@@ -277,7 +277,7 @@
       clock: function (s) {
         return s.eliIn ? "10:22 p.m." : "10:14 p.m.";
       },
-      beat: "A hole with a nicer name",
+      beat: "Mara asks if the review is finished",
       call: "Live · Northline Health",
       line: "If the shared login stays, the night desk can open. Priya still has no account. Are you marking the review complete, or are you leaving me a hole with a nicer name?",
       choices: [
