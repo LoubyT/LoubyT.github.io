@@ -782,7 +782,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .proof-row { grid-template-columns: 1.3fr 1fr; }
   .method-row { grid-template-columns: 1fr 1fr 1fr; }
   .work-preview { grid-template-columns: repeat(4, 1fr); }
-  .work-chip img { height: 92px; }
+  .work-chip img { height: 104px; }
   .receipt-grid { grid-template-columns: 1fr 1fr; }
 }
 
@@ -903,7 +903,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   #station-2 .title-tile p:last-child { margin-top: 4px; font-size: 0.88rem; }
   #station-2 .showcase-grid { gap: 8px; }
   #station-2 .showcase-card { gap: 3px; padding: 10px 10px 8px; }
-  #station-2 .thumb img { height: 96px; }
+  #station-2 .thumb img { height: 128px; }
   #station-2 .showcase-card strong { font-size: 1.02rem; }
   #station-2 .showcase-card .blurb,
   #station-2 .showcase-card .design { font-size: 0.82rem; line-height: 1.3; }
@@ -920,7 +920,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .cable-stage.is-parked .jack { top: 112px; }
   .dock.locked, .cable-stage.is-parked .dock { top: 184px; }
   .hint { display: none; }
-  .work-chip img { height: 70px; }
+  .work-chip img { height: 78px; }
   #station-3 .title-tile { margin-bottom: 6px; padding-top: 8px; padding-bottom: 8px; }
   #station-3 .choice { min-height: 82px; }
   #station-3 .cut-title { margin-bottom: 6px; }
@@ -929,7 +929,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   #station-3 .station-nav { margin-top: 6px; }
   #station-1 .title-tile p:last-child { display: none; }
   #station-2 .title-tile { margin-bottom: 6px; }
-  #station-2 .thumb img { height: 72px; }
+  #station-2 .thumb img { height: 92px; }
   #station-2 .showcase-card { padding: 8px 10px 7px; }
   #station-2 .station-nav { margin-top: 6px; }
 }
@@ -965,7 +965,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .proof-row { order: 2; }
   .work-strip { order: 3; margin-top: 2px; grid-column: 1 / -1; }
   .welcome-grid .id-tile, .welcome-note { order: 0; }
-  .work-chip img { height: 64px; }
+  .work-chip img { height: 78px; }
   .work-chip { padding: 6px; gap: 6px; }
   .work-chip strong { font-size: 0.86rem; }
   .proof-tile { min-height: 0; padding: 10px 11px 9px; }
