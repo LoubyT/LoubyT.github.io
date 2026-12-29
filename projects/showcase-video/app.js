@@ -70,6 +70,8 @@
       var video = document.createElement("video");
       video.controls = true;
       video.playsInline = true;
+      video.setAttribute("playsinline", "");
+      video.setAttribute("webkit-playsinline", "");
       video.preload = "metadata";
       video.setAttribute("preload", "metadata");
       if (item.poster) video.poster = item.poster;
