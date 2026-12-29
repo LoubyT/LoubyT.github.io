@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Training video · Showcase slot</title>
-  <meta name="description" content="Player page for one or two training videos. Concept sample slot on a portfolio.">
+  <title>Training videos · Showcase</title>
+  <meta name="description" content="Two short sample training films with posters, captions, and music credits.">
   <meta name="theme-color" content="#09090b">
   <meta name="robots" content="noindex">
   <link rel="icon" href="../../icons/favicon.ico" sizes="any">
@@ -17,15 +17,27 @@
   <a class="skip" href="#player">Skip to the player</a>
   <header class="top">
     <a class="back" href="../../index.html#station-5">Back to the board</a>
-    <p class="brand">Showcase · training video</p>
-    <p class="concept">Concept sample · slot reserved</p>
+    <p class="brand">Showcase · training videos</p>
+    <p class="concept">Sample work</p>
   </header>
   <main id="player" class="wrap">
-    <p class="kicker">One or two short pieces</p>
-    <h1>Training video</h1>
-    <p class="lede" id="lede">This page holds a poster, captions, and a short description for each video. The files land here when they are ready.</p>
+    <p class="kicker">Short training films</p>
+    <h1>Training videos</h1>
+    <p class="lede" id="lede">Two short sample films, with posters, captions, and a note on what to take away.</p>
     <div id="slots" class="slots"></div>
+    <p class="about-line"><button type="button" class="about-link" id="open-about">About this design</button></p>
   </main>
+  <dialog class="about" id="about">
+    <form method="dialog">
+      <p class="kicker">About this design</p>
+      <h2>Training videos</h2>
+      <p><strong>Audience.</strong> A visitor who wants to watch a short training or explainer piece without leaving the portfolio.</p>
+      <p><strong>Objective.</strong> Hold two sample films with a poster, captions on by default, a sentence about the takeaway, and the music credit beside the player.</p>
+      <p><strong>Design choices.</strong> Each film keeps its own poster and caption track. The required CC BY 4.0 music credit stays visible under the player, with the license link and a note that the track was trimmed and mixed under narration.</p>
+      <p>These films are sample work.</p>
+      <button class="about-close" value="close">Close</button>
+    </form>
+  </dialog>
   <script src="videos.js"></script>
   <script src="app.js" defer></script>
 </body>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Training Desk · Concept dashboard</title>
-  <meta name="description" content="A training operations dashboard with fictional sample data for a fictional fabrication company. Concept sample for a portfolio.">
+  <meta name="description" content="A training operations dashboard with fictional sample data for a fictional care organization. Concept sample for a portfolio.">
   <meta name="theme-color" content="#0e141b">
   <meta name="robots" content="noindex">
   <link rel="icon" href="../../icons/favicon.ico" sizes="any">
@@ -17,87 +17,137 @@
   <a class="skip" href="#desk">Skip to the dashboard</a>
   <header class="top">
     <a class="back" href="../../index.html#station-5">Back to the board</a>
-    <p class="brand">Northline Fabrication · Training desk</p>
-    <p class="concept">Concept sample · fictional data</p>
+    <p class="brand">Meridian Care · Training desk</p>
+    <div class="top-actions">
+      <button type="button" class="about-link" id="open-about">About this design</button>
+      <p class="concept">Concept sample · fictional data</p>
+    </div>
   </header>
 
   <main id="desk" class="wrap">
     <section class="hero">
       <p class="kicker">For the training lead · sample quarter</p>
-      <h1>Completion is not the story.</h1>
-      <p class="lede" id="pov">Time-to-solo and overdue recerts tell you whether people can do the job. Filter the board, then open a site.</p>
+      <h1>Ready to work is the story.</h1>
+      <p class="lede">Completion can look healthy while people are still waiting on a coach or a lapsed certification. Filter the board, open a cohort, then open a person.</p>
     </section>
 
     <form class="filters" id="filters">
       <label>Site
         <select id="f-site">
           <option value="all">All sites</option>
-          <option value="harbor">Harbor plant</option>
-          <option value="ridge">Ridge plant</option>
-          <option value="yard">Yard plant</option>
+          <option value="east">East clinic</option>
+          <option value="west">West clinic</option>
+          <option value="mobile">Mobile team</option>
         </select>
       </label>
       <label>Role
         <select id="f-role">
           <option value="all">All roles</option>
-          <option value="packer">Packer</option>
-          <option value="lead">Shift lead</option>
-          <option value="maint">Maintenance</option>
-          <option value="quality">Quality</option>
+          <option value="coord">Care coordinator</option>
+          <option value="nurse">Nurse educator</option>
+          <option value="desk">Front desk</option>
+          <option value="field">Field clinician</option>
         </select>
       </label>
-      <label>Window
-        <select id="f-window">
-          <option value="q">This quarter</option>
-          <option value="m">Last 30 days</option>
+      <label>Cohort
+        <select id="f-cohort">
+          <option value="all">All cohorts</option>
+          <option value="sep">September start</option>
+          <option value="oct">October start</option>
+          <option value="nov">November start</option>
         </select>
       </label>
+      <label>Status
+        <select id="f-status">
+          <option value="all">All statuses</option>
+          <option value="ready">Ready to work</option>
+          <option value="coaching">In coaching</option>
+          <option value="overdue">Overdue cert</option>
+        </select>
+      </label>
+      <button type="button" class="btn" id="clear-filters">Clear filters</button>
     </form>
 
+    <p class="filter-note" id="filter-note">Showing the full sample set.</p>
     <section class="kpis" id="kpis" aria-label="Key measures"></section>
 
     <section class="charts">
       <article class="card">
-        <h2>Days to solo vs. target</h2>
-        <p class="note">Target is 10 days for packers and quality, 14 for leads and maintenance.</p>
-        <div id="chart-solo" class="chart" role="img" aria-label="Bar chart of days to solo by site"></div>
+        <h2>Ready to work, last 12 weeks</h2>
+        <p class="note">Each line is a cohort. A line starts the week that cohort began. The value is the share who could take a full assignment without a coach.</p>
+        <div id="chart-trend" class="chart"></div>
       </article>
       <article class="card">
-        <h2>Overdue recerts</h2>
-        <p class="note">A finished course still leaves a hole if the recert lapsed.</p>
-        <div id="chart-recert" class="chart" role="img" aria-label="Bar chart of overdue recertifications"></div>
+        <h2>Days to ready by cohort</h2>
+        <p class="note">Median days from start to ready, among people who are ready now. Select a bar to open that cohort. The mark is the average role target in this view.</p>
+        <div id="chart-cohort" class="chart"></div>
       </article>
     </section>
 
     <section class="card">
-      <h2>Sites</h2>
-      <p class="note">Open a site to see the cohorts behind the average.</p>
-      <div class="sites" id="sites"></div>
+      <h2>Ready to work by site</h2>
+      <p class="note">Share of the filtered group who can take a full assignment. Select a bar to open that site.</p>
+      <div id="chart-site" class="chart chart-site"></div>
     </section>
 
-    <section class="card" id="drill" hidden>
-      <div class="drill-head">
-        <h2 id="drill-title">Site detail</h2>
-        <button type="button" class="btn" id="close-drill">Close detail</button>
-      </div>
-      <p id="drill-note" class="note"></p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Cohort</th>
-              <th>Role</th>
-              <th>Starts</th>
-              <th>Complete</th>
-              <th>Days to solo</th>
-              <th>Overdue recerts</th>
-            </tr>
-          </thead>
-          <tbody id="drill-body"></tbody>
-        </table>
+    <section class="card">
+      <h2>Certification matrix</h2>
+      <p class="note">Share of the filtered group whose certification is current. Select a cell to open the people who are missing it. Green is 85% or higher, gold is 70 to 84, coral is below 70.</p>
+      <p class="scroll-hint">Swipe sideways to see every certification.</p>
+      <div class="matrix-wrap">
+        <table class="matrix" id="matrix"></table>
       </div>
     </section>
+
+    <section class="split">
+      <article class="card">
+        <h2>Recommended actions</h2>
+        <div id="actions"></div>
+      </article>
+      <article class="card">
+        <h2>People</h2>
+        <p class="note">Select a row to open the person.</p>
+        <p class="scroll-hint">Swipe sideways to see status and days since start.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Site</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th title="Days since start">Days</th>
+              </tr>
+            </thead>
+            <tbody id="people"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+  <dialog class="person" id="person">
+    <div class="drill-head">
+      <h2 id="person-title">Person</h2>
+      <button type="button" class="btn" id="close-person">Close</button>
+    </div>
+    <div id="person-body"></div>
+  </dialog>
   </main>
+
+  <div class="tooltip" id="tooltip" hidden></div>
+
+  <dialog class="about" id="about">
+    <form method="dialog">
+      <p class="kicker">About this design</p>
+      <h2>Training Desk</h2>
+      <p><strong>Audience.</strong> A training lead who has to brief operations on who can work, not only who finished a course.</p>
+      <p><strong>Objective.</strong> Find the cohort or site where readiness is lagging, see which certification is the hole, and open the people behind the average.</p>
+      <p><strong>Design choices.</strong> The board leads with ready-to-work beside course completion, then trend, cohort time, site comparison, and a certification matrix. Filters and cell clicks cross-filter the same sample set. Recommended actions are generated from the current view, and a person opens in a drill-down with the weekly history.</p>
+      <p>Meridian Care and every name on this board are fictional. The numbers are sample data.</p>
+      <button class="btn" value="close">Close</button>
+    </form>
+  </dialog>
+
   <script src="data.js" defer></script>
   <script src="app.js" defer></script>
 </body>

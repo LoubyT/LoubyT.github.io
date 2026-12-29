@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Launch Call · Concept scenario</title>
+  <meta name="description" content="A branching customer-onboarding scenario set at a fictional software company. Concept sample for a portfolio.">
+  <meta name="theme-color" content="#0c1016">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../../icons/favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#stage">Skip to the scenario</a>
+  <header class="top">
+    <a class="back" href="../../index.html#station-5">Back to the board</a>
+    <p class="brand">Lumen Desk · Customer onboarding</p>
+    <div class="top-actions">
+      <button type="button" class="mute" id="mute" aria-pressed="true">Sound off</button>
+      <p class="concept">Concept sample · fictional company</p>
+    </div>
+  </header>
+
+  <main id="stage">
+    <section class="hero" id="intro">
+      <img class="hero-bg" src="art/office.webp" alt="A dusk office with city lights beyond the glass">
+      <div class="hero-copy">
+        <p class="kicker">Branching scenario · about 10 minutes</p>
+        <h1>The launch call</h1>
+        <p>You are the onboarding lead at Lumen Desk, a fictional software company. A customer's go-live is tomorrow morning. Their operations lead wants the access review marked complete while two contractor accounts are still dark.</p>
+        <ul>
+          <li>The clinic is scheduled to open at 7 a.m.</li>
+          <li>Two contractor accounts never signed in.</li>
+          <li>You decide what happens to the access review tonight.</li>
+        </ul>
+        <button type="button" class="btn primary" id="start">Join the call</button>
+        <button type="button" class="about-link" id="open-about">About this design</button>
+      </div>
+    </section>
+
+    <section class="play" id="play" hidden>
+      <div class="scene">
+        <img class="scene-bg" src="art/office.webp" alt="">
+        <div class="scene-shade"></div>
+        <div class="call-card">
+          <div class="call-meta">
+            <span id="call-label">Live · Northline Health</span>
+            <span id="beat-label">Moment 1</span>
+          </div>
+          <figure class="portrait">
+            <img id="portrait" src="art/mara.webp" alt="Mara Okonkwo">
+            <figcaption>
+              <strong id="speaker-name">Mara Okonkwo</strong>
+              <span id="speaker-role">Customer operations · Northline Health</span>
+            </figcaption>
+          </figure>
+          <blockquote id="speech" aria-live="polite"></blockquote>
+        </div>
+        <aside class="status" aria-label="Call conditions">
+          <p>Clock <b id="m-clock">tonight</b></p>
+          <p>Risk <b id="m-risk">open</b></p>
+          <p>Trust <b id="m-trust">thin</b></p>
+        </aside>
+        <aside class="roster" aria-label="Access list">
+          <p class="kicker">Access list</p>
+          <ul id="roster-list"></ul>
+        </aside>
+      </div>
+      <div class="dock">
+        <div class="choices" id="choices" role="group" aria-label="What you say"></div>
+        <div class="consequence" id="consequence" hidden>
+          <p class="kicker" id="cons-kicker">What happened</p>
+          <blockquote id="cons-react"></blockquote>
+          <p id="cons-text"></p>
+          <p class="cons-meters" id="cons-meters"></p>
+          <button type="button" class="btn primary" id="continue">Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ending" id="ending" hidden>
+      <img class="hero-bg" src="art/office.webp" alt="">
+      <div class="ending-copy">
+        <p class="kicker" id="end-kicker">How the night closed</p>
+        <h2 id="end-title"></h2>
+        <p id="end-lede"></p>
+        <button type="button" class="btn primary" id="to-debrief">Open the debrief</button>
+      </div>
+    </section>
+
+    <section class="debrief" id="debrief" hidden>
+      <div class="debrief-wrap">
+        <p class="kicker">Debrief</p>
+        <h2>Your path through the call</h2>
+        <p id="debrief-lede"></p>
+        <p class="kicker" id="debrief-meters"></p>
+        <ol class="path" id="path"></ol>
+        <div class="teach">
+          <h3>What this scenario is teaching</h3>
+          <ul>
+            <li>An access review is complete when the accounts are known, not when the calendar says go.</li>
+            <li>A shared or dark contractor login is a launch risk, even if the customer has shipped before.</li>
+            <li>Pressure from a VP is a reason to explain the hold, not a reason to skip it.</li>
+            <li>The next shift needs the decision, the open accounts, and the owner in writing.</li>
+          </ul>
+        </div>
+        <div class="end-row">
+          <button type="button" class="btn primary" id="replay">Run it again</button>
+          <button type="button" class="btn ghost" id="open-about-2">About this design</button>
+          <a class="btn ghost" href="../../index.html#station-5">Back to the board</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="about" id="about">
+    <form method="dialog">
+      <p class="kicker">About this design</p>
+      <h2>The Launch Call</h2>
+      <p><strong>Audience.</strong> New customer-onboarding specialists who already know the product and still freeze when a launch date is on the line.</p>
+      <p><strong>Objective.</strong> Practice holding an access-review standard, gathering the missing facts, and writing a handoff the next person can use.</p>
+        <p><strong>Design choices.</strong> Every option is written as something a specialist might actually say under pressure. The tempting lines protect the relationship or the clock. Later scenes change with earlier decisions, the meters move when you choose, and the debrief replays the path instead of scoring a quiz.</p>
+      <p>Lumen Desk and Northline Health are fictional. This is concept sample work.</p>
+      <button class="btn primary" value="close">Close</button>
+    </form>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

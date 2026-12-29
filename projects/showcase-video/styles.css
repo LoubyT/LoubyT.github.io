@@ -21,26 +21,42 @@ body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-
   padding: 14px 16px; border-bottom: 1px solid var(--line);
 }
 .back { color: var(--gold); font-weight: 700; text-decoration: none; }
-.brand, .concept, .kicker {
+.brand, .concept, .kicker, .slot-meta {
   margin: 0; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute);
 }
-.concept { color: var(--gold); }
-.wrap { max-width: 880px; margin: 0 auto; padding: 22px 16px 48px; }
+.concept, .slot-meta { color: var(--gold); }
+.wrap { max-width: 920px; margin: 0 auto; padding: 22px 16px 48px; }
 h1, h2 { font-family: var(--display); margin: 8px 0 10px; }
 h1 { font-size: clamp(2rem, 6vw, 3.2rem); }
+h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
 .lede { color: #ddd6c8; }
 .slots { display: grid; gap: 22px; margin-top: 18px; }
-.slot { border: 1px solid var(--line); background: #121216; padding: 12px; }
+.slot { border: 1px solid var(--line); background: #121216; padding: 14px; }
 .frame {
   position: relative; background: #000; aspect-ratio: 16 / 9;
   display: grid; place-items: center; overflow: hidden;
 }
-.frame video, .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.reserved {
-  text-align: center; padding: 24px; color: var(--mute);
+.frame video, .frame img { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+.desc { margin: 12px 0 0; color: #ddd6c8; }
+.credits {
+  margin-top: 12px; padding: 12px 12px 4px;
+  border-top: 1px solid var(--line); color: #ddd6c8; font-size: 0.95rem;
 }
-.reserved strong { display: block; color: var(--ink); font-size: 1.2rem; margin-bottom: 6px; }
-.desc { margin: 10px 0 0; color: #ddd6c8; }
+.credits p { margin: 0 0 8px; }
+.credits a { color: var(--gold); }
+.about-line { margin-top: 18px; }
+.about-link, .about-close {
+  background: transparent; border: 0; color: var(--gold); font: inherit; font-weight: 700; cursor: pointer;
+}
+.about {
+  width: min(560px, calc(100% - 24px)); border: 1px solid var(--line);
+  background: #121216; color: var(--ink); padding: 18px;
+}
+.about::backdrop { background: rgba(0,0,0,0.62); }
+@media (max-width: 640px) {
+  .slot { padding: 10px; }
+  .credits { font-size: 0.9rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
