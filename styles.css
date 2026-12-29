@@ -190,7 +190,6 @@ a { color: var(--soft); }
   color: var(--mute);
 }
 .eyebrow { display: block; margin-bottom: 6px; color: var(--soft); }
-.eyebrow-short { display: none; }
 
 h1, h2, h3 { letter-spacing: -0.03em; line-height: 1.08; }
 h1 { font-size: clamp(1.5rem, 6vw, 2.5rem); }
@@ -208,8 +207,8 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   grid-template-columns: minmax(118px, 38%) 1fr;
   align-items: start;
 }
-.welcome-title, .proof-row, .work-strip { grid-column: 1 / -1; }
-.welcome-note { align-self: start; }
+.welcome-title, .work-strip { grid-column: 1 / -1; }
+.welcome-note { align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
 .welcome-note small {
   display: block;
   margin-top: 8px;
@@ -250,6 +249,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
 }
 
 .welcome-title { transform: none; }
+.welcome-title .proof-row { margin-top: 14px; }
 .welcome-grid .id-tile { align-self: stretch; }
 
 .proof-row {
@@ -876,18 +876,23 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
     padding: 6px 24px 16px;
   }
   .welcome-grid {
-    grid-template-columns: 210px minmax(0, 1fr);
+    grid-template-columns: 228px minmax(0, 1fr);
     grid-template-areas:
       "photo title"
-      "proof proof"
       "work work";
     align-items: stretch;
     gap: 12px;
   }
-  .welcome-grid .id-tile { grid-area: photo; width: 210px; align-self: start; }
+  .welcome-grid .id-tile { grid-area: photo; width: 228px; align-self: start; }
   .welcome-note { display: none; }
-  .welcome-title { grid-area: title; display: flex; flex-direction: column; justify-content: center; }
-  .welcome-grid .proof-row { grid-area: proof; }
+  .welcome-title {
+    grid-area: title;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100%;
+  }
+  .welcome-title .proof-row { margin-top: auto; padding-top: 14px; }
   .work-strip { grid-area: work; }
   .choice-grid, .outcome-notes, .cut-layout, .showcase-grid, .contact-foot {
     grid-template-columns: 1fr 1fr;
@@ -981,8 +986,9 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   #station-4 .cable-actions { margin-top: 4px; }
   .hint, .sample-note { display: none; }
   .work-chip img { height: 64px; }
-  .welcome-grid .id-tile { width: 184px; }
+  .welcome-grid .id-tile { width: 196px; align-self: start; }
   .welcome-title h1 { font-size: 2.1rem; }
+  .welcome-title .proof-row { padding-top: 10px; }
   #station-3 .title-tile { margin-bottom: 6px; padding-top: 8px; padding-bottom: 8px; }
   #station-3 .title-tile p:last-child { display: none; }
   #station-3 .choice { min-height: 68px; }
@@ -1038,13 +1044,11 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .top-actions .btn-skip { padding: 8px 9px; letter-spacing: 0.04em; }
   .skip-long { display: none; }
   .skip-short { display: inline; }
-  .eyebrow-full { display: none; }
-  .eyebrow-short { display: inline; }
   .welcome-grid { gap: 7px; }
   .welcome-grid .id-tile { transform: rotate(-0.8deg); padding: 5px; }
   .welcome-grid .id-tile img { aspect-ratio: 1 / 1; object-fit: cover; object-position: top center; max-height: 118px; }
   .welcome-grid .id-tile .cap { margin-top: 4px; }
-  .welcome-note { padding: 8px 10px 8px; }
+  .welcome-note { padding: 8px 10px 8px; align-self: stretch; }
   .welcome-note p { font-size: 0.88rem; line-height: 1.28; }
   .welcome-note small { margin-top: 6px; font-size: 0.78rem; }
   .welcome-title { padding: 9px 10px 8px; margin-bottom: 0; }
@@ -1055,9 +1059,9 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .welcome-title .btn-row a.btn-ghost { display: none; }
   .proof-row { gap: 7px; grid-template-columns: 1fr 1fr; }
   .welcome-title { order: 1; }
-  .proof-row { order: 2; }
   .work-strip { order: 3; margin-top: 0; grid-column: 1 / -1; }
   .welcome-grid .id-tile, .welcome-note { order: 0; }
+  .welcome-title .proof-row { order: 0; margin-top: 10px; }
   .work-strip-head { margin-bottom: 6px; }
   .work-preview { grid-template-columns: 1fr; gap: 6px; }
   .work-chip {
