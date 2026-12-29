@@ -1008,29 +1008,39 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .top-actions .btn-skip { padding: 8px 9px; letter-spacing: 0.04em; }
   .skip-long { display: none; }
   .skip-short { display: inline; }
-  .welcome-grid { gap: 8px; }
-  .welcome-grid .id-tile { transform: rotate(-0.8deg); padding: 6px; }
-  .welcome-grid .id-tile img { aspect-ratio: 1 / 1; object-fit: cover; object-position: top center; }
-  .welcome-note { padding: 10px 11px 9px; }
-  .welcome-note p { font-size: 0.92rem; line-height: 1.3; }
-  .welcome-title { padding: 10px 11px 9px; margin-bottom: 0; }
-  .welcome-title h1 { font-size: 1.38rem; }
-  .welcome-title p:last-of-type { margin-top: 6px; font-size: 0.9rem; line-height: 1.4; }
-  .welcome-title .btn-row { margin-top: 8px; }
-  .welcome-title .btn-row .btn { flex: 1 1 calc(50% - 8px); }
+  .welcome-grid { gap: 7px; }
+  .welcome-grid .id-tile { transform: rotate(-0.8deg); padding: 5px; }
+  .welcome-grid .id-tile img { aspect-ratio: 1 / 1; object-fit: cover; object-position: top center; max-height: 118px; }
+  .welcome-grid .id-tile .cap { margin-top: 4px; }
+  .welcome-note { padding: 8px 10px 8px; }
+  .welcome-note p { font-size: 0.88rem; line-height: 1.28; }
+  .welcome-note small { margin-top: 6px; font-size: 0.78rem; }
+  .welcome-title { padding: 9px 10px 8px; margin-bottom: 0; }
+  .welcome-title h1 { font-size: 1.32rem; }
+  .welcome-title p:last-of-type { margin-top: 5px; font-size: 0.86rem; line-height: 1.35; }
+  .welcome-title .btn-row { margin-top: 7px; }
+  .welcome-title .btn-row .btn { flex: 1 1 calc(50% - 8px); min-height: 42px; }
   .welcome-title .btn-row a.btn-ghost { display: none; }
-  .proof-row { gap: 8px; grid-template-columns: 1fr 1fr; }
+  .proof-row { gap: 7px; grid-template-columns: 1fr 1fr; }
   .welcome-title { order: 1; }
   .proof-row { order: 2; }
-  .work-strip { order: 3; margin-top: 2px; grid-column: 1 / -1; }
+  .work-strip { order: 3; margin-top: 0; grid-column: 1 / -1; }
   .welcome-grid .id-tile, .welcome-note { order: 0; }
-  .work-chip img { height: 78px; }
-  .work-chip { padding: 6px; gap: 6px; }
-  .work-chip strong { font-size: 0.86rem; }
-  .proof-tile { min-height: 0; padding: 10px 11px 9px; }
-  .proof-tile strong { font-size: 1.28rem; margin: 4px 0 2px; }
-  .lead-tile strong { font-size: 1.28rem; line-height: 1.15; }
-  .proof-tile span { font-size: 0.8rem; }
+  .work-strip-head { margin-bottom: 6px; }
+  .work-preview { grid-template-columns: 1fr; gap: 6px; }
+  .work-chip {
+    grid-template-columns: 92px 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 6px;
+  }
+  .work-chip img { height: 52px; }
+  .work-chip span { min-width: 0; }
+  .work-chip strong { font-size: 0.9rem; }
+  .proof-tile { min-height: 0; padding: 8px 10px 8px; }
+  .proof-tile strong { font-size: 1.22rem; margin: 3px 0 2px; }
+  .lead-tile strong { font-size: 1.22rem; line-height: 1.15; }
+  .proof-tile span { font-size: 0.76rem; line-height: 1.28; }
   .sample-note { margin-top: 6px; font-size: 10px; }
   .choice { min-height: 0; padding: 10px 11px; }
   .choice .d { font-size: 0.88rem; }
