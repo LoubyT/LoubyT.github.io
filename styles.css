@@ -557,7 +557,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
 .result-tile p, #cable-result p, #kept p { color: #e7e1f6; }
 .cable-actions { margin-top: 0; }
 
-.wf { display: grid; gap: 6px; }
+.wf { display: grid; gap: 6px; overflow: hidden; }
 .wf .row {
   display: grid;
   grid-template-columns: 28px 1fr auto;
@@ -582,7 +582,6 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
 .wf .row.cut {
   opacity: 0.72;
   text-decoration: line-through;
-  transform: translateX(10px);
   color: #d8d2c6;
 }
 .wf .row.cut .badge { color: #efeaff; }
@@ -936,4 +935,8 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .mission-shot { width: min(132px, 38%); }
   .hint { display: none; }
   #station-4 .title-tile p:last-child { font-size: 0.9rem; }
+  #contact .title-tile { margin-bottom: 8px; padding: 10px 11px; }
+  #contact .title-tile h2 { font-size: 1.35rem; }
+  #contact .title-tile p:last-child { font-size: 0.9rem; }
+  .noteform textarea { min-height: 72px; }
 }
