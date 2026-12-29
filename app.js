@@ -143,7 +143,7 @@
     var bar = choice === "slides"
       ? "The bar: polish matters, and people still have to do the job."
       : "The bar: people who can do the job tomorrow.";
-    el.textContent = bar + " SpaceX now. At EA I led a team of trainers in studios around the world.";
+    el.textContent = bar + " SpaceX now. At EA I led 12 trainers across 5 studios worldwide.";
   }
 
   function stagePoint(el, ax, ay) {
