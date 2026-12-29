@@ -1024,8 +1024,9 @@
 
   function setScene(name) {
     var src = scenes[name] || scenes.dusk;
-    document.getElementById("scene").style.backgroundImage =
-      "linear-gradient(90deg, rgba(8,10,14,0.22), rgba(8,10,14,0.52)), url('" + src + "')";
+    var image = "linear-gradient(90deg, rgba(8,10,14,0.22), rgba(8,10,14,0.52)), url('" + src + "')";
+    document.getElementById("scene").style.backgroundImage = image;
+    document.getElementById("play").style.backgroundImage = image;
   }
 
   function showNode(id) {
