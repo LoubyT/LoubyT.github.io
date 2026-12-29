@@ -80,6 +80,7 @@ body {
 }
 .note { margin: 0; color: var(--mute); font-size: 0.86rem; letter-spacing: 0; text-transform: none; }
 .concept { color: var(--gold); }
+.concept-short { display: none; }
 .top-actions { display: flex; gap: 12px; align-items: center; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 16px 16px 56px; }
 h1, h2, h3 { margin: 4px 0 6px; line-height: 1.15; }
@@ -303,7 +304,9 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
   }
   .brand { display: none; }
   .top-actions { width: auto; max-width: 100%; margin-left: auto; justify-content: flex-end; align-items: center; flex-wrap: nowrap; }
-  .concept { text-align: right; max-width: 100%; line-height: 1.2; font-size: 0.68rem; white-space: normal; }
+  .concept { text-align: right; max-width: 100%; line-height: 1.2; font-size: 0.68rem; white-space: nowrap; }
+  .concept-full { display: none; }
+  .concept-short { display: inline; }
   .wrap { padding: 12px 12px 40px; }
   h1 { font-size: 1.45rem; }
   .lede { font-size: 0.95rem; }
