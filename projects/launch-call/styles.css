@@ -56,6 +56,11 @@ img { max-width: 100%; display: block; }
 }
 .about-link { border: 0; color: var(--gold); padding-left: 0; }
 .brief-hint { margin: 10px 0 0; max-width: 34rem; color: var(--mute); font-size: 0.92rem; }
+.hero-copy .about-link { margin-right: 12px; }
+.sample-banner {
+  margin: 0 0 12px; padding: 10px 12px;
+  border: 1px solid rgba(224, 181, 106, 0.4); background: #121820; color: #efe6d6;
+}
 .hero, .ending { position: relative; min-height: calc(100dvh - 58px); display: grid; align-items: end; overflow: hidden; }
 .hero-bg {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
@@ -276,6 +281,7 @@ blockquote:focus { outline: none; }
   .end-standard li { padding: 7px 8px; font-size: 0.84rem; }
   .hero-copy h1 { font-size: 2.35rem; }
   .brief-hint { font-size: 0.86rem; }
+  .hero-copy .about-link { display: inline-block; margin: 4px 12px 0 0; }
   .hero-copy ul { margin: 8px 0 12px; padding-left: 1.1rem; }
   .top { align-items: center; padding: 8px 12px; gap: 6px 10px; flex-wrap: nowrap; }
   .brand { display: none; }

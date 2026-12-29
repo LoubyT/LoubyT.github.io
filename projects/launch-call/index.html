@@ -34,7 +34,8 @@
         <p>Northline Health opens a clinic at 7:00 a.m. Mara wants the access review marked complete tonight. Two contractor accounts never signed in, and you have not seen the list. What you decide on this call is what the morning shift inherits.</p>
         <button type="button" class="btn primary" id="start">Join the call</button>
         <button type="button" class="about-link" id="open-about">Design brief</button>
-        <p class="brief-hint">The brief covers the performance problem, the audience, and how a manager would measure success.</p>
+        <button type="button" class="about-link" id="sample-debrief">See a sample debrief</button>
+        <p class="brief-hint">The sample debrief shows one clean path and the coaching notes. Join the call to make your own decisions.</p>
       </div>
     </section>
 
@@ -99,8 +100,9 @@
 
     <section class="debrief" id="debrief" hidden>
       <div class="debrief-wrap">
-        <p class="kicker">Debrief</p>
+        <p class="kicker" id="debrief-kicker">Debrief</p>
         <h2 tabindex="-1" id="debrief-title">Your path through the call</h2>
+        <p class="sample-banner" id="sample-banner" hidden>This is a sample debrief from one clean path. It is here so a reviewer can see the coaching notes without playing the call. Join the call to make your own decisions.</p>
         <p id="debrief-lede"></p>
         <div class="readout" id="debrief-readout"></div>
         <div class="standard" id="debrief-standard"></div>
@@ -116,6 +118,7 @@
         </div>
         <div class="end-row">
           <button type="button" class="btn primary" id="replay">Run it again</button>
+          <button type="button" class="btn ghost" id="join-from-sample" hidden>Join the call</button>
           <button type="button" class="btn ghost" id="open-about-2">Design brief</button>
           <a class="btn ghost" href="../../index.html#station-2">Back to the board</a>
         </div>
