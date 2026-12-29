@@ -507,6 +507,7 @@
       var site = siteById(bar.getAttribute("data-site"));
       var subset = compare.filter(function (p) { return p.site === site.id; });
       var ready = subset.filter(function (p) { return p.status === "ready"; }).length;
+      bar.setAttribute("aria-label", site.name + (subset.length ? ", " + pct(ready, subset.length) + "% ready, " + ready + " of " + subset.length : ", no people") + ". Coach: " + site.coach);
       var html = tipHtml(site.name, subset.length ? pct(ready, subset.length) + "% ready, " + ready + " of " + subset.length + ". Coach: " + site.coach + ". Select to focus this site." : "No people in this comparison.");
       bar.addEventListener("mousemove", function (e) { showTip(e, html); });
       bar.addEventListener("mouseleave", hideTip);
@@ -525,7 +526,7 @@
     var missing = subset.length - current;
     var share = pct(current, subset.length);
     var tone = share >= 85 ? "good" : share >= 70 ? "watch" : "risk";
-    return '<button type="button" class="cell ' + tone + (selected ? " is-selected" : "") + '" data-skill="' + skill.id + '" data-role="' + role.id + '">' +
+    return '<button type="button" class="cell ' + tone + (selected ? " is-selected" : "") + '" data-skill="' + skill.id + '" data-role="' + role.id + '" aria-label="' + role.name + ", " + skill.name + ", " + share + "% current, " + missing + " missing of " + subset.length + '">' +
       share + "%<small>" + missing + " missing · n=" + subset.length + "</small></button>";
   }
 
@@ -571,7 +572,7 @@
           var missing = subset.length - current;
           var share = pct(current, subset.length);
           var tone = share >= 85 ? "good" : share >= 70 ? "watch" : "risk";
-          cards += '<button type="button" class="skill-pill ' + tone + (selected ? " is-selected" : "") + '" data-skill="' + skill.id + '" data-role="' + role.id + '">' +
+          cards += '<button type="button" class="skill-pill ' + tone + (selected ? " is-selected" : "") + '" data-skill="' + skill.id + '" data-role="' + role.id + '" aria-label="' + role.name + ", " + skill.name + ", " + share + "% current, " + missing + " missing of " + subset.length + '">' +
             skill.name + "<small>" + share + "% · " + missing + " missing · n=" + subset.length + "</small></button>";
         }
       });
@@ -678,6 +679,11 @@
     return '<button type="button" class="action' + active + '" data-jump="' + item.id + '"><strong><span class="rank">' + (index + 1) + "</span>" + item.title + "</strong><span>" + item.text + "</span><small>" + item.meta + "</small></button>";
   }
 
+  function withTarget(item, day) {
+    item.meta = "Target: " + day + ", week 12. " + item.meta;
+    return item;
+  }
+
   function buildActions(rows) {
     var compare = compareRows();
     var source = groupActive() ? rows : compare;
@@ -689,14 +695,14 @@
     var courseOpen = source.filter(function (p) { return !p.courseComplete; });
     var items = [];
     if (overdue.length) {
-      items.push({
+      items.push(withTarget({
         id: "overdue",
         score: 100 + overdue.length,
         title: "Recover overdue recerts",
         text: plural(overdue.length, "person", "people") + " cannot take a full assignment until the annual recert is current.",
         meta: "Owner: site coaches. Done when the overdue recert count is back to zero.",
         active: filters.status === "overdue"
-      });
+      }, "Wednesday"));
     }
     if (deviceHole.length) {
       var site = holeSite(source, "device");
@@ -707,14 +713,14 @@
           : " " + site.missing + " of them are at " + site.name + ".";
       }
       var deviceOwner = filters.site !== "all" ? siteById(filters.site).coach : (site && site.missing ? siteById(site.id).coach : "site coaches");
-      items.push({
+      items.push(withTarget({
         id: "device",
         score: 80 + deviceHole.length,
         title: "Run a device-check clinic",
         text: plural(deviceHole.length, "person", "people") + (deviceHole.length === 1 ? " is" : " are") + " missing a current device check." + siteNote,
         meta: "Owner: " + deviceOwner + ". Done when every device check in this group is current.",
         active: filters.skill === "device"
-      });
+      }, "Thursday"));
     }
     if (waiting.length) {
       var over = data.sites.filter(function (site) {
@@ -723,14 +729,14 @@
         return load > site.signoffSlots;
       });
       var capNote = over.length ? " " + over.map(function (s) { return s.coach; }).join(" and ") + " " + (over.length === 1 ? "is" : "are") + " over this week's sign-off slots." : "";
-      items.push({
+      items.push(withTarget({
         id: "coaching",
         score: 70 + waiting.length,
         title: "Book observed sign-off shifts",
         text: plural(waiting.length, "person has", "people have") + " current certifications and still need a coach sign-off." + capNote,
         meta: "Owner: site coaches. Done when those people have a coach sign-off and can take a full assignment.",
         active: filters.status === "coaching"
-      });
+      }, "Friday"));
     }
     if (due.length) {
       var dueReady = due.filter(function (p) { return p.status === "ready"; }).length;
@@ -739,48 +745,48 @@
       if (!dueNot) dueText = plural(due.length, "person", "people") + " can work today and will lose that clearance if the annual recert lapses.";
       else if (!dueReady) dueText = plural(due.length, "person", "people") + " already cannot take a full assignment, and the annual recert is due within 21 days.";
       else dueText = dueReady + " can work today. " + dueNot + " already cannot. All " + due.length + " need the annual recert booked within 21 days.";
-      items.push({
+      items.push(withTarget({
         id: "due",
         score: 60 + due.length,
         title: "Schedule recerts due in 21 days",
         text: dueText,
         meta: "Owner: training lead with site coaches. Done when every recert due in 21 days has a booked date.",
         active: filters.status === "due"
-      });
+      }, "Friday"));
     }
     if (docsHole.length) {
-      items.push({
+      items.push(withTarget({
         id: "docs",
         score: 50 + docsHole.length,
         title: "Clear documentation checks",
         text: plural(docsHole.length, "person", "people") + (docsHole.length === 1 ? " still needs" : " still need") + " a current documentation check.",
         meta: "Owner: site coaches. Done when every documentation check in this group is current.",
         active: filters.skill === "docs"
-      });
+      }, "Friday"));
     }
     if (courseOpen.length) {
-      items.push({
+      items.push(withTarget({
         id: "course",
         score: 40 + courseOpen.length,
         title: "Finish open courses",
         text: plural(courseOpen.length, "person has", "people have") + " not finished the core course.",
         meta: "Owner: site coaches. Done when every person in this view has finished the core course.",
         active: false
-      });
+      }, "Friday"));
     }
     if (filters.site === "all" && !groupActive()) {
       var west = compare.filter(function (p) { return p.site === "west"; });
       if (west.length) {
         var westReady = west.filter(function (p) { return p.status === "ready"; }).length;
         if (pct(westReady, west.length) <= 35) {
-          items.push({
+          items.push(withTarget({
             id: "west",
             score: 120,
             title: "Brief West clinic first",
             text: "West clinic is at " + pct(westReady, west.length) + "% ready. Device check and recert are the two largest gaps.",
             meta: "Owner: Owen Blake with the West operations partner. Done when the West ready-to-work rate moves up after the clinic and recert recovery.",
             active: false
-          });
+          }, "Monday"));
         }
       }
     }
@@ -792,7 +798,7 @@
       return waitingCount > site.signoffSlots || clinicCount > site.clinicSlots;
     });
     if (overloaded.length && !groupActive()) {
-      items.push({
+      items.push(withTarget({
         id: "capacity",
         score: 115,
         title: "Rebalance coach load this week",
@@ -807,7 +813,7 @@
         }).join(". ") + ".",
         meta: "Owner: training lead. Done when this week's clinic and sign-off demand fits the available slots, or the extra work moves to another coach.",
         active: false
-      });
+      }, "Tuesday"));
     }
     items.sort(function (a, b) { return b.score - a.score; });
     return items;
@@ -876,6 +882,122 @@
       card.classList.remove("is-collapsed");
     }
     bindJumps(week);
+  }
+
+  function capacityLines() {
+    var compare = compareRows({ site: true });
+    return data.sites.map(function (site) {
+      if (filters.site !== "all" && filters.site !== site.id) return null;
+      var subset = compare.filter(function (p) { return p.site === site.id; });
+      var waiting = subset.filter(waitingCoach).length;
+      var clinic = subset.filter(function (p) { return !p.certs.device || !p.certs.recert || dueSoon(p); }).length;
+      var over = waiting > site.signoffSlots || clinic > site.clinicSlots;
+      return {
+        coach: site.coach,
+        site: site.name,
+        over: over,
+        text: site.coach + ", " + site.name + ": " + (over ? "over this week's capacity" : "within this week's capacity") +
+          ". Sign-off shifts " + waiting + " of " + site.signoffSlots + ". Clinic checks " + clinic + " of " + site.clinicSlots + "."
+      };
+    }).filter(Boolean);
+  }
+
+  function briefingModel(rows) {
+    var ready = rows.filter(function (p) { return p.status === "ready"; }).length;
+    var blocked = rows.length - ready;
+    var overdue = rows.filter(function (p) { return p.status === "overdue"; }).length;
+    var due = rows.filter(dueSoon).length;
+    var moves = buildActions(rows).slice(0, 4);
+    var capacity = capacityLines();
+    var scope = groupActive() || filters.site !== "all" || filters.role !== "all" || filters.cohort !== "all" || filters.status !== "all" || filters.skill
+      ? "Current view"
+      : "Full sample";
+    return {
+      scope: scope,
+      headline: rows.length ? ready + " of " + rows.length + " can take a full assignment." : "No one matches the current filters.",
+      detail: rows.length
+        ? blocked + (blocked === 1 ? " person is" : " people are") + " not ready. " + overdue + " overdue recert" + (overdue === 1 ? "" : "s") + ". " + due + " recert" + (due === 1 ? "" : "s") + " due in 21 days."
+        : "Clear a filter to restore the weekly picture.",
+      moves: moves,
+      capacity: capacity
+    };
+  }
+
+  function briefingText(model) {
+    var lines = [
+      "Meridian Care · Week 12 briefing · sample data",
+      model.scope + ". " + model.headline,
+      model.detail,
+      "Ready means the course is complete, every certification is current, and a coach has signed the person off.",
+      "",
+      "This week"
+    ];
+    if (!model.moves.length) lines.push("Everyone in this view can take a full assignment. Keep the weekly check on recerts and coach sign-off.");
+    model.moves.forEach(function (item, i) {
+      lines.push((i + 1) + ". " + item.title + ". " + item.text + " " + item.meta);
+    });
+    lines.push("", "Coach capacity");
+    model.capacity.forEach(function (item) { lines.push(item.text); });
+    lines.push("", "Fictional sample. These figures are not a live result.");
+    return lines.join("\n");
+  }
+
+  function renderBriefing(rows) {
+    var host = document.getElementById("briefing-body");
+    var model = briefingModel(rows);
+    host._text = briefingText(model);
+    var moves = model.moves.length
+      ? "<ol class=\"briefing-list\">" + model.moves.map(function (item) {
+          var target = (item.meta.match(/Target: [^.]+\./) || [""])[0];
+          var owner = (item.meta.match(/Owner: [^.]+\./) || [""])[0];
+          return "<li><strong>" + item.title + ".</strong> " + target + " " + owner + "</li>";
+        }).join("") + "</ol>"
+      : "<p>Everyone in this view can take a full assignment. Keep the weekly check on recerts and coach sign-off.</p>";
+    host.innerHTML =
+      "<p><strong>" + model.headline + "</strong> " + model.detail + "</p>" +
+      "<p class=\"note\">" + model.scope + " · sample data</p>" +
+      "<div class=\"briefing-block\"><h3>This week</h3>" + moves + "</div>" +
+      "<div class=\"briefing-block\"><h3>Coach capacity</h3><ul class=\"briefing-list\">" +
+      model.capacity.map(function (item) {
+        return "<li>" + item.coach + ", " + item.site + ": " + (item.over ? "over this week's capacity" : "within this week's capacity") + ".</li>";
+      }).join("") + "</ul></div>";
+  }
+
+  function setBriefingStatus(text) {
+    var status = document.getElementById("briefing-status");
+    status.hidden = false;
+    status.textContent = text;
+    announce(text);
+  }
+
+  function copyBriefing() {
+    var text = document.getElementById("briefing-body")._text || "";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        setBriefingStatus("Briefing copied.");
+      }).catch(function () {
+        fallbackCopy(text);
+      });
+      return;
+    }
+    fallbackCopy(text);
+  }
+
+  function fallbackCopy(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    try {
+      document.execCommand("copy");
+      setBriefingStatus("Briefing copied.");
+    } catch (e) {
+      setBriefingStatus("Copy failed. Select the briefing text and copy it.");
+    }
+    document.body.removeChild(area);
   }
 
   function renderCapacity() {
@@ -996,6 +1118,7 @@
       toggle.textContent = bits.length ? "Filter the desk · " + bits.length + " on" : "Filter the desk";
     }
     renderMetrics(!rows.length ? [] : (groupActive() ? compareRows() : rows));
+    renderBriefing(rows);
     renderChips();
     renderSites();
     renderActions(rows);
@@ -1062,6 +1185,77 @@
   });
   document.getElementById("chart-cohort").addEventListener("blur", hideTip);
 
+  function focusItem(items, index) {
+    if (!items.length) return;
+    var next = Math.max(0, Math.min(items.length - 1, index));
+    items[next].focus();
+  }
+
+  function onLinearKeys(host, selector) {
+    host.addEventListener("keydown", function (e) {
+      var items = Array.prototype.slice.call(host.querySelectorAll(selector));
+      var index = items.indexOf(document.activeElement);
+      if (index < 0) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        e.preventDefault();
+        focusItem(items, index + 1);
+      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        focusItem(items, index - 1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        focusItem(items, 0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        focusItem(items, items.length - 1);
+      }
+    });
+  }
+
+  function matrixRows(host) {
+    if (host.id === "matrix") {
+      return Array.prototype.map.call(host.querySelectorAll("tbody tr"), function (row) {
+        return Array.prototype.slice.call(row.querySelectorAll(".cell"));
+      }).filter(function (row) { return row.length; });
+    }
+    return Array.prototype.map.call(host.querySelectorAll(".role-card"), function (card) {
+      return Array.prototype.slice.call(card.querySelectorAll(".skill-pill"));
+    }).filter(function (row) { return row.length; });
+  }
+
+  function onMatrixKeys(host) {
+    host.addEventListener("keydown", function (e) {
+      var rows = matrixRows(host);
+      var rowIndex = -1;
+      var colIndex = -1;
+      rows.forEach(function (row, r) {
+        var c = row.indexOf(document.activeElement);
+        if (c !== -1) {
+          rowIndex = r;
+          colIndex = c;
+        }
+      });
+      if (rowIndex < 0) return;
+      var nextRow = rowIndex;
+      var nextCol = colIndex;
+      if (e.key === "ArrowRight") nextCol += 1;
+      else if (e.key === "ArrowLeft") nextCol -= 1;
+      else if (e.key === "ArrowDown") nextRow += 1;
+      else if (e.key === "ArrowUp") nextRow -= 1;
+      else if (e.key === "Home") nextCol = 0;
+      else if (e.key === "End") nextCol = rows[rowIndex].length - 1;
+      else return;
+      e.preventDefault();
+      nextRow = Math.max(0, Math.min(rows.length - 1, nextRow));
+      nextCol = Math.max(0, Math.min(rows[nextRow].length - 1, nextCol));
+      rows[nextRow][nextCol].focus();
+    });
+  }
+
+  onLinearKeys(document.getElementById("chart-site"), ".site-bar");
+  onMatrixKeys(document.getElementById("matrix"));
+  onMatrixKeys(document.getElementById("matrix-cards"));
+
   ["site", "role", "cohort", "status"].forEach(function (key) {
     document.getElementById("f-" + key).addEventListener("change", function () {
       filters[key] = this.value;
@@ -1069,6 +1263,8 @@
       render();
     });
   });
+  document.getElementById("copy-briefing").addEventListener("click", copyBriefing);
+  document.getElementById("print-briefing").addEventListener("click", function () { window.print(); });
   document.getElementById("clear-filters").addEventListener("click", clearFilters);
   document.getElementById("filter-toggle").addEventListener("click", function () {
     var dock = document.getElementById("filter-dock");

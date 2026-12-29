@@ -31,10 +31,11 @@
       <div class="hero-copy">
         <p class="kicker">Judgment scenario · about 8 minutes</p>
         <h1>The launch call</h1>
-        <p>You are covering tonight’s go-live at Lumen Desk, a fictional software company. Northline Health opens a clinic at 7:00 a.m. Mara Okonkwo has already told the floor that date. She wants the access review marked complete tonight. Two contractor accounts never signed in, and you have not seen the list. What you decide on this call is what the morning shift inherits.</p>
+        <p>Northline Health opens a clinic at 7:00 a.m. Mara wants the access review marked complete tonight. Two contractor accounts never signed in, and you have not seen the list. What you decide on this call is what the morning shift inherits.</p>
         <button type="button" class="btn primary" id="start">Join the call</button>
         <button type="button" class="about-link" id="open-about">Design brief</button>
-        <p class="brief-hint">The design brief states the performance problem, the audience, and how a manager would measure success.</p>
+        <button type="button" class="about-link" id="sample-debrief">See a sample debrief</button>
+        <p class="brief-hint">The sample debrief shows one clean path and the coaching notes. Join the call to make your own decisions.</p>
       </div>
     </section>
 
@@ -92,14 +93,16 @@
         <p class="end-clock" id="end-clock"></p>
         <p id="end-lede"></p>
         <p id="end-morning"></p>
+        <ul class="end-standard" id="end-standard"></ul>
         <button type="button" class="btn primary" id="to-debrief">Open the debrief</button>
       </div>
     </section>
 
     <section class="debrief" id="debrief" hidden>
       <div class="debrief-wrap">
-        <p class="kicker">Debrief</p>
+        <p class="kicker" id="debrief-kicker">Debrief</p>
         <h2 tabindex="-1" id="debrief-title">Your path through the call</h2>
+        <p class="sample-banner" id="sample-banner" hidden>This is a sample debrief from one clean path. It is here so a reviewer can see the coaching notes without playing the call. Join the call to make your own decisions.</p>
         <p id="debrief-lede"></p>
         <div class="readout" id="debrief-readout"></div>
         <div class="standard" id="debrief-standard"></div>
@@ -115,6 +118,7 @@
         </div>
         <div class="end-row">
           <button type="button" class="btn primary" id="replay">Run it again</button>
+          <button type="button" class="btn ghost" id="join-from-sample" hidden>Join the call</button>
           <button type="button" class="btn ghost" id="open-about-2">Design brief</button>
           <a class="btn ghost" href="../../index.html#station-2">Back to the board</a>
         </div>
@@ -129,18 +133,16 @@
         <button class="btn ghost about-close" value="close">Close</button>
       </div>
       <h2 id="brief-title">The Launch Call</h2>
-      <h3>Performance problem and business cost</h3>
+      <h3>Problem</h3>
       <p>New onboarding specialists can already run the product. The costly miss happens on the go-live call, when a customer has told the floor a date and wants the access review marked complete. The next morning pays for that miss: a shared login with no names on the actions, a starter locked out of the lobby, a night desk that cannot open, or a VP who can only say the vendor refused.</p>
       <h3>Needs analysis this design assumes</h3>
       <p>A training manager would confirm the gap before commissioning more product training: ride along on a go-live call, read the morning exceptions, and ask what specialists do when the date is already public. If the misses are product steps, more product training is the right fix. If the misses are a skipped list, a shared login left up, a yes given to protect the relationship, or a handoff that never left private notes, another checklist will not change the call. This sample is built for that second case. It does not claim a live needs study at a real company.</p>
-      <h3>Audience and place in onboarding</h3>
+      <h3>Audience</h3>
       <p>The audience is a new customer-onboarding specialist, after product certification and before they own a go-live call alone. In a program, this practice would sit between product skill and the first coached live call. The same observation points can travel to a manager ride-along, so coaching does not depend on this interface.</p>
-      <h3>Stakeholders and the tradeoff</h3>
-      <p>Mara needs a yes she can take to the floor. Eli needs a reason he can forward. Jules will back a hold and will not decide for the specialist. The night desk needs a named way in at 5:40 a.m. Priya needs an account that belongs to her. The morning lead needs the decision, the open accounts, and the owner. Holding the date, the access standard, the relationship, and the next shift at once is the judgment the call is built to practice.</p>
-      <h3>Why a branching scenario</h3>
-      <p>The skill is a conversation with delayed consequences. A job aid can name the access rule. It cannot show what happens when the tempting line protects the relationship, the clock, or the feeling of being thorough. Later scenes remember earlier decisions, because a skip at 9:42 is still open when the overnight desk asks at 10:21.</p>
-      <h3>Intended outcomes</h3>
-      <p>The design is meant to help a specialist open the list before treating the date as settled, tell a shared login apart from a person who needs an account, give the customer and the VP a plan or a written reason, and leave a handoff the next shift can use. Jules is there to show a manager who enables the decision and does not take it over.</p>
+      <h3>Approach</h3>
+      <p>The skill is a conversation with delayed consequences. A job aid can name the access rule. It cannot show what happens when the tempting line protects the relationship, the clock, or the feeling of being thorough. Later scenes remember earlier decisions, because a skip at 9:42 is still open when the overnight desk asks at 10:21. The design is meant to help a specialist open the list before treating the date as settled, tell a shared login apart from a person who needs an account, give the customer and the VP a plan or a written reason, and leave a handoff the next shift can use. Jules is there to show a manager who enables the decision and does not take it over.</p>
+      <h3>Tradeoff</h3>
+      <p>Mara needs a yes she can take to the floor. Eli needs a reason he can forward. Jules will back a hold and will not decide for the specialist. The night desk needs a named way in at 5:40 a.m. Priya needs an account that belongs to her. The morning lead needs the decision, the open accounts, and the owner. Holding the date, the access standard, the relationship, and the next shift at once is the judgment the call is built to practice. The scenario does not assign a score, because a score would hide which of those pressures the specialist protected.</p>
       <h3>How success would be measured</h3>
       <p>Finishing the scenario is not the measure, and the scenario does not assign a score. On a coached replay, a manager would look for four observation points: the list was opened before the date was committed; the shared login was named, then removed or treated as a reason to move the date; the stakeholder received a plan or a written reason; the next shift received the decision, the open accounts, and the owner. Transfer would be the same standard on the next coached go-live. A useful program signal would be fewer morning callbacks caused by an unfinished review. This sample does not claim that result.</p>
       <h3>How a manager would use it</h3>

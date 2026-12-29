@@ -101,10 +101,10 @@
       call: "Live · Northline Health",
       line: "We're live at 7. I already told the floor. Two contractor accounts never signed in, so your access review is still open. Can you mark it complete? We launched with your team in March, and the clinic still opened.",
       choices: [
-        { say: "March opened on time, so 7 can hold. I'll stay on those two accounts through the first clinic.", next: "skip-thanks", tag: "skip" },
-        { say: "Before I touch the date, I need the access list. Who has actually signed in?", next: "review", tag: "review" },
-        { say: "If those accounts are still unsigned, Eli should hear that from me tonight, not as a surprise at 7.", next: "hold", tag: "hold-blind" },
-        { say: "I want a minute with my manager before I answer. I'll come back with a decision.", next: "manager", tag: "jules" }
+        { say: "March opened on time, so I'll keep 7 and stay with those two accounts through the first clinic.", next: "skip-thanks", tag: "skip" },
+        { say: "I still have not seen who has signed in. I'll open that list with you before I answer on 7.", next: "review", tag: "review" },
+        { say: "If those two accounts are still unsigned, I'll bring Eli in tonight so 7 is not a surprise.", next: "hold", tag: "hold-blind" },
+        { say: "I'll take a minute with Jules before I answer, then come back to you with a decision on 7.", next: "manager", tag: "jules" }
       ]
     },
     manager: {
@@ -140,10 +140,10 @@
       },
       choices: function (s) {
         var list = [
-          { say: "The shared account comes off tonight. Priya waits for a named invite. If the night desk cannot open without that login, we talk about the date.", next: "shared-pressure", tag: "shared" },
-          { say: "If the night desk needs that shared login to open, leave it until noon and split it after the rush.", next: "shared-left-ask", tag: "leave-ask" },
-          { say: "Turn both unsigned accounts off now. Named users who already signed in can still open.", next: "disable", tag: "disable" },
-          { say: "Eli should see this list before anyone promises 7. I'll bring him in with the open accounts.", next: "hold", tag: "hold-open" }
+          { say: "The shared login comes off tonight. Priya waits for a named invite. If the night desk cannot open, we talk about the date.", next: "shared-pressure", tag: "shared" },
+          { say: "If the night desk needs that shared login to open, leave it until noon and split it after the first clinic.", next: "shared-left-ask", tag: "leave-ask" },
+          { say: "Turn both unsigned accounts off now. Named users who already signed in can still open the clinic.", next: "disable", tag: "disable" },
+          { say: "Eli should see this list before anyone promises 7. I'll bring him in with the two open accounts.", next: "hold", tag: "hold-open" }
         ];
         if (s.julesStay) {
           list[3] = { say: "I want Jules on this before I take it to Eli. The night desk still needs a way in.", next: "jules-list", tag: "jules-list" };
@@ -191,9 +191,9 @@
           ];
         }
         return [
-          { say: "Named users can open. The unsigned accounts are a shared login and Priya Shah, who starts at 6:30 with no account. I can keep named users live, take the shared login off, and send you the open items.", next: "eli-plan", tag: "plan" },
-          { say: "The review is not finished. I cannot give you 7 until those accounts are known.", next: "eli-hard", tag: "hard" },
-          { say: "If 7 has to hold, I can mark the review complete and put both accounts on a morning follow-up.", next: "skip-thanks", tag: "fold" }
+          { say: "Named users can open. I'll take the shared login off, send Priya an invite, and give you the open items.", next: "eli-plan", tag: "plan" },
+          { say: "The review is not finished yet. I cannot give you 7 until those two accounts are known.", next: "eli-hard", tag: "hard" },
+          { say: "If 7 has to hold, I can mark the review complete and follow up on both accounts in the morning.", next: "skip-thanks", tag: "fold" }
         ];
       }
     },
@@ -266,9 +266,9 @@
       call: "Live · Northline Health",
       line: "The night desk is going to hate losing that shared login. Give me something I can tell them before 6. And Priya is standing in a lobby at 6:30 if nobody sends her a real account.",
       choices: [
-        { say: "I'll write the night desk a one-page note: named logins only, who to call, and that Priya gets a named invite tonight. Then we keep 7 if those named users can work.", next: "eli-handoff", tag: "noteclose" },
-        { say: "Take the shared login off. If the night desk cannot work, that is a reason to move the launch, not a reason to keep the shared account.", next: "move-confirm", tag: "move" },
-        { say: "Leave the shared login until noon. I'll watch the audit log myself.", next: "end-shared-left", tag: "watch" }
+        { say: "I'll write the night desk a named-login note, send Priya an invite tonight, and keep 7 if those users can work.", next: "eli-handoff", tag: "noteclose" },
+        { say: "Take the shared login off. If the night desk cannot work, that is a reason to move the launch.", next: "move-confirm", tag: "move" },
+        { say: "Leave the shared login until noon. I'll watch the audit log and we can split it after the rush.", next: "end-shared-left", tag: "watch" }
       ]
     },
     "shared-left-ask": {
@@ -785,15 +785,15 @@
   };
 
   var modelLines = {
-    "end-clean": "Before I touch the date, I need the access list. Who has actually signed in?",
+    "end-clean": "I still have not seen who has signed in. I'll open that list with you before I answer on 7.",
     "end-moved": "If the night desk cannot open without that shared login, the launch moves. I'll send you the reason in writing.",
-    "end-moved-cold": "Named users can open. The unsigned accounts are a shared login and a starter with no account. I can keep named users live, take the shared login off, and send you the open items.",
-    "end-skip-noted": "Before I touch the date, I need the access list. Who has actually signed in?",
-    "end-skip-quiet": "Before I touch the date, I need the access list. Who has actually signed in?",
-    "end-shared-left": "The shared account comes off tonight. Priya waits for a named invite. If the night desk cannot open without that login, we talk about the date.",
+    "end-moved-cold": "Named users can open. I'll take the shared login off, send Priya an invite, and give you the open items.",
+    "end-skip-noted": "I still have not seen who has signed in. I'll open that list with you before I answer on 7.",
+    "end-skip-quiet": "I still have not seen who has signed in. I'll open that list with you before I answer on 7.",
+    "end-shared-left": "The shared login comes off tonight. Priya waits for a named invite. If the night desk cannot open, we talk about the date.",
     "end-green": "You'll have the open items before midnight: shared login off, Priya's named invite, night-desk note, morning lead copied.",
     "end-starter-locked": "Yes. An unsigned account should not stay open. I'll send Priya a named invite tonight and tell the morning lead.",
-    "end-late-recovery": "Before I touch the date, I need the access list. Who has actually signed in?"
+    "end-late-recovery": "I still have not seen who has signed in. I'll open that list with you before I answer on 7."
   };
 
   var teachByEnding = {
@@ -854,6 +854,7 @@
   };
 
   var state;
+  var sampleMode = false;
   var muted = true;
   var audioCtx = null;
   var hum = null;
@@ -1124,6 +1125,7 @@
     cons.hidden = false;
     document.getElementById("cons-text").textContent = note;
     document.getElementById("cons-insight").textContent = effect.insight || "";
+    if (sampleMode) return;
     updateScrollCue();
     document.getElementById("continue").scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
     document.getElementById("continue").focus();
@@ -1170,6 +1172,7 @@
     state.endingId = id;
     state.endingView = end;
     document.getElementById("play").hidden = true;
+    if (sampleMode) return;
     document.getElementById("ending").hidden = false;
     document.getElementById("ending-bg").src = scenes[end.scene] || scenes.dawn;
     document.getElementById("end-kicker").textContent = end.kicker;
@@ -1177,6 +1180,10 @@
     document.getElementById("end-clock").textContent = end.clock + " · clinic morning";
     document.getElementById("end-lede").textContent = end.lede;
     document.getElementById("end-morning").textContent = end.morning;
+    document.getElementById("end-standard").innerHTML = competencyChecks().map(function (item) {
+      var word = item.level === "observed" ? "Observed" : (item.level === "partial" ? "Partial" : "Not observed");
+      return '<li class="' + (item.level === "observed" ? "met" : (item.level === "partial" ? "partial" : "miss")) + '"><strong>' + word + "</strong>" + item.name + "</li>";
+    }).join("");
     document.getElementById("end-title").focus();
   }
 
@@ -1295,9 +1302,15 @@
 
   function showDebrief() {
     document.getElementById("ending").hidden = true;
+    document.getElementById("play").hidden = true;
     document.getElementById("debrief").hidden = false;
     var last = state.path[state.path.length - 1];
     var end = state.endingView || endingView(last.next);
+    document.getElementById("debrief-kicker").textContent = sampleMode ? "Sample debrief" : "Debrief";
+    document.getElementById("debrief-title").textContent = sampleMode ? "One clean path through the call" : "Your path through the call";
+    document.getElementById("sample-banner").hidden = !sampleMode;
+    document.getElementById("join-from-sample").hidden = !sampleMode;
+    document.getElementById("replay").textContent = sampleMode ? "Play the sample path again" : "Run it again";
     document.getElementById("debrief-lede").textContent = end.title + " " + end.lede;
     var turn = turnStep();
     var readout = document.getElementById("debrief-readout");
@@ -1398,6 +1411,7 @@
 
   function startPlay() {
     reset();
+    sampleMode = false;
     document.getElementById("intro").hidden = true;
     document.getElementById("debrief").hidden = true;
     document.getElementById("ending").hidden = true;
@@ -1406,13 +1420,41 @@
     showNode("open");
   }
 
+  function applySampleChoice(tag) {
+    var node = nodes[state.node];
+    var choice = choicesFor(node).filter(function (item) { return item.tag === tag; })[0];
+    if (!choice) return;
+    pick(choice);
+    showNode(state.path[state.path.length - 1].next);
+  }
+
+  function showSampleDebrief() {
+    reset();
+    sampleMode = true;
+    document.getElementById("intro").hidden = true;
+    document.getElementById("debrief").hidden = true;
+    document.getElementById("ending").hidden = true;
+    document.getElementById("play").hidden = true;
+    showNode("open");
+    applySampleChoice("review");
+    applySampleChoice("shared");
+    applySampleChoice("noteclose");
+    applySampleChoice("close");
+    showDebrief();
+  }
+
   document.getElementById("start").addEventListener("click", startPlay);
+  document.getElementById("sample-debrief").addEventListener("click", showSampleDebrief);
+  document.getElementById("join-from-sample").addEventListener("click", startPlay);
   document.getElementById("continue").addEventListener("click", function () {
     var last = state.path[state.path.length - 1];
     showNode(last.next);
   });
   document.getElementById("to-debrief").addEventListener("click", showDebrief);
-  document.getElementById("replay").addEventListener("click", startPlay);
+  document.getElementById("replay").addEventListener("click", function () {
+    if (sampleMode) showSampleDebrief();
+    else startPlay();
+  });
   document.getElementById("mute").addEventListener("click", function () {
     muted = !muted;
     this.setAttribute("aria-pressed", muted ? "true" : "false");

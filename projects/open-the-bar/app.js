@@ -260,6 +260,15 @@
     setHeatProgress(!!state.heating);
   }
 
+  function inspectStandard(id) {
+    if (id === "power") return "Standard: power on, then wait for heat. Ready means POWER and READY are lit, and HEAT is dark. Call this station from the lamps in the close-up.";
+    if (id === "gauge") return "Standard: after heat-up, the boiler dial sits in the green band, 1.0 to 1.5 bar. During the flush, brew sits in 8 to 10 bar. At rest, brew sits at 0. Call this station from both needles.";
+    if (id === "group") return "Standard: purge the group first. The gasket and rim are then free of packed coffee oils and grounds. Call this station from the close-up, not from habit.";
+    if (id === "wand") return "Standard: purge the wand first. The steel is then free of milk film, drips, and dried milk. Call this station from the steel and the tip.";
+    if (id === "tray") return "Standard: the drip tray grate is visible. Empty the tray if old coffee covers it. Call this station from the grate.";
+    return "Standard: beans stay in the hopper. Clear the counter if beans have spilled. Call this station from the hopper and the counter.";
+  }
+
   function inspectNote(id) {
     if (mode === "assess") {
       if (id === "power") return "Look at the switch and the lamps, then call the panel.";
@@ -343,12 +352,12 @@
     document.getElementById("inspect").hidden = false;
     document.getElementById("inspect-title").textContent = station.n + " · " + station.name;
     if (!keepZoom) {
-      var phoneInspect = window.matchMedia("(max-width: 860px)").matches;
-      document.getElementById("zoom").value = phoneInspect && (id === "gauge" || id === "group" || id === "wand" || id === "tray") ? "1.35" : "1";
+      document.getElementById("zoom").value = "1";
     }
     showInspectImage(imageFor(id), station.name + " close-up");
     document.getElementById("inspect-img").style.transform = "scale(" + document.getElementById("zoom").value + ")";
-    document.getElementById("inspect-note").textContent = inspectNote(id);
+    setInspectNote(inspectNote(id));
+    document.getElementById("inspect-standard-text").textContent = inspectStandard(id);
     setHeatProgress(!!state.heating);
     var actions = document.getElementById("inspect-actions");
     actions.innerHTML = "";
@@ -372,7 +381,7 @@
       actions.appendChild(btn);
     });
     if (locked) {
-      document.getElementById("inspect-note").textContent = "Recorded call: " + state.records[id].label + ". Assessment keeps the first call.";
+      setInspectNote("Recorded call: " + state.records[id].label + ". Assessment keeps the first call.");
     }
     if (!keepZoom) document.getElementById("close-inspect").focus();
   }
@@ -397,8 +406,15 @@
     ids.forEach(function (id) { delete state.calls[id]; });
   }
 
+  function setInspectNote(text) {
+    document.getElementById("inspect-note").textContent = text;
+    var status = document.getElementById("inspect-status");
+    if (status) status.textContent = text;
+  }
+
   function setNote(text) {
-    document.getElementById(openId ? "inspect-note" : "guide").textContent = text;
+    if (openId) setInspectNote(text);
+    else document.getElementById("guide").textContent = text;
   }
 
   function operate(kind) {
@@ -541,12 +557,12 @@
 
   function recordCall(id, label) {
     if (mode === "assess" && state.records[id]) {
-      document.getElementById("inspect-note").textContent = "This station is already called. Assessment records the first call.";
+      setInspectNote("This station is already called. Assessment records the first call.");
       return;
     }
     var held = procedureHold(id);
     if (held) {
-      document.getElementById("inspect-note").textContent = held;
+      setInspectNote(held);
       return;
     }
     state.calls[id] = label;
@@ -555,15 +571,15 @@
       var actions = document.getElementById("inspect-actions");
       if (!correct) {
         delete state.calls[id];
-        document.getElementById("inspect-note").textContent = missCoach(id);
+        setInspectNote(missCoach(id));
         actions.querySelectorAll(".call").forEach(function (btn) {
           btn.classList.toggle("miss", btn.textContent === label);
         });
         return;
       }
-      document.getElementById("inspect-note").textContent = stationReady(id)
+      setInspectNote(stationReady(id)
         ? "Ready. The close-up meets the standard."
-        : "Hold. The close-up does not meet the standard.";
+        : "Hold. The close-up does not meet the standard.");
       syncPracticeStep();
       actions.innerHTML = "";
       var back = document.createElement("button");
@@ -726,6 +742,22 @@
     else if (mode === "practice") next = "This teaching bar is complete. Assessment changes the faults and scores the first call.";
     else next = "The calls matched this bar. Another assessment will change the faults.";
     document.getElementById("next-practice").textContent = next;
+
+    var signoff = document.getElementById("signoff");
+    if (mode === "practice") {
+      signoff.innerHTML = "<strong>Practice note for the coach</strong><p>This teaching bar is for learning the standard. Use assessment when you need a sign-off a manager can act on.</p>";
+    } else if (competent && falseAlarms.length === 0) {
+      signoff.innerHTML = "<strong>Sign-off: ready to open this bar without a coach</strong><p>Equipment operation, station judgment, and the opening decision all passed. The next check is another assessment with different faults, then a coached live open.</p>";
+    } else if (competent) {
+      signoff.innerHTML = "<strong>Sign-off: opening call accepted, with one cautious hold</strong><p>No fault was released. Before a solo open, replay the held station and confirm the close-up met the standard.</p>";
+    } else {
+      var hold = "Keep this opener on coached practice. Do not schedule a solo open from this run.";
+      if (misses.length) hold = "Do not sign this opener off. A failed station was called ready. The next observed open should start with that close-up.";
+      else if (incomplete.length) hold = "Do not sign this opener off. A station was called ready before the required check. The next practice should finish the operation before the call.";
+      else if (!operationPass) hold = "Do not sign this opener off. A required operation was skipped. The next practice should finish heat-up, the group flush, and the wand purge before those stations are called.";
+      else if (!openingPass) hold = "Do not sign this opener off. The station calls and the opening call did not agree. The next practice should make the opening call from the six station calls.";
+      signoff.innerHTML = "<strong>Sign-off: not ready to open alone</strong><p>" + hold + "</p>";
+    }
 
     var findings = document.getElementById("findings");
     findings.innerHTML = "";
