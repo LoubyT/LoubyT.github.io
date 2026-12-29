@@ -378,7 +378,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
 .method-row strong { display: block; margin: 4px 0; font-size: 1.02rem; }
 .method-row span { display: block; color: #ddd7cb; font-size: 0.92rem; }
 
-.cut-block { margin-top: 18px; }
+.cut-block { margin-top: 14px; }
 .cut-title { margin-bottom: 10px; }
 .cut-title h3 { margin-top: 2px; }
 
@@ -853,8 +853,6 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   #station-1 .choice { min-height: 96px; padding-top: 8px; padding-bottom: 8px; }
   #station-1 .outcome-notes { margin-top: 8px; }
   #station-1 .outcome-notes .tile { padding: 10px 12px; }
-  #station-1 .method-row { margin-top: 8px; }
-  #station-1 .method-row .tile { padding: 8px 11px; }
   #station-1 .cut-block { margin-top: 10px; }
   #station-1 .cut-title { margin-bottom: 8px; padding: 8px 12px; }
   #station-1 .cut-title p:last-child { display: none; }
@@ -932,8 +930,18 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .proof-tile strong { font-size: 1.35rem; margin: 4px 0 2px; }
   .proof-tile span { font-size: 0.84rem; }
   .mission-grid { grid-template-columns: 1fr; }
-  .mission-shot { width: min(132px, 38%); }
+  .mission-shot { display: none; }
   .hint { display: none; }
+  .cable-stage { height: 292px; }
+  .jack { top: 158px; }
+  .dock { top: 236px; }
+  .cable-stage.is-parked .jack { top: 118px; }
+  .dock.locked, .cable-stage.is-parked .dock { top: 192px; }
+  #station-2 .title-tile { margin-bottom: 8px; }
+  #station-2 .title-tile p:last-child { font-size: 0.9rem; }
+  #station-2 .status-line { margin-top: 8px; }
+  #station-2 .cable-actions { margin-top: 8px; }
+  .noteform .btn-trim { width: 100%; }
   #station-4 .title-tile p:last-child { font-size: 0.9rem; }
   #contact .title-tile { margin-bottom: 8px; padding: 10px 11px; }
   #contact .title-tile h2 { font-size: 1.35rem; }
