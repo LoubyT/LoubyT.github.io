@@ -114,6 +114,7 @@ button.metric:hover, button.metric:focus-visible, button.metric.is-active { bord
 .filter-dock {
   position: static; margin: 0 0 12px; padding: 0;
 }
+.filter-toggle { display: none; }
 .filter-status {
   position: sticky; top: var(--header); z-index: 5;
   background: var(--bg); padding: 4px 0 10px; margin-bottom: 8px;
@@ -235,6 +236,7 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
 .action strong { display: block; }
 .action span { display: block; overflow-wrap: anywhere; color: #d5dee6; }
 .action small { display: block; margin-top: 4px; color: var(--mute); }
+.week-more { display: none; }
 .rank {
   display: inline-block; min-width: 1.4rem; margin-right: 6px; color: var(--gold); font-family: var(--mono);
 }
@@ -272,6 +274,7 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
   margin: -18px -18px 12px; padding: 14px 18px;
   background: var(--card); border-bottom: 1px solid var(--line);
 }
+.about h3 { margin: 14px 0 6px; font-size: 0.98rem; }
 .about p { margin: 0 0 12px; }
 .person::backdrop, .about::backdrop { background: rgba(0, 0, 0, 0.62); }
 .why {
@@ -308,10 +311,32 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
   .legend-btn, .chip-btn { min-height: 44px; }
   .concept { font-size: 0.72rem; letter-spacing: 0.04em; }
   .about-link { white-space: nowrap; }
-  .metrics { grid-template-columns: 1fr 1fr; }
+  .wrap { display: flex; flex-direction: column; }
+  .hero { order: 1; margin-bottom: 8px; }
+  .compare-caption { order: 2; }
+  .metrics { order: 3; grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
+  .filter-dock { order: 4; }
+  .filter-status { order: 5; }
+  .ops { order: 6; display: flex; flex-direction: column-reverse; }
+  .charts { order: 7; }
+  .split { order: 8; }
+  .wrap > .card { order: 9; }
+  .plan-split { order: 10; }
+  .week-more { display: inline-flex; margin-top: 8px; }
+  #week-card.is-collapsed .action:nth-child(n+2) { display: none; }
   .metric { min-height: 0; padding: 10px; }
   .metric p { display: none; }
-  .filters { padding: 8px; gap: 8px; }
+  .ready-def { font-size: 0.8rem; margin-bottom: 0; }
+  h1 { font-size: 1.32rem; }
+  .lede { font-size: 0.92rem; }
+  .filter-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; min-height: 44px; margin: 0 0 8px; padding: 8px 12px;
+    background: var(--card); color: var(--ink); border: 1px solid var(--line);
+    font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .filters { display: none; padding: 8px; gap: 8px; }
+  .filter-dock.is-open .filters { display: flex; }
   .filters label { flex: 1 1 140px; }
   .site-bar { grid-template-columns: 7.4rem 1fr auto; }
   .phone-only { display: grid; }

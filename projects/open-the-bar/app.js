@@ -175,13 +175,13 @@
       if (!state.steamed) return "Purge the wand, then look at the steel and the tip.";
       return "Look at the steel and the tip, then call the wand.";
     }
-    if (current.id === "tray") return "Look at the grate. Call the tray from what you see. Empty it if old coffee covers the grate.";
-    return "Look at the hopper and the counter. Call the station from what you see. Clear any spilled beans.";
+    if (current.id === "tray") return "Look at the grate, then call the tray from what you see.";
+    return "Look at the hopper and the counter, then call the station from what you see.";
   }
 
   function stepTitle() {
     var checked = stations.filter(function (s) { return state.calls[s.id]; }).length;
-    if (mode === "assess") return "Open the bar on your own";
+    if (mode === "assess") return "Call each station";
     if (checked === 6) return "Opening call";
     var current = stations[state.practiceStep];
     return "Step " + (state.practiceStep + 1) + " of 6 · " + current.name;
@@ -212,7 +212,7 @@
     var beanFault = state.faults.grinder && !state.counterCleared;
     document.getElementById("overlay-tray").hidden = !trayFault;
     document.getElementById("overlay-beans").hidden = !beanFault;
-    var roomAlt = "Espresso bar with a grinder, a two-group machine, steam wands, drip tray, and brew and boiler gauges.";
+    var roomAlt = "Espresso bar with a grinder, a group head, steam wands, drip tray, and brew and boiler gauges.";
     if (trayFault) roomAlt += " Old coffee is covering the drip tray grate.";
     if (beanFault) roomAlt += " Beans are spilled on the counter by the grinder.";
     roomAlt += " Choose a station to inspect.";
@@ -244,7 +244,8 @@
       var chip = document.createElement("button");
       chip.type = "button";
       chip.className = "chip";
-      chip.textContent = station.n + " · " + ({ power: "Power", gauge: "Gauges", group: "Group", wand: "Wand", tray: "Tray", grinder: "Grinder" })[station.id];
+      chip.innerHTML = "<span>" + station.n + " · " + ({ power: "Power", gauge: "Gauges", group: "Group", wand: "Wand", tray: "Tray", grinder: "Grinder" })[station.id] + "</span>" +
+        (call ? "<small>" + call + "</small>" : "<small>Not called</small>");
       chip.setAttribute("aria-label", station.name + (call ? ", " + call : ", not called"));
       chip.addEventListener("click", function () { openStation(station.id); });
       if (call) chip.classList.add("done");
@@ -260,6 +261,24 @@
   }
 
   function inspectNote(id) {
+    if (mode === "assess") {
+      if (id === "power") return "Look at the switch and the lamps, then call the panel.";
+      if (id === "gauge") {
+        if (!state.heated) return "The dials are not ready to read until heat-up is finished.";
+        if (!state.purged) return "Read the boiler dial. Brew pressure is read during a group flush.";
+        return "Read both dials against the green bands, then call the station.";
+      }
+      if (id === "group") {
+        if (!state.purged) return "The group has not been purged yet. Look at the group, then call the station.";
+        return "Look at the gasket and the rim, then call the station.";
+      }
+      if (id === "wand") {
+        if (!state.steamed) return "The wand has not been purged yet. Look at the steel and the tip.";
+        return "Look at the steel and the tip, then call the station.";
+      }
+      if (id === "tray") return "Look at the grate, then call the station.";
+      return "Look at the hopper and the counter, then call the station.";
+    }
     if (id === "power") {
       if (!state.powered) return "The switch is off. POWER, HEAT, and READY are dark.";
       if (state.heating) return "POWER and HEAT are lit. Wait until HEAT goes dark and READY lights.";
@@ -277,10 +296,10 @@
       return "Look at the gasket and the rim, then call the station.";
     }
     if (id === "wand") {
-      if (!state.steamed) return "The wand has not been purged. Milk film is still on the steel.";
+      if (!state.steamed) return "The wand has not been purged yet. Look at the steel and the tip.";
       return "Look at the steel and the tip, then call the station.";
     }
-    if (id === "tray") return "Look at the grate, then call the station. Empty the tray if old coffee covers it.";
+    if (id === "tray") return "Look at the grate, then call the station.";
     return "Look at the hopper and the counter, then call the station.";
   }
 
@@ -323,7 +342,10 @@
     document.getElementById("work").hidden = true;
     document.getElementById("inspect").hidden = false;
     document.getElementById("inspect-title").textContent = station.n + " · " + station.name;
-    if (!keepZoom) document.getElementById("zoom").value = "1";
+    if (!keepZoom) {
+      var phoneInspect = window.matchMedia("(max-width: 860px)").matches;
+      document.getElementById("zoom").value = phoneInspect && (id === "gauge" || id === "group" || id === "wand" || id === "tray") ? "1.35" : "1";
+    }
     showInspectImage(imageFor(id), station.name + " close-up");
     document.getElementById("inspect-img").style.transform = "scale(" + document.getElementById("zoom").value + ")";
     document.getElementById("inspect-note").textContent = inspectNote(id);
@@ -674,9 +696,9 @@
       judgmentPass,
       judgmentPass
         ? "Each station call matched what the close-up showed."
-        : (incomplete.length ? incomplete.length + " call" + (incomplete.length === 1 ? "" : "s") + " made before the required check. " : "") +
-          (misses.length ? misses.length + " missed fault" + (misses.length === 1 ? "" : "s") + ". " : "") +
-          (falseAlarms.length ? falseAlarms.length + " false alarm" + (falseAlarms.length === 1 ? "" : "s") + "." : "")
+        : (incomplete.length ? (incomplete.length === 1 ? "One station was called before the required check. " : incomplete.length + " stations were called before the required check. ") : "") +
+          (misses.length ? (misses.length === 1 ? "One fault was missed. " : misses.length + " faults were missed. ") : "") +
+          (falseAlarms.length ? (falseAlarms.length === 1 ? "One ready station was held. " : falseAlarms.length + " ready stations were held.") : "")
     ));
     competencies.appendChild(competencyCard(
       "Opening decision",
@@ -695,7 +717,10 @@
     var next = "";
     if (!operationPass) next = "Next: finish heat-up, the group flush, and the wand purge before you call those stations.";
     else if (incomplete.length) next = "Next: call a station only after the close-up shows the required check.";
-    else if (misses.length) next = "Next: reopen " + misses[0].name.toLowerCase() + " and call it from the close-up.";
+    else if (misses.length) {
+      var missLabel = { Power: "power panel", Gauges: "gauges", "Group head": "group head", "Steam wand": "steam wand", "Drip tray": "drip tray", Grinder: "grinder" }[misses[0].name] || misses[0].name.toLowerCase();
+      next = "Next: look at the " + missLabel + " again and call that station from the close-up.";
+    }
     else if (!openingPass) next = "Next: make the opening call from the six station calls.";
     else if (falseAlarms.length) next = "Next: if the close-up meets the standard, call the station ready.";
     else if (mode === "practice") next = "This teaching bar is complete. Assessment changes the faults and scores the first call.";
