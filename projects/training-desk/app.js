@@ -969,6 +969,10 @@
     renderHero(rows);
     var caption = document.getElementById("compare-caption");
     caption.hidden = !(groupActive() && rows.length);
+    var toggle = document.getElementById("filter-toggle");
+    if (toggle && !document.getElementById("filter-dock").classList.contains("is-open")) {
+      toggle.textContent = bits.length ? "Filter the desk · " + bits.length + " on" : "Filter the desk";
+    }
     renderMetrics(!rows.length ? [] : (groupActive() ? compareRows() : rows));
     renderChips();
     renderSites();
@@ -1044,6 +1048,12 @@
     });
   });
   document.getElementById("clear-filters").addEventListener("click", clearFilters);
+  document.getElementById("filter-toggle").addEventListener("click", function () {
+    var dock = document.getElementById("filter-dock");
+    var open = dock.classList.toggle("is-open");
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+    this.textContent = open ? "Hide filters" : "Filter the desk";
+  });
   document.getElementById("people-search").addEventListener("input", function () {
     search = this.value;
     showAllPeople = false;
