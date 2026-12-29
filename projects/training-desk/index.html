@@ -27,10 +27,11 @@
     <section class="hero">
       <p class="kicker">Week 12 briefing · sample quarter</p>
       <h1 id="headline">35 of 72 can take a full assignment</h1>
-      <p class="lede" id="lede">37 people are blocked. West clinic is at 25% ready.</p>
+      <p class="lede" id="lede">37 people are not ready. West clinic is at 25% ready.</p>
       <p class="ready-def">Ready means the course is complete, every certification is current, and a coach has signed the person off.</p>
     </section>
 
+    <p class="compare-caption" id="compare-caption" hidden>The cards keep the current site, role, and cohort comparison. The people list follows the open group.</p>
     <section class="metrics" id="metrics" aria-label="This week's decision metrics"></section>
 
     <div class="filter-dock" id="filter-dock">
@@ -73,8 +74,10 @@
         </label>
         <button type="button" class="btn" id="clear-filters">Clear filters</button>
       </form>
+    </div>
+    <div class="filter-status" id="filter-status">
       <div class="chip-row" id="chip-row" hidden></div>
-      <p class="filter-note" id="filter-note" aria-live="polite">Showing the full sample set.</p>
+      <p class="filter-note" id="filter-note" aria-live="polite">Showing the full sample.</p>
       <div class="empty-banner" id="empty-banner" hidden></div>
     </div>
 
@@ -106,7 +109,7 @@
       <article class="card" id="week-card">
         <div class="card-head">
           <h2>This week</h2>
-          <p class="note">The first moves for the current view, ranked by staffing impact.</p>
+          <p class="note">Ranked by staffing impact. Each item names the owner and the check that would close it.</p>
         </div>
         <div id="week-actions"></div>
       </article>
@@ -116,7 +119,7 @@
       <article class="card">
         <div class="card-head">
           <h2>Coach capacity this week</h2>
-          <p class="note">Sample planning figures: observed sign-off slots and clinic slots for recert and device checks. Not a live roster.</p>
+          <p class="note">Sample planning figures, not a live roster. A clinic check counts a person once if they need a device check, an overdue recert, or a recert due in 21 days.</p>
         </div>
         <div id="capacity"></div>
       </article>
@@ -145,18 +148,11 @@
       <div class="matrix-cards phone-only" id="matrix-cards"></div>
     </section>
 
-    <section class="split plan-split" id="plan">
-      <article class="card">
-        <div class="card-head">
-          <h2>Weekly plan</h2>
-          <p class="note">Each item names the owner, the staffing reason, and the check that would close it. The sample does not record completed work.</p>
-        </div>
-        <div id="actions"></div>
-      </article>
-      <article class="card">
+    <section class="plan-split" id="plan">
+      <article class="card" id="people-card">
         <div class="card-head">
           <h2>People</h2>
-          <p class="note">Blocked people are listed first. Open a person to see why they are ready or still blocked.</p>
+          <p class="note">People who are not ready are listed first. Open a person to see why.</p>
         </div>
         <label class="search">Find a person
           <input id="people-search" type="search" placeholder="Name, site, coach, or role" autocomplete="off">
@@ -203,9 +199,9 @@
     <p><strong>Problem.</strong> A completion report can look healthy while clinic operations still cannot put people on a full assignment. The weekly question is who can work independently, what is blocking the rest, and where coach time should go.</p>
     <p><strong>Needs analysis.</strong> This concept sample assumes three sites, four roles, three onboarding cohorts, and one coach per site. Blocks have different causes: an unfinished course, a missing skill check, a lapsed recert, a recert about to expire, or a wait on coach sign-off. Those causes need different actions, so the desk separates them. This is an assumed operating picture for the sample. It is not a live needs study.</p>
     <p><strong>Audience.</strong> The training lead preparing the weekly briefing, the site coaches who own sign-off, and the operations partners who need a staffing picture before they assign a full shift.</p>
-    <p><strong>Why this approach.</strong> One readiness definition ties training to the handoff into independent work. Role targets differ, so days to ready are read against the role. The desk also shows coach load and recerts due in the next 21 days, because a weekly plan fails if the work exceeds the people who can clear it. Charts keep the site and cohort comparison when a group is opened, so a filter cannot hide the rest of the staffing picture.</p>
-    <p><strong>How success would be measured.</strong> Ready-to-work rate, people still blocked after the role target, median days to ready against that target, certification currency, recerts recovered before they lapse, and whether coach sign-off demand fits the week's capacity. A cleared block would show up as people moving to ready. The sample does not report a live result.</p>
-    <p><strong>Tradeoff.</strong> Operations needs people who can take a full assignment. Training holds that assignment until certifications are current and a coach has signed the person off. The desk does not score course quality or patient outcomes. A fuller evaluation would add observed job performance after sign-off. Meridian Care and every name on this desk are fictional. The numbers are sample data.</p>
+    <p><strong>Why this approach.</strong> One readiness definition ties training to the handoff into independent work. Role targets differ, so days to ready are read against the role. The desk also shows coach load and recerts due in the next 21 days, because a weekly plan fails if the work exceeds the people who can clear it. Charts keep the site and cohort comparison when a group is opened, so a filter cannot hide the rest of the staffing picture. The desk assumes the course and skill checks already exist. It does not redesign the learning path.</p>
+    <p><strong>How success would be measured.</strong> Ready-to-work rate, people still not ready after the role target, median days to ready against that target, certification currency, recerts recovered before they lapse, and whether coach sign-off demand fits the week's capacity. A cleared gap would show up as people moving to ready. The sample does not report a live result.</p>
+    <p><strong>Tradeoff.</strong> Operations needs people who can take a full assignment. Training keeps that assignment closed until certifications are current and a coach has signed the person off. The desk does not score course quality or patient outcomes. A fuller evaluation would add observed job performance after sign-off. Meridian Care and every name on this desk are fictional. The numbers are sample data.</p>
   </dialog>
 
   <script src="data.js" defer></script>

@@ -87,7 +87,8 @@ h2 { font-size: 1.02rem; }
 h3 { font-size: 0.95rem; }
 .hero { margin-bottom: 12px; }
 .lede { max-width: 46rem; color: #d5dee6; margin: 0 0 6px; }
-.ready-def { margin: 0; color: var(--mute); font-size: 0.86rem; }
+.ready-def, .compare-caption { margin: 0 0 10px; color: var(--mute); font-size: 0.86rem; }
+.compare-caption { margin: 0 0 8px; }
 .metrics {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px;
 }
@@ -111,8 +112,11 @@ button.metric:hover, button.metric:focus-visible, button.metric.is-active { bord
   display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; align-items: start;
 }
 .filter-dock {
+  position: static; margin: 0 0 12px; padding: 0;
+}
+.filter-status {
   position: sticky; top: var(--header); z-index: 5;
-  margin: 0 0 12px; padding: 8px 0 10px; background: var(--bg);
+  background: var(--bg); padding: 4px 0 10px; margin-bottom: 8px;
 }
 .filters {
   display: flex; flex-wrap: wrap; gap: 10px; align-items: end;
@@ -283,7 +287,8 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
 .tooltip strong { display: block; margin-bottom: 2px; }
 .phone-only { display: none; }
 .desktop-only { display: block; }
-.plan-split { grid-template-columns: 1fr; scroll-margin-top: 148px; }
+.plan-split { display: grid; gap: 12px; margin-bottom: 12px; scroll-margin-top: 160px; }
+#week-card, #people-card, #plan { scroll-margin-top: 160px; }
 @media (max-width: 1100px) {
   .ops, .split, .charts { grid-template-columns: 1fr; }
 }
@@ -298,7 +303,8 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
   .wrap { padding: 12px 12px 40px; }
   h1 { font-size: 1.45rem; }
   .lede { font-size: 0.95rem; }
-  .filter-dock { top: 0; padding-top: 6px; }
+  .filter-status { top: 0; padding: 6px 0 8px; }
+  .filter-dock { padding-top: 0; }
   .legend-btn, .chip-btn { min-height: 44px; }
   .concept { font-size: 0.72rem; letter-spacing: 0.04em; }
   .about-link { white-space: nowrap; }
@@ -323,7 +329,7 @@ button.action:hover strong, button.action:focus-visible strong, button.action.is
   .chart { min-height: 200px; }
   .note { font-size: 0.82rem; }
   .load { grid-template-columns: 1fr; }
-  .plan-split, .card { scroll-margin-top: 120px; }
+  .plan-split, .card, #people-card, #week-card, #plan { scroll-margin-top: 110px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
