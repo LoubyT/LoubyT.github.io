@@ -256,11 +256,26 @@ h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
   .final .btn { width: 100%; }
   .final-choices .btn { width: auto; flex: 1; }
   .inspect {
-    height: calc(100dvh - 76px);
-    max-height: calc(100dvh - 76px);
+    height: auto;
+    max-height: none;
+    min-height: calc(100dvh - 76px);
+    overflow: auto;
+    grid-template-rows: auto auto auto auto auto;
   }
-  .inspect-frame { padding: 8px; align-items: center; }
-  .inspect-frame img { width: 100%; max-width: 100%; max-height: 100%; height: auto; object-fit: contain; }
+  .inspect-frame {
+    padding: 0;
+    overflow: hidden;
+    background: #000;
+    align-items: stretch;
+  }
+  .inspect-frame img {
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    height: auto;
+    object-fit: cover;
+    object-position: center;
+  }
   .inspect-actions {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 8px 12px;

@@ -343,8 +343,7 @@
     document.getElementById("inspect").hidden = false;
     document.getElementById("inspect-title").textContent = station.n + " · " + station.name;
     if (!keepZoom) {
-      var phoneInspect = window.matchMedia("(max-width: 860px)").matches;
-      document.getElementById("zoom").value = phoneInspect && (id === "gauge" || id === "group" || id === "wand" || id === "tray") ? "1.35" : "1";
+      document.getElementById("zoom").value = "1";
     }
     showInspectImage(imageFor(id), station.name + " close-up");
     document.getElementById("inspect-img").style.transform = "scale(" + document.getElementById("zoom").value + ")";
