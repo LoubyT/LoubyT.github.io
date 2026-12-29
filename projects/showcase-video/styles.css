@@ -46,6 +46,9 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
   background: #000;
 }
 .desc { margin: 12px 0 0; color: #ddd6c8; }
+.notes { margin-top: 12px; display: grid; gap: 8px; }
+.notes p { margin: 0; color: #ddd6c8; }
+.notes strong { color: var(--ink); }
 .credits {
   margin-top: 12px; padding: 12px 12px 4px;
   border-top: 1px solid var(--line); color: #ddd6c8; font-size: 0.95rem;
@@ -75,6 +78,7 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
   .slot-meta,
   .slot h2,
   .desc,
+  .notes,
   .credits { padding-left: 16px; padding-right: 16px; }
   .frame { overflow: visible; }
   .credits { font-size: 0.9rem; }

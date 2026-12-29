@@ -52,7 +52,7 @@
   if (!videos.length) {
     lede.textContent = "This player is ready for a short training film, with a poster, captions, and a note on the takeaway.";
   } else {
-    lede.textContent = "Two short sample films. Captions are on by default. Music credits sit under each player.";
+    lede.textContent = "Two short sample films for a hiring manager reviewing Training Manager or Senior Instructional Designer work. Captions are on by default. Each note stays with what the film teaches. Music credits sit under each player.";
 
     videos.forEach(function (item, i) {
       var article = document.createElement("article");
@@ -97,10 +97,23 @@
       desc.className = "desc";
       desc.textContent = item.description || "";
 
+      var notes = document.createElement("div");
+      notes.className = "notes";
+      [["Audience", item.audience], ["Purpose", item.purpose], ["How success would be checked", item.success]].forEach(function (pair) {
+        if (!pair[1]) return;
+        var line = document.createElement("p");
+        var label = document.createElement("strong");
+        label.textContent = pair[0] + ". ";
+        line.appendChild(label);
+        line.appendChild(document.createTextNode(pair[1]));
+        notes.appendChild(line);
+      });
+
       article.appendChild(meta);
       article.appendChild(title);
       article.appendChild(frame);
       article.appendChild(desc);
+      if (notes.childNodes.length) article.appendChild(notes);
       article.appendChild(renderCredits(item));
       slots.appendChild(article);
     });

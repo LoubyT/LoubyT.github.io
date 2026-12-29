@@ -266,7 +266,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   border-color: rgba(196, 184, 255, 0.5);
 }
 .lead-tile strong, .lead-tile span, .lead-tile p { color: #f4f0ff; }
-.lead-tile strong { font-size: 1.22rem; }
+.lead-tile strong { font-size: 1.55rem; }
 
 .work-strip-head {
   display: flex;
@@ -970,7 +970,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .work-chip strong { font-size: 0.86rem; }
   .proof-tile { min-height: 0; padding: 10px 11px 9px; }
   .proof-tile strong { font-size: 1.28rem; margin: 4px 0 2px; }
-  .lead-tile strong { font-size: 0.98rem; line-height: 1.15; }
+  .lead-tile strong { font-size: 1.28rem; line-height: 1.15; }
   .proof-tile span { font-size: 0.8rem; }
   .sample-note { margin-top: 6px; font-size: 10px; }
   .choice { min-height: 0; padding: 10px 11px; }
