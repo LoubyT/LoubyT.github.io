@@ -266,11 +266,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   border-color: rgba(196, 184, 255, 0.5);
 }
 .lead-tile strong, .lead-tile span, .lead-tile p { color: #f4f0ff; }
-.proof-total {
-  margin: 8px 2px 0;
-  color: #ddd7cb;
-  font-size: 0.92rem;
-}
+.lead-tile strong { font-size: 1.22rem; }
 
 .work-strip-head {
   display: flex;
@@ -844,7 +840,6 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
     grid-template-areas:
       "photo title"
       "proof proof"
-      "total total"
       "work work";
     align-items: stretch;
     gap: 12px;
@@ -853,7 +848,6 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .welcome-note { display: none; }
   .welcome-title { grid-area: title; display: flex; flex-direction: column; justify-content: center; }
   .welcome-grid .proof-row { grid-area: proof; }
-  .welcome-grid .proof-total { grid-area: total; margin-top: 0; }
   .work-strip { grid-area: work; }
   .choice-grid, .outcome-notes, .cut-layout, .showcase-grid, .contact-foot {
     grid-template-columns: 1fr 1fr;
@@ -867,7 +861,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   #station-1 .outcome-notes .tile { padding: 10px 12px; }
   #station-1 .cut-block { margin-top: 10px; }
   #station-1 .cut-title { margin-bottom: 8px; padding: 8px 12px; }
-  #station-1 .cut-title p:last-child { display: none; }
+  #station-1 .cut-title p:last-child { font-size: 0.88rem; }
   #station-1 .wf { gap: 4px; }
   #station-1 .wf .row { padding: 5px 10px; font-size: 0.84rem; }
   #station-1 .btn-trim { margin-top: 0; min-height: 40px; }
@@ -957,17 +951,16 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .welcome-title .btn-row .btn { flex: 1 1 calc(50% - 8px); }
   .welcome-title .btn-row a.btn-ghost { display: none; }
   .proof-row { gap: 8px; grid-template-columns: 1fr 1fr; }
-  .proof-total { margin-top: 6px; font-size: 0.82rem; }
   .welcome-title { order: 1; }
-  .work-strip { order: 2; margin-top: 2px; grid-column: 1 / -1; }
-  .proof-row { order: 3; }
-  .proof-total { order: 4; grid-column: 1 / -1; }
+  .proof-row { order: 2; }
+  .work-strip { order: 3; margin-top: 2px; grid-column: 1 / -1; }
   .welcome-grid .id-tile, .welcome-note { order: 0; }
   .work-chip img { height: 64px; }
   .work-chip { padding: 6px; gap: 6px; }
   .work-chip strong { font-size: 0.86rem; }
   .proof-tile { min-height: 0; padding: 10px 11px 9px; }
   .proof-tile strong { font-size: 1.28rem; margin: 4px 0 2px; }
+  .lead-tile strong { font-size: 0.98rem; line-height: 1.15; }
   .proof-tile span { font-size: 0.8rem; }
   .sample-note { margin-top: 6px; font-size: 10px; }
   .choice { min-height: 0; padding: 10px 11px; }
