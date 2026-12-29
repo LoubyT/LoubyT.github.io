@@ -249,7 +249,7 @@
     dock.classList.remove("hot");
     dock.textContent = "Learning design + tool building";
     document.getElementById("cable-status").textContent = "Cable seated · both pieces parked";
-    document.getElementById("cable-live").textContent = "Cable seated. Learning design and tool building parked together.";
+    document.getElementById("cable-live").textContent = "Cable seated. Learning design and tool building are parked together.";
     document.getElementById("cable-note").hidden = true;
     document.getElementById("cable-result").hidden = false;
     document.getElementById("role-note").hidden = false;
