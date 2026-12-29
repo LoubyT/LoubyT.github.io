@@ -380,6 +380,13 @@
     });
     var targetRows = compare;
     var target = targetRows.length ? Math.round(targetRows.reduce(function (sum, p) { return sum + p.target; }, 0) / targetRows.length) : 0;
+    var cohortNote = document.getElementById("cohort-note");
+    if (cohortNote) {
+      var role = filters.role !== "all" ? roleById(filters.role) : null;
+      cohortNote.textContent = role
+        ? "Median days from start to coach sign-off, among people who are ready now. Select a bar to focus that cohort. The gold line is the " + role.target + "-day target for " + role.name + "."
+        : "Median days from start to coach sign-off, among people who are ready now. Select a bar to focus that cohort. The gold line is the average role target in this comparison.";
+    }
     var ty = padT + (1 - target / max) * (height - padT - padB);
     svg += '<line x1="' + padL + '" x2="' + (width - padR) + '" y1="' + ty + '" y2="' + ty + '" stroke="#e0b15a" stroke-dasharray="4 4"/>';
     svg += '<text x="' + (width - padR) + '" y="16" text-anchor="end" fill="#e0b15a" font-size="' + size.font + '">Target ' + target + " days</text>";
@@ -614,29 +621,29 @@
     var slow = rows.filter(function (p) { return p.status === "coaching" && p.days > p.target; });
     var html = "";
     if (held.length && filters.story !== "held") {
-      html += action("Review the completion gap", plural(held.length, "person", "people") + " finished the course and still cannot take a full assignment. The intended result is those people moving to ready, not another completion count.", { id: "held", active: false });
+      html += action("Review the completion gap", plural(held.length, "person", "people") + " finished the course and still cannot take a full assignment. Open that group and clear the hold that is keeping each person off a full assignment.", { id: "held", active: false });
     }
     if (overdue.length && filters.status !== "overdue") {
-      html += action("Recover overdue recerts", plural(overdue.length, "person", "people") + " cannot take a full assignment until the annual recert is current. Hold independent work until that check is current. The intended result is a current recert and a return to ready.", { id: "overdue" });
+      html += action("Recover overdue recerts", plural(overdue.length, "person", "people") + " cannot take a full assignment until the annual recert is current. Hold independent work until that check is current.", { id: "overdue" });
     }
     if (deviceHole.length && filters.skill !== "device") {
       var site = holeSite(compareRows({ site: true }), "device");
       var siteNote = site && site.missing && filters.site === "all" ? " The heaviest gap is " + site.name + " (" + site.missing + ")." : "";
-      html += action("Run a device-check clinic", plural(deviceHole.length, "person", "people") + (deviceHole.length === 1 ? " is" : " are") + " missing a current device check." + siteNote + " The intended result is a current device check and a coach sign-off.", { id: "device" });
+      html += action("Run a device-check clinic", plural(deviceHole.length, "person", "people") + (deviceHole.length === 1 ? " is" : " are") + " missing a current device check." + siteNote + " Run the check, then book coach sign-off.", { id: "device" });
     }
     if (slow.length && filters.status !== "coaching") {
-      html += action("Assign coach time past the role target", plural(slow.length, "person", "people") + (slow.length === 1 ? " has" : " have") + " current certifications, " + (slow.length === 1 ? "is" : "are") + " past the role target, and still need a coach sign-off. The intended result is an observed shift and a sign-off, not more course time.", { id: "coaching" });
+      html += action("Assign coach time past the role target", plural(slow.length, "person", "people") + (slow.length === 1 ? " has" : " have") + " current certifications, " + (slow.length === 1 ? "is" : "are") + " past the role target, and still need a coach sign-off. Assign an observed shift. More course time will not clear this hold.", { id: "coaching" });
     }
     if (filters.site === "all" && filters.status === "all" && !filters.skill && !filters.story) {
       var west = rowsFor({ site: true, status: true, skill: true, story: true }).filter(function (p) { return p.site === "west"; });
       if (west.length) {
         var westReady = west.filter(function (p) { return p.status === "ready"; }).length;
         if (pct(westReady, west.length) <= 35) {
-          html += action("Brief West clinic first", "West clinic is at " + pct(westReady, west.length) + "% ready. Device check and recert are the two holds. Brief that site before treating the overall ready-to-work rate as the operating picture.", { id: "west" });
+          html += action("Brief West clinic first", "West clinic is at " + pct(westReady, west.length) + "% ready. Device check and recert are the two holds. Brief Owen Blake, the West coach, and the operations partner for that site before treating the overall ready-to-work rate as the operating picture.", { id: "west" });
         }
       }
     }
-    if (!html) html = action("Hold the current plan", "This view is inside the ready-to-work band. Keep the weekly check on overdue recerts and coach sign-off. The measure remains ready to work, and course completion stays the comparison.");
+    if (!html) html = action("Hold the current plan", "This view is inside the ready-to-work band. Keep the weekly check on overdue recerts and coach sign-off. Ready to work remains the measure, and course completion stays the comparison.");
     host.innerHTML = html;
     host.querySelectorAll(".action[data-jump]").forEach(function (btn) {
       btn.addEventListener("click", function () {
