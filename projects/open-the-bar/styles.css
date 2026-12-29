@@ -39,7 +39,6 @@ h2:focus-visible { outline: 2px solid var(--wood); outline-offset: 3px; }
 h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); }
 .intro-copy p, .result p { color: #f3eadc; }
 .mode-help { margin: 12px 0 0; font-size: 0.95rem; color: #e4d3bc; }
-.brief-hint { margin: 10px 0 0; max-width: 34rem; color: #e4d3bc; font-size: 0.9rem; }
 .about h3 { font-size: 1.05rem; margin: 14px 0 6px; }
 .mode-row, .end-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn {
