@@ -1,6 +1,27 @@
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) document.body.classList.add("reduce-motion");
+    if (reduce) document.body.classList.add("reduce-motion");
+
+    function fitPhotoScan() {
+      var tile = document.querySelector(".welcome-grid .id-tile");
+      if (!tile) return;
+      var img = tile.querySelector("img");
+      var scan = tile.querySelector(".photo-scan");
+      if (!img || !scan) return;
+      scan.style.left = img.offsetLeft + "px";
+      scan.style.top = img.offsetTop + "px";
+      scan.style.width = img.offsetWidth + "px";
+      scan.style.height = img.offsetHeight + "px";
+      scan.style.right = "auto";
+      scan.style.bottom = "auto";
+      scan.style.maxHeight = "none";
+      scan.style.aspectRatio = "auto";
+    }
+    fitPhotoScan();
+    window.addEventListener("resize", fitPhotoScan);
+    window.addEventListener("load", fitPhotoScan);
+    var welcomeShot = document.querySelector(".welcome-grid .id-tile img");
+    if (welcomeShot) welcomeShot.addEventListener("load", fitPhotoScan);
 
   var LAST = 5;
   var WORK = 2;
@@ -437,6 +458,12 @@
 
     window.__boardNoteTravel = function () {
       if (!preview || reduce || !document.body.classList.contains("is-live")) return;
+      var bits = ["note-name", "note-email", "note-msg"].map(function (id) {
+        var el = document.getElementById(id);
+        return el ? el.textContent.replace(/\s+/g, " ").trim() : "";
+      }).filter(function (text) { return text && text !== "Name" && text !== "Email" && text !== "Message"; });
+      var wireText = preview.querySelector(".wire-text");
+      if (wireText) wireText.textContent = bits.join(" · ");
       preview.classList.remove("is-receiving");
       void preview.offsetWidth;
       preview.classList.add("is-receiving");
