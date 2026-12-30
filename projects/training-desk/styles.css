@@ -44,7 +44,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; min-height: 100%; }
-#stage { display: block; width: 100%; height: calc(100vh - 108px); min-height: 560px; background: #10161c; border-radius: 18px; }
+#stage { display: block; width: 100%; height: calc(100vh - 108px); min-height: 560px; background: #10161c; border-radius: 18px; touch-action: none; }
 .floor { display: block; position: relative; margin: 0 0 8px; }
 .stage-wrap { position: relative; }
 .floor .dock, .floor .week-strip {
@@ -296,7 +296,7 @@ h2 { font-size: 0.98rem; }
 }
 .floor .floor-actions .btn { background: rgba(16, 22, 28, 0.88); color: #f4efe6; }
 .ending {
-  position: absolute; z-index: 5; left: 16px; right: 16px; bottom: 118px;
+  position: absolute; z-index: 5; left: 16px; right: 16px; bottom: 148px;
   margin: 0; padding: 12px 14px; border-radius: 14px;
   background: rgba(16, 22, 28, 0.92); color: #f4efe6;
   box-shadow: inset 3px 0 0 var(--gold);
@@ -426,7 +426,7 @@ select, input[type="search"] { color: #f4efe6; background: #24303a; }
   .area-tabs { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }
   .area-tab { min-height: 40px; border: 0; border-radius: 10px; padding: 6px 10px; font: inherit; font-weight: 700; background: #24303a; color: #f4efe6; }
   .area-tab.is-on { box-shadow: inset 0 0 0 2px var(--gold); }
-  #stage { height: calc(100dvh - 268px); min-height: 380px; }
+  #stage { height: calc(100dvh - 524px); min-height: 280px; max-height: 340px; }
   .drag-hint { left: 10px; right: 10px; max-width: none; top: 10px; }
   .floor-actions { position: static; margin: 6px 0; }
   .ending {

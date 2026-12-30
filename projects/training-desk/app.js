@@ -268,6 +268,7 @@
     previewSite = null;
     weekEnded = false;
     mondayPlaced = false;
+    if (!silent) dismissHint();
     if (animate) {
       playServe(sessionId, siteId, take.map(function (p) { return p.id; }), move, beforeReady);
     } else {
@@ -433,6 +434,7 @@
     armed = null;
     previewSite = null;
     mondayPlaced = false;
+    if (!silent) dismissHint();
     if (!silent) {
       easeCamera(toId, 1);
       walkCoach(fromId, toId, function () {
@@ -557,6 +559,7 @@
     });
     plan = plan.filter(function (move) { return move.type === "lend" || move.used; });
     mondayPlaced = true;
+    dismissHint();
     freshIds = {};
     people.forEach(function (p) {
       var before = baseline.filter(function (row) { return row.id === p.id; })[0];
@@ -999,12 +1002,12 @@
   function bindDrag(btn, payload) {
     var start = null;
     var dragging = false;
-    btn.addEventListener("pointerdown", function (e) {
-      if (btn.disabled || e.button) return;
-      start = { x: e.clientX, y: e.clientY, id: e.pointerId };
-      dragging = false;
-    });
-    btn.addEventListener("pointermove", function (e) {
+    function stopTracking() {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", cancelDrag);
+    }
+    function onMove(e) {
       if (!start || e.pointerId !== start.id) return;
       var dx = e.clientX - start.x;
       var dy = e.clientY - start.y;
@@ -1012,8 +1015,6 @@
       if (!dragging) {
         dragging = true;
         armed = payload;
-        dismissHint();
-        btn.setPointerCapture(e.pointerId);
         ghost.hidden = false;
         var label = btn.querySelector("strong");
         ghost.textContent = label ? label.textContent : (btn.childNodes[0].textContent || btn.textContent);
@@ -1021,11 +1022,12 @@
       ghost.style.left = (e.clientX + 12) + "px";
       ghost.style.top = (e.clientY + 12) + "px";
       highlightDrop(e.clientX, e.clientY);
-    });
+    }
     function endDrag(e) {
       if (!start || (e.pointerId != null && e.pointerId !== start.id)) return;
       var siteId = dragging ? siteAt(e.clientX, e.clientY) : null;
       start = null;
+      stopTracking();
       ghost.hidden = true;
       clearDrop();
       if (dragging && siteId) {
@@ -1037,12 +1039,21 @@
       if (dragging) btn._dragged = true;
       dragging = false;
     }
-    btn.addEventListener("pointerup", endDrag);
-    btn.addEventListener("pointercancel", function () {
+    function cancelDrag() {
       start = null;
       dragging = false;
+      stopTracking();
       ghost.hidden = true;
       clearDrop();
+    }
+    btn.addEventListener("pointerdown", function (e) {
+      if (btn.disabled || e.button) return;
+      start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      dragging = false;
+      try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", cancelDrag);
     });
   }
 
@@ -1607,13 +1618,45 @@
     var canvas = document.getElementById("stage");
     var dragCoach = null;
     var dragStart = null;
+    function moveCoach(e) {
+      if (!dragCoach) return;
+      var world = window.TRAINING_FLOOR.worldFromClient(canvas, e.clientX, e.clientY);
+      if (world) carry = { id: dragCoach, x: world.x, y: world.y };
+      armed = "coach:" + dragCoach;
+      highlightDrop(e.clientX, e.clientY);
+    }
+    function finishCoach(e) {
+      if (!dragCoach) return;
+      var siteId = siteAt(e.clientX, e.clientY);
+      var from = dragCoach;
+      var moved = dragStart && (Math.abs(e.clientX - dragStart.x) + Math.abs(e.clientY - dragStart.y) > 8);
+      dragCoach = null;
+      dragStart = null;
+      carry = null;
+      clearDrop();
+      window.removeEventListener("pointermove", moveCoach);
+      window.removeEventListener("pointerup", finishCoach);
+      window.removeEventListener("pointercancel", cancelCoach);
+      if (moved && siteId) applyLend(from, siteId);
+      else {
+        armed = armed === "coach:" + from ? null : "coach:" + from;
+        render();
+        announce(armed ? "Coach selected. Choose a site to lend spare slots." : "Coach cleared.");
+      }
+    }
+    function cancelCoach() {
+      dragCoach = null;
+      dragStart = null;
+      carry = null;
+      clearDrop();
+      window.removeEventListener("pointermove", moveCoach);
+      window.removeEventListener("pointerup", finishCoach);
+      window.removeEventListener("pointercancel", cancelCoach);
+      renderFloor();
+    }
     canvas.addEventListener("pointermove", function (e) {
       if (dragCoach) {
-        var world = window.TRAINING_FLOOR.worldFromClient(canvas, e.clientX, e.clientY);
-        if (world) carry = { id: dragCoach, x: world.x, y: world.y };
-        armed = "coach:" + dragCoach;
-        dismissHint();
-        highlightDrop(e.clientX, e.clientY);
+        moveCoach(e);
         return;
       }
       var hit = window.TRAINING_FLOOR.hit(canvas, e.clientX, e.clientY);
@@ -1635,24 +1678,15 @@
       if (hit && hit.kind === "coach" && week === 12 && !busy) {
         dragCoach = hit.id;
         dragStart = { x: e.clientX, y: e.clientY };
-        canvas.setPointerCapture(e.pointerId);
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        window.addEventListener("pointermove", moveCoach);
+        window.addEventListener("pointerup", finishCoach);
+        window.addEventListener("pointercancel", cancelCoach);
       }
     });
     canvas.addEventListener("pointerup", function (e) {
       if (dragCoach) {
-        var siteId = siteAt(e.clientX, e.clientY);
-        var from = dragCoach;
-        var moved = dragStart && (Math.abs(e.clientX - dragStart.x) + Math.abs(e.clientY - dragStart.y) > 8);
-        dragCoach = null;
-        dragStart = null;
-        carry = null;
-        clearDrop();
-        if (moved && siteId) applyLend(from, siteId);
-        else {
-          armed = armed === "coach:" + from ? null : "coach:" + from;
-          render();
-          announce(armed ? "Coach selected. Choose a site to lend spare slots." : "Coach cleared.");
-        }
+        finishCoach(e);
         return;
       }
       var hit = window.TRAINING_FLOOR.hit(canvas, e.clientX, e.clientY);
@@ -1814,6 +1848,7 @@
   });
 
   function dismissHint() {
+    if (!document.getElementById("drag-hint")) return;
     hintOpen = false;
     var hint = document.getElementById("drag-hint");
     if (hint) hint.hidden = true;
@@ -1825,6 +1860,12 @@
     try { seen = localStorage.getItem("training-desk-hint") === "seen"; } catch (e) {}
     var hint = document.getElementById("drag-hint");
     if (!hint || seen) return;
+    var copy = hint.querySelector("p");
+    if (copy) {
+      copy.textContent = window.innerWidth < 860
+        ? "Tap a kit, then tap the room."
+        : "Drag a kit onto a clinic, or pick up a coach.";
+    }
     hintOpen = true;
     hint.hidden = false;
   }

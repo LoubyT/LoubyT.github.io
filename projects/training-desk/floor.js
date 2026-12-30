@@ -562,21 +562,33 @@
     minY -= 58;
     var insetBottom = state.insetBottom || 0;
     var scale = Math.min((cssW - 8) / (maxX - minX), (cssH - insetBottom - 8) / (maxY - minY));
-    if (state.focusSite) scale = ((cssH - insetBottom - 8) / (maxY - minY)) * 0.9;
-    else if (cameraT > 0) scale *= 1.22 + 0.38 * cameraT;
-    else scale *= 1.34;
+    if (state.focusSite) {
+      scale = Math.min((cssW - 28) / (maxX - minX), (cssH - insetBottom - 36) / (maxY - minY));
+    } else if (cameraT > 0) scale *= 1.22 + 0.38 * cameraT;
+    else scale *= 1.16;
     var ox = (cssW - (maxX - minX) * scale) / 2 - minX * scale;
     var oy = ((cssH - insetBottom) - (maxY - minY) * scale) / 2 - minY * scale;
     if (state.focusSite) {
-      var coachIndex = ["east", "west", "mobile"].indexOf(state.focusSite);
-      var coachPt = iso(0, 0, roomOrigin(coachIndex < 0 ? 0 : coachIndex).x + 9.15, roomOrigin(coachIndex < 0 ? 0 : coachIndex).y + 3.2);
+      var labelIndex = ["east", "west", "mobile"].indexOf(state.focusSite);
+      var labelOrigin = roomOrigin(labelIndex < 0 ? 0 : labelIndex);
+      var labelPt = iso(0, 0, labelOrigin.x + 6, labelOrigin.y + 0.15, 46);
+      var coachPt = iso(0, 0, labelOrigin.x + 9.15, labelOrigin.y + 3.2);
       var guard = 0;
-      while (guard < 8 && ox + coachPt.x * scale > cssW - 34) {
+      while (guard < 10) {
+        var labelX = ox + labelPt.x * scale;
+        var coachX = ox + coachPt.x * scale;
+        var labelY = oy + labelPt.y * scale;
+        if (labelX < cssW - 62 && coachX < cssW - 36 && labelX > 62 && coachX > 28 && labelY > 18) break;
         scale *= 0.96;
         ox = (cssW - (maxX - minX) * scale) / 2 - minX * scale;
         oy = ((cssH - insetBottom) - (maxY - minY) * scale) / 2 - minY * scale;
         guard += 1;
       }
+      var contentTop = oy + minY * scale;
+      var contentBottom = oy + maxY * scale;
+      var shift = (cssH - 12) - contentBottom;
+      if (contentTop + shift < 104) shift = 104 - contentTop;
+      oy += shift;
     }
     ctx.save();
     ctx.translate(ox, oy);
