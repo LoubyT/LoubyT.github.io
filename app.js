@@ -81,6 +81,7 @@
     }
     if (!opts.keepHash) setHash(station);
     if (window.__boardAlive && window.__boardAlive.onStation) window.__boardAlive.onStation(station);
+    if (window.__boardMoments) window.__boardMoments(station);
   }
 
   document.querySelectorAll("[data-go]").forEach(function (btn) {
@@ -240,6 +241,7 @@
       el.addEventListener("input", function () {
         answers[i] = el.value;
         updateNote();
+        if (window.__boardNoteTravel) window.__boardNoteTravel();
       });
     });
 
@@ -249,6 +251,7 @@
       if (field && !field.reportValidity()) return;
       answers[chatStep] = field ? field.value : "";
       updateNote();
+      if (window.__boardNoteTravel) window.__boardNoteTravel();
       if (chatStep < steps.length - 1) showStep(chatStep + 1);
     });
     if (backBtn) backBtn.addEventListener("click", function () {
@@ -403,6 +406,50 @@
   var start = stationFromHash();
   go(start == null ? 0 : start, { silent: true, keepHash: start != null });
   if (start == null) setHash(0);
+
+  (function initStationMoments() {
+    var momentTimer = 0;
+    var noteTimer = 0;
+    var preview = document.getElementById("note-preview");
+
+    function clearMoments() {
+      document.body.classList.remove(
+        "moment-exp", "moment-work", "moment-approach", "moment-job", "moment-contact",
+        "exp-settled", "work-settled", "job-settled"
+      );
+    }
+
+    window.__boardMoments = function (n) {
+      window.clearTimeout(momentTimer);
+      clearMoments();
+      if (reduce || !document.body.classList.contains("is-live")) return;
+      var cls = n === 1 ? "moment-exp" : n === 2 ? "moment-work" : n === 3 ? "moment-approach" : n === 4 ? "moment-job" : n === 5 ? "moment-contact" : "";
+      if (!cls) return;
+      void document.body.offsetWidth;
+      document.body.classList.add(cls);
+      momentTimer = window.setTimeout(function () {
+        document.body.classList.remove(cls);
+        if (n === 1) document.body.classList.add("exp-settled");
+        if (n === 2) document.body.classList.add("work-settled");
+        if (n === 4) document.body.classList.add("job-settled");
+      }, n === 4 ? 2600 : 2000);
+    };
+
+    window.__boardNoteTravel = function () {
+      if (!preview || reduce || !document.body.classList.contains("is-live")) return;
+      preview.classList.remove("is-receiving");
+      void preview.offsetWidth;
+      preview.classList.add("is-receiving");
+      window.clearTimeout(noteTimer);
+      noteTimer = window.setTimeout(function () {
+        preview.classList.remove("is-receiving");
+      }, 760);
+    };
+
+    window.__boardMomentsLive = function () {
+      window.__boardMoments(station);
+    };
+  })();
 
   (function initBoardLife() {
     var stage = document.getElementById("power-stage");
@@ -801,6 +848,7 @@
           if (step[1] === "live") {
             document.body.classList.remove("is-powering");
             document.body.classList.add("is-live");
+            if (window.__boardMomentsLive) window.__boardMomentsLive();
             if (railLabel) railLabel.textContent = "Live";
           } else {
             document.body.classList.add(step[1]);
@@ -814,6 +862,7 @@
       clearWakes();
       document.body.classList.remove("is-live", "is-powering");
       document.body.classList.add("is-standby");
+      if (window.__boardMoments) window.__boardMoments(-1);
       if (railLabel) railLabel.textContent = "Standby";
       drawTraces(0);
     }
