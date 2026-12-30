@@ -246,7 +246,7 @@
     ctx.restore();
   }
 
-  function drawCoach(ctx, x, y, coach, scale, labelShift) {
+  function drawCoach(ctx, x, y, coach, scale, labelShift, hideName) {
     var s = 1.55 * scale;
     ctx.save();
     ctx.translate(x, y);
@@ -297,10 +297,12 @@
     ctx.lineTo(0, -37.2 * s);
     ctx.lineTo(3.2 * s, -34.5 * s);
     ctx.stroke();
-    ctx.fillStyle = "#f4efe6";
-    ctx.font = "600 " + Math.max(10, 11 * scale) + "px IBM Plex Sans, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(coach.name.split(" ")[0], labelShift || 0, 18 * s);
+    if (!hideName) {
+      ctx.fillStyle = "#f4efe6";
+      ctx.font = "600 " + Math.max(10, 11 * scale) + "px IBM Plex Sans, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(coach.name.split(" ")[0], labelShift || 0, 18 * s);
+    }
     ctx.restore();
   }
 
@@ -563,33 +565,13 @@
     var insetBottom = state.insetBottom || 0;
     var scale = Math.min((cssW - 8) / (maxX - minX), (cssH - insetBottom - 8) / (maxY - minY));
     if (state.focusSite) {
-      scale = Math.min((cssW - 28) / (maxX - minX), (cssH - insetBottom - 36) / (maxY - minY));
+      scale = (cssW - 16) / (maxX - minX);
+      var roomH = (maxY - minY) * scale;
+      if (roomH > cssH - 36) scale *= (cssH - 36) / roomH;
     } else if (cameraT > 0) scale *= 1.22 + 0.38 * cameraT;
     else scale *= 1.16;
     var ox = (cssW - (maxX - minX) * scale) / 2 - minX * scale;
     var oy = ((cssH - insetBottom) - (maxY - minY) * scale) / 2 - minY * scale;
-    if (state.focusSite) {
-      var labelIndex = ["east", "west", "mobile"].indexOf(state.focusSite);
-      var labelOrigin = roomOrigin(labelIndex < 0 ? 0 : labelIndex);
-      var labelPt = iso(0, 0, labelOrigin.x + 6, labelOrigin.y + 0.15, 46);
-      var coachPt = iso(0, 0, labelOrigin.x + 9.15, labelOrigin.y + 3.2);
-      var guard = 0;
-      while (guard < 10) {
-        var labelX = ox + labelPt.x * scale;
-        var coachX = ox + coachPt.x * scale;
-        var labelY = oy + labelPt.y * scale;
-        if (labelX < cssW - 62 && coachX < cssW - 36 && labelX > 62 && coachX > 28 && labelY > 18) break;
-        scale *= 0.96;
-        ox = (cssW - (maxX - minX) * scale) / 2 - minX * scale;
-        oy = ((cssH - insetBottom) - (maxY - minY) * scale) / 2 - minY * scale;
-        guard += 1;
-      }
-      var contentTop = oy + minY * scale;
-      var contentBottom = oy + maxY * scale;
-      var shift = (cssH - 12) - contentBottom;
-      if (contentTop + shift < 104) shift = 104 - contentTop;
-      oy += shift;
-    }
     ctx.save();
     ctx.translate(ox, oy);
     ctx.scale(scale, scale);
@@ -719,7 +701,7 @@
         depth: pose.x + pose.y,
         draw: function () {
           var p = iso(0, 0, pose.x, pose.y);
-          drawCoach(ctx, p.x, p.y, coach, 1, pose.labelShift || 0);
+          drawCoach(ctx, p.x, p.y, coach, 1, pose.labelShift || 0, !!state.focusSite);
         }
       });
       hits.push({ kind: "coach", id: coach.id, x: pose.x, y: pose.y, site: coach.id });
@@ -732,20 +714,22 @@
     drawables.forEach(function (d) { d.draw(); });
 
     var labels = ["East clinic", "West clinic", "Mobile bay"];
-    labels.forEach(function (text, index) {
-      var o = roomOrigin(index);
-      var p = iso(0, 0, o.x + 6, o.y + 0.15, 46);
-      ctx.fillStyle = index === 1 ? "#f0c2b4" : "#e7eef3";
-      ctx.font = "700 13px IBM Plex Sans, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(text, p.x, p.y);
-    });
+    if (!state.focusSite) {
+      labels.forEach(function (text, index) {
+        var o = roomOrigin(index);
+        var p = iso(0, 0, o.x + 6, o.y + 0.15, 46);
+        ctx.fillStyle = index === 1 ? "#f0c2b4" : "#e7eef3";
+        ctx.font = "700 13px IBM Plex Sans, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(text, p.x, p.y);
+      });
+    }
 
     if (state.carry) {
       var carried = coaches.filter(function (c) { return c.id === state.carry.id; })[0];
       if (carried) {
         var cp = iso(0, 0, state.carry.x, state.carry.y);
-        drawCoach(ctx, cp.x, cp.y - 8, carried, 1.08, 0);
+        drawCoach(ctx, cp.x, cp.y - 8, carried, 1.08, 0, !!state.focusSite);
       }
     }
 
@@ -776,6 +760,35 @@
     }
 
     ctx.restore();
+
+    if (state.focusSite) {
+      var focusIndex = ["east", "west", "mobile"].indexOf(state.focusSite);
+      var focusOrigin = roomOrigin(focusIndex < 0 ? 0 : focusIndex);
+      var roomLabel = iso(0, 0, focusOrigin.x + 6, focusOrigin.y + 0.15, 46);
+      var roomName = labels[focusIndex < 0 ? 0 : focusIndex];
+      ctx.font = "700 12px IBM Plex Sans, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = focusIndex === 1 ? "#f0c2b4" : "#e7eef3";
+      var roomHalf = ctx.measureText(roomName).width / 2;
+      var roomX = Math.max(roomHalf + 6, Math.min(cssW - roomHalf - 6, ox + roomLabel.x * scale));
+      var roomY = Math.max(16, oy + roomLabel.y * scale);
+      ctx.fillText(roomName, roomX, roomY);
+      coaches.forEach(function (coach, index) {
+        if (state.carry && state.carry.id === coach.id) return;
+        var pose = (state.coaches && state.coaches[coach.id]) || coachHome(index, state);
+        if (pose.x < focusOrigin.x - 0.4 || pose.x > focusOrigin.x + ROOM_W + 0.6 || pose.y < focusOrigin.y - 0.4 || pose.y > focusOrigin.y + ROOM_D + 0.8) return;
+        var cp = iso(0, 0, pose.x, pose.y);
+        var cx = ox + cp.x * scale;
+        var cy = oy + cp.y * scale;
+        if (cx < 0 || cx > cssW || cy < 0 || cy > cssH) return;
+        var coachName = coach.name.split(" ")[0];
+        ctx.font = "600 12px IBM Plex Sans, sans-serif";
+        ctx.fillStyle = "#f4efe6";
+        var coachHalf = ctx.measureText(coachName).width / 2;
+        cx = Math.max(coachHalf + 4, Math.min(cssW - coachHalf - 4, cx));
+        ctx.fillText(coachName, cx, Math.min(cssH - 4, cy + 18));
+      });
+    }
 
     var tip = null;
     if (state.hoverId || state.focusId) {

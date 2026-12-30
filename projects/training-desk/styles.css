@@ -405,7 +405,7 @@ select, input[type="search"] { color: #f4efe6; background: #24303a; }
   .brand, .concept-full { display: none; }
   .concept-short { display: inline; }
   .top-actions { gap: 8px; }
-  .wrap { padding: 6px 12px 28px; }
+  .wrap { padding: 6px 12px 8px; }
   h1 { font-size: 1.15rem; }
   .command { gap: 4px; margin-bottom: 4px; }
   .goal { padding: 6px 8px; }
@@ -426,15 +426,22 @@ select, input[type="search"] { color: #f4efe6; background: #24303a; }
   .area-tabs { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }
   .area-tab { min-height: 40px; border: 0; border-radius: 10px; padding: 6px 10px; font: inherit; font-weight: 700; background: #24303a; color: #f4efe6; }
   .area-tab.is-on { box-shadow: inset 0 0 0 2px var(--gold); }
-  #stage { height: calc(100dvh - 524px); min-height: 280px; max-height: 340px; }
-  .drag-hint { left: 10px; right: 10px; max-width: none; top: 10px; }
+  #stage { height: min(250px, calc(100vw - 28px)); min-height: 220px; max-height: 270px; }
+  .drag-hint { position: static; left: auto; right: auto; max-width: none; top: auto; margin: 0 0 6px; }
   .floor-actions { position: static; margin: 6px 0; }
   .ending {
-    position: absolute; left: 10px; right: 10px; bottom: 10px;
-    margin: 0; flex-direction: column; align-items: stretch;
+    position: static; left: auto; right: auto; bottom: auto;
+    margin: 8px 0 0; flex-direction: column; align-items: stretch;
   }
   .stage-wrap { position: relative; }
-  .drag-hint { top: 48px; }
+  .floor .week-strip {
+    display: grid; grid-template-columns: auto 1fr auto; height: auto;
+    align-items: center; gap: 6px 8px; padding: 6px 8px;
+  }
+  .floor .week-strip #play-quarter { grid-column: 1; grid-row: 1; }
+  .floor .week-strip .scrub-label { grid-column: 2; grid-row: 1; justify-self: center; }
+  .floor .week-strip #run-week { grid-column: 3; grid-row: 1; }
+  .floor .week-strip #week-scrub { grid-column: 1 / -1; grid-row: 2; width: 100%; min-width: 180px; }
   .dock {
     position: static; margin: 8px 0 0;
     border-radius: 16px; padding: 8px 12px;

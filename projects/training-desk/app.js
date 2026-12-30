@@ -38,6 +38,7 @@
   var filters = { site: "all", role: "all", cohort: "all", status: "all", skill: null };
   var week = 12;
   var armed = null;
+  var missText = "";
   var plan = [];
   var people = [];
   var baseline = [];
@@ -265,6 +266,7 @@
     };
     plan.push(move);
     armed = null;
+    missText = "";
     previewSite = null;
     weekEnded = false;
     mondayPlaced = false;
@@ -432,6 +434,7 @@
     };
     plan.push(move);
     armed = null;
+    missText = "";
     previewSite = null;
     mondayPlaced = false;
     if (!silent) dismissHint();
@@ -515,6 +518,7 @@
     mondayPlaced = false;
     resetPeople();
     armed = null;
+    missText = "";
     week = 12;
     stopPlay();
     render();
@@ -559,6 +563,7 @@
     });
     plan = plan.filter(function (move) { return move.type === "lend" || move.used; });
     mondayPlaced = true;
+    missText = "";
     dismissHint();
     freshIds = {};
     people.forEach(function (p) {
@@ -650,6 +655,7 @@
     if (anyFilter() && rows.length !== 72) {
       lede.textContent = plural(rows.length, "person", "people") + " match the floor filter.";
     }
+    if (missText && armed && week === 12 && !weekEnded) lede.textContent = missText;
     renderGoal(ready);
   }
 
@@ -992,6 +998,7 @@
         if (btn._dragged) { btn._dragged = false; e.preventDefault(); return; }
         var id = btn.getAttribute("data-session");
         armed = armed === id ? null : id;
+        missText = "";
         render();
         announce(armed ? "Session selected. Choose a site." : "Session cleared.");
       });
@@ -1464,10 +1471,10 @@
       return;
     }
     box.hidden = false;
-    line.textContent = endingText();
+    line.textContent = window.innerWidth < 860 ? endingText(true) : endingText();
   }
 
-  function endingText() {
+  function endingText(short) {
     var ready = people.filter(function (p) { return p.status === "ready"; }).length;
     var queue = people.filter(function (p) { return p.status === "coaching"; }).length;
     var overdue = people.filter(function (p) { return p.status === "overdue"; }).length;
@@ -1483,6 +1490,13 @@
     if (gap) blocks.push(gap + " still missing a certification");
     if (overdue) blocks.push(overdue + " still overdue for recert");
     var blocked = blocks.length ? "What still blocks people: " + blocks.join(", ") + "." : "Every person on this sample roster can take a full assignment.";
+    if (short) {
+      var shortBlocks = [];
+      if (queue) shortBlocks.push(queue + " wait on sign-off");
+      if (gap) shortBlocks.push(gap + " missing a certification");
+      if (overdue) shortBlocks.push(overdue + " overdue");
+      return ready + " of 72 Monday seats. " + (shortBlocks.length ? shortBlocks.join(", ") + "." : "Every seat can take a full assignment.");
+    }
     return covered + " " + blocked;
   }
 
@@ -1674,6 +1688,7 @@
       }
     });
     canvas.addEventListener("pointerdown", function (e) {
+      if (armed && week === 12 && !busy) return;
       var hit = window.TRAINING_FLOOR.hit(canvas, e.clientX, e.clientY);
       if (hit && hit.kind === "coach" && week === 12 && !busy) {
         dragCoach = hit.id;
@@ -1689,6 +1704,18 @@
         finishCoach(e);
         return;
       }
+      if (armed && week === 12 && !busy) {
+        var siteId = siteAt(e.clientX, e.clientY);
+        if (siteId) {
+          missText = "";
+          placeArmed(siteId);
+        } else {
+          missText = "That tap missed the room. The move is still selected.";
+          renderCommand();
+          announce(missText);
+        }
+        return;
+      }
       var hit = window.TRAINING_FLOOR.hit(canvas, e.clientX, e.clientY);
       if (hit && hit.kind === "person") {
         var person = (week === 12 ? people : baseline).filter(function (p) { return p.id === hit.id; })[0];
@@ -1699,11 +1726,6 @@
         armed = armed === "coach:" + hit.id ? null : "coach:" + hit.id;
         render();
         announce(armed ? "Coach selected. Choose a site to lend spare slots." : "Coach cleared.");
-        return;
-      }
-      if (armed && week === 12 && !busy) {
-        var siteId = siteAt(e.clientX, e.clientY);
-        if (siteId) placeArmed(siteId);
       }
     });
     var touchX = null;
