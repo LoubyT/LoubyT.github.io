@@ -569,6 +569,7 @@
       return;
     }
     if (state.listOpen && bothKnown() && state.nightdesk !== "off" && state.priya !== "locked") {
+      html += '<button type="button" class="nd-switch-row is-next" data-act="shared-off" aria-label="Switch nightdesk off"><span class="obj-label">Switch nightdesk off</span></button>';
       if (!state.leaveAsked) {
         html += '<button type="button" class="leave-nd is-next" data-act="shared-leave" aria-label="Leave nightdesk until noon"><span class="obj-label">Leave nightdesk until noon</span></button>';
       }
@@ -860,7 +861,9 @@
     } else if (id === "eli-open") {
       state.eliIn = true;
       advance(3);
-      setSpeaker("eli", "Named users, a shared login, a starter at 6:30. If named users can open the clinic, I can live with a short delay on the contractors. I cannot live with a surprise at 7. What happens to the night desk if that shared login comes off?");
+      setSpeaker("eli", state.nightdesk === "off"
+        ? "Named users, a shared login, a starter at 6:30. If named users can open the clinic, I can live with a short delay on the contractors. I cannot live with a surprise at 7. The shared login is already off. What does the night desk use instead?"
+        : "Named users, a shared login, a starter at 6:30. If named users can open the clinic, I can live with a short delay on the contractors. I cannot live with a surprise at 7. What happens to the night desk if that shared login comes off?");
       logStep("Brought Eli the list", "Eli now has the open accounts, not a surprise.", "Eli received the open accounts before a promise about 7.");
     } else if (id === "hard-hold") {
       state.date = "question";
