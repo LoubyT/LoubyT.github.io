@@ -47,6 +47,11 @@
       </a>
       <p class="top-meta">Training board</p>
       <div class="top-actions">
+        <div class="power-dock" id="power-dock">
+          <span class="dock-state" id="dock-state"><i class="rail-led" aria-hidden="true"></i><b id="dock-state-label">Standby</b></span>
+          <button type="button" class="btn btn-ghost" id="seat-cable" aria-label="Power the board">Power</button>
+          <button type="button" class="btn btn-ghost" id="unplug-cable" hidden aria-label="Unplug the board">Unplug</button>
+        </div>
         <a class="btn-skip" href="#station-2" id="skip-work"><span class="skip-long">See the work</span><span class="skip-short">Work</span></a>
         <a class="btn-skip" href="#contact" id="skip-contact">Contact</a>
       </div>
@@ -94,10 +99,6 @@
           <div class="power-copy">
             <p class="power-kicker">Board power</p>
             <p class="power-status" id="power-status">Standby. Pull the plug down into the jack.</p>
-            <div class="power-actions">
-              <button type="button" class="btn btn-ghost" id="seat-cable">Power the board</button>
-              <button type="button" class="btn btn-ghost" id="unplug-cable" hidden>Unplug</button>
-            </div>
           </div>
           <p class="sr-only" id="power-live" aria-live="polite"></p>
         </div>
@@ -202,35 +203,6 @@
                 <h2 id="t1">The mission has to <em>matter.</em></h2>
                 <p>The work has to land with real people. That was true at EA, and it's still true at SpaceX.</p>
               </div>
-              <div class="life-exp" aria-hidden="true">
-                <div class="compress">
-                  <div class="compress-labels">
-                    <span>QA onboarding</span>
-                    <b class="from">10 days</b>
-                    <b class="to">4 days</b>
-                  </div>
-                  <div class="day-row">
-                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                  </div>
-                </div>
-                <div class="studio-web">
-                  <div class="trainer-row">
-                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                  </div>
-                  <svg class="studio-wires" viewBox="0 0 240 28" preserveAspectRatio="none">
-                    <path d="M8 2 H232"></path>
-                    <path d="M28 2 V26"></path>
-                    <path d="M74 2 V26"></path>
-                    <path d="M120 2 V26"></path>
-                    <path d="M166 2 V26"></path>
-                    <path d="M212 2 V26"></path>
-                  </svg>
-                  <div class="studio-row">
-                    <b></b><b></b><b></b><b></b><b></b>
-                  </div>
-                  <p>12 trainers · 5 studios</p>
-                </div>
-              </div>
               <div class="mission-grid">
                 <figure class="tile id-tile mission-shot">
                   <i class="magnet" aria-hidden="true"></i>
@@ -242,6 +214,22 @@
                     <small>EA · training leadership</small>
                     <strong>Quality Verification at EA</strong>
                     <p>Before SpaceX I led learning and development operations for Quality Verification at EA, supporting teams across Apex Legends, Battlefield 6, and Star Wars Jedi. I led 12 trainers across 5 studios worldwide. Those games end up in real people's hands, and that mattered to me.</p>
+                    <div class="studio-web" aria-hidden="true">
+                      <div class="trainer-row">
+                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                      </div>
+                      <svg class="studio-wires" viewBox="0 0 240 28" preserveAspectRatio="none">
+                        <path d="M8 2 H232"></path>
+                        <path d="M28 2 V26"></path>
+                        <path d="M74 2 V26"></path>
+                        <path d="M120 2 V26"></path>
+                        <path d="M166 2 V26"></path>
+                        <path d="M212 2 V26"></path>
+                      </svg>
+                      <div class="studio-row">
+                        <b></b><b></b><b></b><b></b><b></b>
+                      </div>
+                    </div>
                   </div>
                   <div class="tile">
                     <i class="magnet" aria-hidden="true"></i>
@@ -254,7 +242,15 @@
                 <article class="tile stat-tile">
                   <small>EA · QA onboarding</small>
                   <strong>10 days down to 4</strong>
-                  <div class="day-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <div class="compress" aria-hidden="true">
+                    <div class="compress-labels">
+                      <b class="from">10 days</b>
+                      <b class="to">4 days</b>
+                    </div>
+                    <div class="day-row">
+                      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    </div>
+                  </div>
                   <p>After we rebuilt QA onboarding, new folks stood on their own a lot sooner.</p>
                 </article>
                 <article class="tile stat-tile">
@@ -490,37 +486,24 @@
                   <i class="job-led" aria-hidden="true"></i>
                   <small>Training leadership</small>
                   <strong>Lead a team that can hold the standard</strong>
-                  <div class="cap-switch switch-team" aria-hidden="true">
-                    <span class="mini-trainers"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-                    <span class="mini-studios"><b></b><b></b><b></b><b></b><b></b></span>
-                  </div>
                   <p>I've led 12 trainers across 5 studios worldwide, supporting Quality Verification at EA on Apex Legends, Battlefield 6, and Star Wars Jedi.</p>
                 </article>
                 <article class="tile">
                   <i class="job-led" aria-hidden="true"></i>
                   <small>Course design</small>
                   <strong>Turn a hard procedure into practice</strong>
-                  <div class="cap-switch switch-practice" aria-hidden="true">
-                    <span>Watch</span><i></i><span>Try</span><i></i><span>Check</span>
-                  </div>
                   <p>I'm an expert in Articulate Storyline 360. I use it to build practice around the step that usually trips people up.</p>
                 </article>
                 <article class="tile">
                   <i class="job-led" aria-hidden="true"></i>
                   <small>Training video</small>
                   <strong>Make the hard moment easy to follow</strong>
-                  <div class="cap-switch switch-video" aria-hidden="true">
-                    <span class="video-frame"><b class="playhead"></b><em></em></span>
-                  </div>
                   <p>I cut training video in Adobe Premiere Pro, so a learner can watch the hard moment, pause it, and try it.</p>
                 </article>
                 <article class="tile">
                   <i class="job-led" aria-hidden="true"></i>
                   <small>Training operations</small>
                   <strong>Keep the program visible</strong>
-                  <div class="cap-switch switch-days" aria-hidden="true">
-                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                  </div>
                   <p>We rebuilt QA onboarding and brought it from 10 days down to 4. I also use AI to build the tools and dashboards that keep training operations running clean.</p>
                 </article>
               </div>

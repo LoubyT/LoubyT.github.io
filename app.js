@@ -489,6 +489,12 @@
     var seatBtn = document.getElementById("seat-cable");
     var unplugBtn = document.getElementById("unplug-cable");
     var railLabel = document.getElementById("rail-power-label");
+    var dockLabel = document.getElementById("dock-state-label");
+    var dockTimer = 0;
+    function setPowerLabel(text) {
+      if (railLabel) railLabel.textContent = text;
+      if (dockLabel) dockLabel.textContent = text;
+    }
     if (!stage || !plugEl || !jackEl || !cableEl) return;
 
     var ROPE = 18;
@@ -533,8 +539,10 @@
       if (compact()) {
         return { x: a.x, y: Math.max(1, jackTop - size.h - 3) };
       }
-      var hang = Math.max(a.y + 54, jackTop - size.h - 42);
-      hang = Math.min(hang, stageBoxNow.height - size.h - 58);
+      var shortStage = stageBoxNow.height < 320;
+      var hang = jackTop - size.h - (shortStage ? 34 : 46);
+      hang = Math.max(a.y + (shortStage ? 22 : 48), hang);
+      hang = Math.min(hang, stageBoxNow.height - size.h - (shortStage ? 28 : 52));
       return { x: a.x + 2, y: hang };
     }
     function plugTip() {
@@ -569,7 +577,9 @@
       var a = anchorPoint();
       var rest = hangRest();
       var hang = Math.hypot(rest.x - a.x, rest.y + 5 - a.y);
-      return Math.max(compact() ? 34 : hang + 86, hang * (compact() ? 1.22 : 1.42));
+      var shortStage = stageBox().height < 320;
+      var extra = compact() ? 0 : (shortStage ? 18 : 72);
+      return Math.max(compact() ? 34 : hang + extra, hang * (compact() ? 1.22 : (shortStage ? 1.12 : 1.32)));
     }
 
     function makeRope() {
@@ -579,7 +589,7 @@
       rope = [];
       for (var i = 0; i < ROPE; i++) {
         var t = i / (ROPE - 1);
-        var belly = compact() ? 0 : -34;
+        var belly = compact() ? 0 : (stageBox().height < 320 ? -10 : -28);
         var x = a.x + (b.x - a.x) * t + Math.sin(t * Math.PI) * belly;
         var y = a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * (8 + slack * 0.18);
         rope.push({ x: x, y: y, px: x, py: y });
@@ -784,8 +794,13 @@
       if (!tracesEl || !board) return;
       var br = board.getBoundingClientRect();
       tracesEl.setAttribute("viewBox", "0 0 " + br.width + " " + br.height);
-      var originEl = jackEl;
+      var docked = document.body.classList.contains("is-docked") || document.body.classList.contains("is-docking");
+      var originEl = docked ? (document.getElementById("dock-state") || jackEl) : jackEl;
       var origin = boardPoint(originEl, 0.5, 0.55);
+      if (docked) {
+        origin.x = clamp(origin.x, 18, br.width - 18);
+        origin.y = 12;
+      }
       var on = document.body.classList.contains("is-live") || document.body.classList.contains("is-powering");
       var p = progress == null ? 1 : progress;
       var opacity = on ? (0.45 + 0.5 * p) : 0.28;
@@ -852,15 +867,18 @@
     function powerUp() {
       document.body.classList.remove("is-standby");
       document.body.classList.add("is-powering");
-      if (railLabel) railLabel.textContent = "Powering";
+      setPowerLabel("Powering");
       clearWakes();
       drawTraces(0.12);
       clearTimeout(powerTimer);
       if (reduce) {
         document.body.classList.remove("is-powering");
         document.body.classList.add("is-live", "wake-1", "wake-2", "wake-3", "wake-4");
-        if (railLabel) railLabel.textContent = "Live";
+        setPowerLabel("Live");
+        document.body.classList.add("is-docked");
+        stopLoop();
         drawTraces(1);
+        fitPhotoScan();
         return;
       }
       var steps = [
@@ -876,7 +894,17 @@
             document.body.classList.remove("is-powering");
             document.body.classList.add("is-live");
             if (window.__boardMomentsLive) window.__boardMomentsLive();
-            if (railLabel) railLabel.textContent = "Live";
+            setPowerLabel("Live");
+            document.body.classList.add("is-docking");
+            drawTraces(1);
+            window.clearTimeout(dockTimer);
+            dockTimer = window.setTimeout(function () {
+              document.body.classList.remove("is-docking");
+              document.body.classList.add("is-docked");
+              stopLoop();
+              drawTraces(1);
+              fitPhotoScan();
+            }, 720);
           } else {
             document.body.classList.add(step[1]);
           }
@@ -887,11 +915,13 @@
 
     function powerDown() {
       clearWakes();
-      document.body.classList.remove("is-live", "is-powering");
+      window.clearTimeout(dockTimer);
+      document.body.classList.remove("is-live", "is-powering", "is-docking", "is-docked");
       document.body.classList.add("is-standby");
       if (window.__boardMoments) window.__boardMoments(-1);
-      if (railLabel) railLabel.textContent = "Standby";
+      setPowerLabel("Standby");
       drawTraces(0);
+      fitPhotoScan();
     }
 
     function seat(fromUser) {
@@ -919,22 +949,30 @@
       locked = false;
       plugEl.classList.remove("seated");
       jackEl.classList.remove("locked", "hot");
-      var rest = hangRest();
-      plug.vx = -1.8;
-      plug.vy = -3.4;
-      plug.x = rest.x + 10;
-      plug.y = rest.y + 6;
       setStatus(standbyStatus());
       setLive("The board is on standby. All content is still readable.");
       if (seatBtn) seatBtn.hidden = false;
       if (unplugBtn) unplugBtn.hidden = true;
       powerDown();
-      makeRope();
-      startLoop();
+      if (station !== 0) go(0);
+      requestAnimationFrame(function () {
+        layoutPlug();
+        var rest = hangRest();
+        plug.vx = -1.8;
+        plug.vy = -3.4;
+        plug.x = rest.x + 10;
+        plug.y = rest.y + 6;
+        plug.rot = 0;
+        makeRope();
+        placePlug();
+        startLoop();
+        fitPhotoScan();
+      });
     }
 
     function tick(now) {
       raf = 0;
+      if (document.body.classList.contains("is-docked")) return;
       if (paused) {
         placePlug();
         stepRope();
@@ -963,6 +1001,7 @@
 
     function startLoop() {
       if (raf || paused) return;
+      if (document.body.classList.contains("is-docked")) return;
       if (reduce) {
         placePlug();
         stepRope();
@@ -1134,6 +1173,11 @@
     }
 
     function layoutPlug() {
+      if (document.body.classList.contains("is-docked")) {
+        drawTraces(document.body.classList.contains("is-live") ? 1 : 0);
+        fitPhotoScan();
+        return;
+      }
       cableReady = false;
       if (locked) {
         var j = jackPoint();
@@ -1169,7 +1213,8 @@
         resetTiles();
         requestAnimationFrame(function () {
           layoutPlug();
-          startLoop();
+          if (!document.body.classList.contains("is-docked")) startLoop();
+          fitPhotoScan();
         });
       }
     };
