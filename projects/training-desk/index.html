@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Training Desk · Clinic floor</title>
   <meta name="description" content="A concept training-operations desk. Fictional sample data for a fictional care organization. Built for the weekly staffing and coaching decision.">
-  <meta name="theme-color" content="#f3efe6">
+  <meta name="theme-color" content="#10161c">
   <meta name="robots" content="noindex">
   <link rel="icon" href="../../icons/favicon.ico" sizes="any">
   <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,7 +28,7 @@
     <section class="command">
       <p class="kicker" id="kicker">Week 12 · sample quarter</p>
       <h1 id="headline">35 of 72 can take a full assignment</h1>
-      <p class="lede" id="lede">West clinic is mostly dark. A lit post is a Monday seat.</p>
+      <p class="lede" id="lede">West clinic is mostly dark.</p>
       <p class="goal-count" id="goal-count" hidden>35 of 72 seats filled</p>
       <div class="seat-bar" id="seat-bar" hidden aria-hidden="true"></div>
     </section>
@@ -40,8 +40,22 @@
         <button type="button" class="area-tab" data-area="mobile">Mobile</button>
         <div class="mini-floor" id="mini-floor" aria-hidden="true"></div>
       </div>
-      <canvas id="stage" width="1200" height="680" tabindex="0" aria-label="Clinic floor. Use the person list for names and details."></canvas>
-      <div class="floor-tip" id="floor-tip" hidden></div>
+      <div class="stage-wrap">
+        <canvas id="stage" width="1200" height="680" tabindex="0" aria-label="Clinic floor. Use the person list for names and details."></canvas>
+        <div class="floor-tip" id="floor-tip" hidden></div>
+        <div class="drag-hint" id="drag-hint" hidden>
+          <p>Drag a kit onto a clinic, or pick up a coach.</p>
+          <button type="button" class="btn" id="dismiss-hint">Got it</button>
+        </div>
+        <section class="ending" id="ending" hidden>
+          <p id="ending-line"></p>
+          <button type="button" class="btn" id="try-again">Try another plan</button>
+        </section>
+      </div>
+      <div class="floor-actions">
+        <button type="button" class="btn" id="monday-plan">Place the Monday plan</button>
+        <button type="button" class="btn" id="reset-plan">Reset the plan</button>
+      </div>
       <div class="floor-sr" id="floor-sr"></div>
       <section class="dock" id="dock" aria-labelledby="dock-title">
         <h2 id="dock-title" class="sr-only">This week's moves</h2>
@@ -56,16 +70,6 @@
         <p class="note" id="week-note" hidden>Week 12 is the staffing week.</p>
       </div>
     </section>
-
-    <section class="ending" id="ending" hidden>
-      <p id="ending-line"></p>
-      <button type="button" class="btn" id="try-again">Try another plan</button>
-    </section>
-
-    <div class="floor-actions">
-      <button type="button" class="btn" id="monday-plan">Place the Monday plan</button>
-      <button type="button" class="btn" id="reset-plan">Reset the plan</button>
-    </div>
 
     <details class="drawer" id="notes">
       <summary>Forecast, briefing, filters, and roster</summary>

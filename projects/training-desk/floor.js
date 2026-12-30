@@ -171,7 +171,7 @@
     var look = lookOf(person.id);
     var status = statusOf(person, week);
     var cloth = roleCloth[person.role] || "#7d8b99";
-    var s = 1.64 * scale * look.build;
+    var s = 1.82 * scale * look.build;
     var seated = pose === "sit" || pose === "work";
     ctx.save();
     ctx.translate(x, y);
@@ -246,45 +246,67 @@
     ctx.restore();
   }
 
-  function drawCoach(ctx, x, y, coach, scale) {
-    var s = 1.35 * scale;
+  function drawCoach(ctx, x, y, coach, scale, labelShift) {
+    var s = 1.55 * scale;
     ctx.save();
     ctx.translate(x, y);
+    ctx.strokeStyle = "rgba(240, 196, 106, 0.85)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 13 * s, 5 * s, 0, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.fillStyle = "rgba(0,0,0,0.42)";
     ctx.beginPath();
     ctx.ellipse(0, 3, 12 * s, 4.6 * s, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#172028";
-    ctx.fillRect(-4.2 * s, -1, 3.2 * s, 9 * s);
-    ctx.fillRect(1.1 * s, -1, 3.2 * s, 9 * s);
+    ctx.fillRect(-4.4 * s, -1, 3.3 * s, 10 * s);
+    ctx.fillRect(1.2 * s, -1, 3.3 * s, 10 * s);
     ctx.fillStyle = coach.accent;
     ctx.beginPath();
-    ctx.moveTo(-8.4 * s, -20 * s);
-    ctx.lineTo(8.4 * s, -20 * s);
-    ctx.lineTo(7 * s, 0);
-    ctx.lineTo(-7 * s, 0);
+    ctx.moveTo(-8.6 * s, -22 * s);
+    ctx.lineTo(8.6 * s, -22 * s);
+    ctx.lineTo(7.2 * s, 0);
+    ctx.lineTo(-7.2 * s, 0);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = shade(coach.accent, 30);
-    ctx.fillRect(-8 * s, -20 * s, 16 * s, 2.2 * s);
     ctx.fillStyle = coach.skin;
     ctx.beginPath();
-    ctx.arc(0, -26 * s, 5.6 * s, 0, Math.PI * 2);
+    ctx.ellipse(-9.2 * s, -12 * s, 2.1 * s, 4.2 * s, 0.35, 0, Math.PI * 2);
+    ctx.ellipse(9.2 * s, -12 * s, 2.1 * s, 4.2 * s, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = shade(coach.accent, 30);
+    ctx.fillRect(-8.2 * s, -22 * s, 16.4 * s, 2.4 * s);
+    ctx.fillStyle = coach.skin;
+    ctx.beginPath();
+    ctx.arc(0, -28 * s, 6.1 * s, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = coach.hair;
     ctx.beginPath();
-    ctx.arc(0, -27.4 * s, 5.8 * s, Math.PI, 0);
+    ctx.arc(0, -29.6 * s, 6.3 * s, Math.PI * 1.02, Math.PI * -0.02);
     ctx.fill();
+    ctx.fillStyle = "#1c2830";
+    ctx.beginPath();
+    ctx.arc(-2.1 * s, -27.4 * s, 0.7 * s, 0, Math.PI * 2);
+    ctx.arc(2.1 * s, -27.4 * s, 0.7 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(244, 239, 230, 0.9)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-3.2 * s, -34.5 * s);
+    ctx.lineTo(0, -37.2 * s);
+    ctx.lineTo(3.2 * s, -34.5 * s);
+    ctx.stroke();
     ctx.fillStyle = "#f4efe6";
     ctx.font = "600 " + Math.max(10, 11 * scale) + "px IBM Plex Sans, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(coach.name.split(" ")[0], 0, 16 * s);
+    ctx.fillText(coach.name.split(" ")[0], labelShift || 0, 18 * s);
     ctx.restore();
   }
 
-  function drawDesk(ctx, ox, oy, x, y, lit, dimRoom, person, week) {
+  function drawDesk(ctx, ox, oy, x, y, lit, dimRoom, person, week, fresh) {
     var p = iso(ox, oy, x + 0.48, y + 0.42);
-    if (lit) glow(ctx, p.x, p.y - 6, dimRoom ? 28 : 34, "rgba(255, 206, 112, 0.28)");
+    if (lit) glow(ctx, p.x, p.y + 2, fresh ? 62 : (dimRoom ? 40 : 48), fresh ? "rgba(255, 214, 120, 0.62)" : "rgba(255, 206, 112, 0.40)");
     var chair = iso(ox, oy, x + 0.48, y + 0.72, 5);
     ctx.fillStyle = lit ? "#3e4c44" : "#2a333c";
     ctx.beginPath();
@@ -300,9 +322,9 @@
       ctx.fillRect(screen.x - 6, screen.y - 5, 12, 3);
     }
     var lamp = iso(ox, oy, x + 0.86, y + 0.18, lit ? 16 : 12);
-    ctx.fillStyle = lit ? "#f6d48a" : "#3a444e";
+    ctx.fillStyle = lit ? (fresh ? "#fff1c2" : "#f6d48a") : "#3a444e";
     ctx.beginPath();
-    ctx.arc(lamp.x, lamp.y, lit ? 3.6 : 2.1, 0, Math.PI * 2);
+    ctx.arc(lamp.x, lamp.y, lit ? (fresh ? 5.2 : 4.1) : 2.1, 0, Math.PI * 2);
     ctx.fill();
     if (person) {
       var seat = iso(ox, oy, x + 0.5, y + 0.78);
@@ -367,12 +389,14 @@
     ctx.restore();
   }
 
-  function drawRoom(ctx, ox, oy, index, dim, doorsOpen) {
+  function drawRoom(ctx, ox, oy, index, dim, doorsOpen, morning) {
     var o = roomOrigin(index);
-    var floor = index === 1 ? "#2a2428" : index === 2 ? "#243038" : "#27343c";
+    var lampsNow = typeof dim === "number" ? dim : (dim ? 1 : 3);
+    var floor = index === 1 ? (lampsNow < 2 && !(morning > 0.45) ? "#2a2428" : "#3a342c") : index === 2 ? "#243038" : "#27343c";
+    var morningLift = morning > 0.2 ? Math.round(22 * morning) : 0;
     for (var x = 0; x < ROOM_W; x++) {
       for (var y = 0; y < ROOM_D; y++) {
-        var shadeAmt = ((x + y) % 2 === 0) ? 0 : -7;
+        var shadeAmt = (((x + y) % 2 === 0) ? 0 : -7) + morningLift;
         var fill = shade(floor, shadeAmt);
         poly(ctx, [
           iso(ox, oy, o.x + x, o.y + y),
@@ -392,8 +416,8 @@
     // front wall with door
     wall(ctx, ox, oy, o.x, o.y + ROOM_D, o.x + 3.8, o.y + ROOM_D, 24, shade(wallFill, -8));
     wall(ctx, ox, oy, o.x + 6.6, o.y + ROOM_D, o.x + ROOM_W, o.y + ROOM_D, 24, shade(wallFill, -8));
-    var lamps = typeof dim === "number" ? dim : (dim ? 1 : 3);
-    var dark = lamps < 2;
+    var lamps = lampsNow;
+    var dark = lamps < 2 && !(morning > 0.45);
     var doorL = iso(ox, oy, o.x + 3.8, o.y + ROOM_D, 20);
     var doorR = iso(ox, oy, o.x + 6.6, o.y + ROOM_D, 20);
     ctx.strokeStyle = doorsOpen ? "rgba(240,196,106,0.9)" : (dark ? "rgba(180,120,90,0.35)" : "rgba(240,196,106,0.55)");
@@ -411,8 +435,8 @@
     for (var L = 0; L < 3; L++) {
       var lp = iso(ox, oy, o.x + 2.2 + L * 3.1, o.y + 1.1, 40);
       var on = L < lamps;
-      if (on) glow(ctx, lp.x, lp.y + 22, dark ? 34 : 78, dark ? "rgba(180,110,80,0.12)" : "rgba(186,220,230,0.20)");
-      ctx.fillStyle = on ? "#e7f1f4" : "#4a403c";
+      if (on) glow(ctx, lp.x, lp.y + 22, dark ? 34 : (morning > 0.4 ? 96 : 82), dark ? "rgba(180,110,80,0.12)" : "rgba(255, 214, 140, 0.28)");
+      ctx.fillStyle = on ? (morning > 0.4 ? "#fff4d2" : "#e7f1f4") : "#4a403c";
       ctx.fillRect(lp.x - 9, lp.y - 2, 18, 3.5);
     }
 
@@ -507,18 +531,26 @@
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
+    var morning = state.morning || 0;
     var bg = ctx.createLinearGradient(0, 0, 0, cssH);
-    bg.addColorStop(0, "#172028");
-    bg.addColorStop(1, "#0c1116");
+    bg.addColorStop(0, morning > 0.4 ? "#3a4a58" : "#172028");
+    bg.addColorStop(1, morning > 0.4 ? "#24303a" : "#0c1116");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, cssW, cssH);
 
     var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    var bounds = [[0.6, 0.6], [37.2, 0.6], [37.2, 15.4], [0.6, 15.4]];
-    if (state.focusSite) {
-      var fi = ["east", "west", "mobile"].indexOf(state.focusSite);
+    var fullBounds = [[0.8, 0.8], [36.6, 0.8], [36.6, 15.2], [0.8, 15.2]];
+    var bounds = fullBounds;
+    var cameraT = state.cameraT || 0;
+    var focusSite = state.focusSite || (cameraT > 0 ? state.cameraSite : null);
+    if (focusSite && (state.focusSite || cameraT > 0)) {
+      var fi = ["east", "west", "mobile"].indexOf(focusSite);
       var fo = roomOrigin(fi < 0 ? 0 : fi);
-      bounds = [[fo.x - 0.4, fo.y - 0.3], [fo.x + ROOM_W + 0.5, fo.y - 0.3], [fo.x + ROOM_W + 0.5, fo.y + ROOM_D + 0.8], [fo.x - 0.4, fo.y + ROOM_D + 0.8]];
+      var focusBounds = [[fo.x - 0.3, fo.y - 0.2], [fo.x + ROOM_W + 0.4, fo.y - 0.2], [fo.x + ROOM_W + 0.4, fo.y + ROOM_D + 0.6], [fo.x - 0.3, fo.y + ROOM_D + 0.6]];
+      var t = state.focusSite ? 1 : cameraT;
+      bounds = fullBounds.map(function (pt, i) {
+        return [pt[0] + (focusBounds[i][0] - pt[0]) * t, pt[1] + (focusBounds[i][1] - pt[1]) * t];
+      });
     }
     bounds.forEach(function (pt) {
       var p = iso(0, 0, pt[0], pt[1]);
@@ -529,16 +561,28 @@
     });
     minY -= 58;
     var insetBottom = state.insetBottom || 0;
-    var scale = Math.min((cssW - 20) / (maxX - minX), (cssH - insetBottom - 16) / (maxY - minY));
-    if (state.focusSite) scale *= 1.48;
-    else scale *= 1.1;
+    var scale = Math.min((cssW - 8) / (maxX - minX), (cssH - insetBottom - 8) / (maxY - minY));
+    if (state.focusSite) scale = ((cssH - insetBottom - 8) / (maxY - minY)) * 0.9;
+    else if (cameraT > 0) scale *= 1.22 + 0.38 * cameraT;
+    else scale *= 1.34;
     var ox = (cssW - (maxX - minX) * scale) / 2 - minX * scale;
     var oy = ((cssH - insetBottom) - (maxY - minY) * scale) / 2 - minY * scale;
+    if (state.focusSite) {
+      var coachIndex = ["east", "west", "mobile"].indexOf(state.focusSite);
+      var coachPt = iso(0, 0, roomOrigin(coachIndex < 0 ? 0 : coachIndex).x + 9.15, roomOrigin(coachIndex < 0 ? 0 : coachIndex).y + 3.2);
+      var guard = 0;
+      while (guard < 8 && ox + coachPt.x * scale > cssW - 34) {
+        scale *= 0.96;
+        ox = (cssW - (maxX - minX) * scale) / 2 - minX * scale;
+        oy = ((cssH - insetBottom) - (maxY - minY) * scale) / 2 - minY * scale;
+        guard += 1;
+      }
+    }
     ctx.save();
     ctx.translate(ox, oy);
     ctx.scale(scale, scale);
-    if (state.focusSite) {
-      var clipIndex = ["east", "west", "mobile"].indexOf(state.focusSite);
+    if (state.focusSite || cameraT > 0.92) {
+      var clipIndex = ["east", "west", "mobile"].indexOf(state.focusSite || state.cameraSite);
       var clipO = roomOrigin(clipIndex < 0 ? 0 : clipIndex);
       ctx.beginPath();
       var clipPts = [
@@ -566,9 +610,9 @@
     }
 
     var lights = state.lights || { east: 3, west: 1, mobile: 2 };
-    drawRoom(ctx, 0, 0, 0, lights.east, state.doorsOpen);
-    drawRoom(ctx, 0, 0, 1, lights.west, state.doorsOpen);
-    drawRoom(ctx, 0, 0, 2, lights.mobile, state.doorsOpen);
+    drawRoom(ctx, 0, 0, 0, lights.east, state.doorsOpen, morning);
+    drawRoom(ctx, 0, 0, 1, lights.west, state.doorsOpen, morning);
+    drawRoom(ctx, 0, 0, 2, lights.mobile, state.doorsOpen, morning);
 
     // interior doors between rooms
     [1, 2].forEach(function (index) {
@@ -609,7 +653,9 @@
         drawables.push({
           depth: item.post.x + item.post.y + 0.4,
           draw: function () {
-            drawDesk(ctx, 0, 0, item.post.x, item.post.y, item.lit, item.siteIndex === 1, away ? null : item.person, state.week);
+            var fresh = item.person && state.freshIds && state.freshIds[item.person.id];
+            var westDim = item.siteIndex === 1 && lights.west < 2 && !(morning > 0.45);
+            drawDesk(ctx, 0, 0, item.post.x, item.post.y, item.lit, westDim, away ? null : item.person, state.week, fresh || (state.morning > 0.55 && item.lit));
           }
         });
         if (item.person && !away) {
@@ -661,7 +707,7 @@
         depth: pose.x + pose.y,
         draw: function () {
           var p = iso(0, 0, pose.x, pose.y);
-          drawCoach(ctx, p.x, p.y, coach, 1);
+          drawCoach(ctx, p.x, p.y, coach, 1, pose.labelShift || 0);
         }
       });
       hits.push({ kind: "coach", id: coach.id, x: pose.x, y: pose.y, site: coach.id });
@@ -687,7 +733,7 @@
       var carried = coaches.filter(function (c) { return c.id === state.carry.id; })[0];
       if (carried) {
         var cp = iso(0, 0, state.carry.x, state.carry.y);
-        drawCoach(ctx, cp.x, cp.y - 8, carried, 1.05);
+        drawCoach(ctx, cp.x, cp.y - 8, carried, 1.08, 0);
       }
     }
 
@@ -745,10 +791,28 @@
       scale: scale,
       ox: ox,
       oy: oy,
+      focusSite: state.focusSite || null,
       placed: placed,
       hits: hits.map(function (hit) {
         var p = iso(0, 0, hit.x, hit.y);
         return { kind: hit.kind, id: hit.id, site: hit.site, x: ox + p.x * scale, y: oy + p.y * scale };
+      }),
+      rooms: ["east", "west", "mobile"].map(function (site, index) {
+        var o = roomOrigin(index);
+        function project(pts) {
+          return pts.map(function (pt) {
+            var p = iso(0, 0, pt[0], pt[1]);
+            return { x: ox + p.x * scale, y: oy + p.y * scale };
+          });
+        }
+        var c = iso(0, 0, o.x + ROOM_W / 2, o.y + ROOM_D / 2);
+        return {
+          site: site,
+          corners: project([[o.x, o.y], [o.x + ROOM_W, o.y], [o.x + ROOM_W, o.y + ROOM_D], [o.x, o.y + ROOM_D]]),
+          pad: project([[o.x - 0.2, o.y - 0.15], [o.x + ROOM_W + 0.2, o.y - 0.15], [o.x + ROOM_W + 0.2, o.y + ROOM_D + 0.85], [o.x - 0.2, o.y + ROOM_D + 0.85]]),
+          cx: ox + c.x * scale,
+          cy: oy + c.y * scale
+        };
       })
     };
   }
@@ -791,19 +855,52 @@
     };
   }
 
-  function siteAt(canvas, clientX, clientY) {
-    var local = localPoint(canvas, clientX, clientY);
-    if (!local) return null;
-    var a = local.x / TW;
-    var b = local.y / TH;
-    var x = (a + b) / 2;
-    var y = (b - a) / 2;
-    var sites = ["east", "west", "mobile"];
-    for (var i = 0; i < 3; i++) {
-      var o = roomOrigin(i);
-      if (x >= o.x && x <= o.x + ROOM_W && y >= o.y && y <= o.y + ROOM_D + 0.6) return sites[i];
+  function pointInPoly(x, y, pts) {
+    var inside = false;
+    for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      var xi = pts[i].x, yi = pts[i].y, xj = pts[j].x, yj = pts[j].y;
+      var hit = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1) + xi);
+      if (hit) inside = !inside;
     }
-    return null;
+    return inside;
+  }
+
+  function edgeDepth(x, y, pts) {
+    var best = Infinity;
+    for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      var ax = pts[j].x, ay = pts[j].y, bx = pts[i].x, by = pts[i].y;
+      var dx = bx - ax, dy = by - ay;
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (len * len)));
+      var px = ax + dx * t, py = ay + dy * t;
+      var d = Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
+      if (d < best) best = d;
+    }
+    return best;
+  }
+
+  function siteAt(canvas, clientX, clientY) {
+    var rect = canvas.getBoundingClientRect();
+    var x = clientX - rect.left;
+    var y = clientY - rect.top;
+    var rooms = (canvas._floor && canvas._floor.rooms) || [];
+    if (canvas._floor && canvas._floor.focusSite) {
+      rooms = rooms.filter(function (room) { return room.site === canvas._floor.focusSite; });
+    }
+    function pick(key) {
+      var best = null;
+      var bestD = -1;
+      rooms.forEach(function (room) {
+        if (!pointInPoly(x, y, room[key])) return;
+        var d = edgeDepth(x, y, room[key]);
+        if (d > bestD) {
+          bestD = d;
+          best = room.site;
+        }
+      });
+      return best;
+    }
+    return pick("corners") || pick("pad");
   }
 
   function hit(canvas, clientX, clientY) {
@@ -842,6 +939,10 @@
     homeOf: homeOf,
     stationSpot: stationSpot,
     coachHome: function (siteId, state) { return coachHome(["east", "west", "mobile"].indexOf(siteId), state); },
+    visitorSpot: function (siteId, index) {
+      var o = roomOrigin(["east", "west", "mobile"].indexOf(siteId));
+      return { x: o.x + 6.15, y: o.y + 3.35 + index * 1.85, labelShift: index ? 18 : -18 };
+    },
     worldFromClient: worldFromClient
   };
 })();

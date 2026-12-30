@@ -27,6 +27,13 @@
   var floorTime = 0;
   var focusSite = null;
   var floorLoop = 0;
+  var cameraSite = null;
+  var cameraT = 0;
+  var freshIds = {};
+  var morning = 0;
+  var lastReady = 35;
+  var hintOpen = false;
+  var mondayPlaced = false;
 
   var filters = { site: "all", role: "all", cohort: "all", status: "all", skill: null };
   var week = 12;
@@ -260,6 +267,7 @@
     armed = null;
     previewSite = null;
     weekEnded = false;
+    mondayPlaced = false;
     if (animate) {
       playServe(sessionId, siteId, take.map(function (p) { return p.id; }), move, beforeReady);
     } else {
@@ -280,13 +288,41 @@
     if (session.id === "book") {
       move.text = session.name + " at " + site.name + ": " + take.length + " booked. Ready count stays " + afterReady +
         " of 72, because a due recert is still current this week. " + site.coach + " used " + take.length + " clinic slot" + (take.length === 1 ? "" : "s") + ".";
+      move.short = take.length + " recerts booked. Ready stays " + afterReady + ".";
     } else {
       move.text = session.name + " at " + site.name + ": " + take.length + " served, " +
         (afterReady - beforeReady) + " newly ready" +
         (becameCoach ? ", " + becameCoach + " now waiting on coach" : "") +
         (stillBlocked ? ", " + stillBlocked + " still blocked" : "") +
         ". " + site.coach + " used " + take.length + " " + (session.slot === "clinic" ? "clinic" : "sign-off") + " slot" + (take.length === 1 ? "" : "s") + ".";
+      if (session.id === "signoff") move.short = take.length + " signed off. " + afterReady + " can take a full assignment.";
+      else if (becameCoach) move.short = take.length + " checked. " + becameCoach + " are now waiting for " + site.coach.split(" ")[0] + "'s sign-off.";
+      else move.short = take.length + " checked. Ready stays " + afterReady + ".";
     }
+    take.forEach(function (p) {
+      if (p.status === "ready") freshIds[p.id] = true;
+    });
+  }
+
+  function easeCamera(siteId, to, done) {
+    if (reduceMotion || window.innerWidth < 860) {
+      cameraSite = null;
+      cameraT = 0;
+      if (done) done();
+      return;
+    }
+    cameraSite = siteId;
+    var from = cameraT;
+    var t0 = performance.now();
+    function frame(now) {
+      var t = Math.min(1, (now - t0) / 420);
+      var ease = t * (2 - t);
+      cameraT = from + (to - from) * ease;
+      renderFloor();
+      if (t < 1) requestAnimationFrame(frame);
+      else if (done) done();
+    }
+    requestAnimationFrame(frame);
   }
 
   function walkPerson(person, dest, done) {
@@ -323,6 +359,7 @@
     stationView = { site: siteId, slot: session.slot, label: session.name };
     renderDock();
     revealSite(siteId);
+    easeCamera(siteId, 1);
     function next() {
       if (index >= ids.length) {
         var served = ids.map(function (id) { return personById(id); });
@@ -332,8 +369,12 @@
         stationIds = {};
         stationView = null;
         actors = {};
+        easeCamera(siteId, 0, function () {
+          cameraSite = null;
+          render();
+          announce(move.text);
+        });
         render();
-        announce(move.text);
         return;
       }
       var person = personById(ids[index]);
@@ -385,16 +426,23 @@
         (spareClinic ? spareClinic + " spare clinic slot" + (spareClinic === 1 ? "" : "s") : "") +
         (spareClinic && spareSign ? " and " : "") +
         (spareSign ? spareSign + " spare sign-off slot" + (spareSign === 1 ? "" : "s") : "") +
-        " to " + to.name + ". " + from.name + " keeps the slots its own queue still needs."
+        " to " + to.name + ". " + from.name + " keeps the slots its own queue still needs.",
+      short: from.coach.split(" ")[0] + " lent spare slots to " + to.name + "."
     };
     plan.push(move);
     armed = null;
     previewSite = null;
+    mondayPlaced = false;
     if (!silent) {
+      easeCamera(toId, 1);
       walkCoach(fromId, toId, function () {
+        easeCamera(toId, 0, function () {
+          cameraSite = null;
+          render();
+          revealSite(toId);
+          announce(move.text);
+        });
         render();
-        revealSite(toId);
-        announce(move.text);
       });
     }
     return true;
@@ -411,8 +459,7 @@
   function walkCoach(fromId, toId, done) {
     var destSite = toId;
     var start = coachPos[fromId] || window.TRAINING_FLOOR.coachHome(fromId, { time: 0, reduced: true });
-    var dest = window.TRAINING_FLOOR.coachHome(destSite, { time: 0, reduced: true });
-    dest = { x: dest.x - 0.7, y: dest.y + 0.8 };
+    var dest = visitorSpotFor(fromId, destSite);
     if (reduceMotion) {
       coachPos[fromId] = dest;
       done();
@@ -458,6 +505,12 @@
     previewIds = {};
     stationView = null;
     doorsOpen = false;
+    morning = 0;
+    cameraSite = null;
+    cameraT = 0;
+    freshIds = {};
+    lastReady = 35;
+    mondayPlaced = false;
     resetPeople();
     armed = null;
     week = 12;
@@ -470,6 +523,7 @@
     if (busy) return;
     if (week !== 12) week = 12;
     weekEnded = false;
+    mondayPlaced = false;
     plan = [];
     changedIds = {};
     resetPeople();
@@ -490,7 +544,8 @@
             (spareClinic ? spareClinic + " spare clinic slot" + (spareClinic === 1 ? "" : "s") : "") +
             (spareClinic && spareSign ? " and " : "") +
             (spareSign ? spareSign + " spare sign-off slot" + (spareSign === 1 ? "" : "s") : "") +
-            " to West clinic. " + site.name + " keeps the slots its own queue still needs."
+            " to West clinic. " + site.name + " keeps the slots its own queue still needs.",
+          short: site.coach.split(" ")[0] + " lent spare slots to West clinic."
         });
       }
     });
@@ -501,6 +556,12 @@
       applySession("book", siteId, true);
     });
     plan = plan.filter(function (move) { return move.type === "lend" || move.used; });
+    mondayPlaced = true;
+    freshIds = {};
+    people.forEach(function (p) {
+      var before = baseline.filter(function (row) { return row.id === p.id; })[0];
+      if (p.status === "ready" && (!before || before.status !== "ready")) freshIds[p.id] = true;
+    });
     render();
     announce("Monday plan placed. The forecast uses the sample capacity model.");
   }
@@ -560,24 +621,28 @@
     var total = 72;
     var headline = document.getElementById("headline");
     var lede = document.getElementById("lede");
-    document.getElementById("kicker").textContent = "Week " + week + " · sample quarter";
+    document.getElementById("kicker").textContent = weekEnded && week === 12 ? "Monday · sample shifts" : "Week " + week + " · sample quarter";
     if (week !== 12) {
       var started = baseline.filter(function (p) { return p.startWeek <= week; }).length;
       headline.textContent = ready + " of " + started + " were ready in week " + week;
-      lede.textContent = "This is the sample history. Return to week 12 to place clinics, sign-offs, and coach loans.";
+      lede.textContent = "Sample history. Return to week 12 to plan.";
       renderGoal(ready);
       return;
     }
     headline.textContent = ready + " of " + total + " can take a full assignment";
-    var west = people.filter(function (p) { return p.site === "west"; });
-    var westReady = west.filter(function (p) { return p.status === "ready"; }).length;
+    headline.classList.toggle("is-up", ready > lastReady);
+    if (ready !== lastReady) lastReady = ready;
     var queue = people.filter(function (p) { return p.status === "coaching"; }).length;
-    if (plan.length) {
-      lede.textContent = plan[plan.length - 1].text;
+    if (weekEnded) {
+      lede.textContent = "Monday is open. Filled posts are running.";
+    } else if (mondayPlaced) {
+      lede.textContent = "Monday plan placed. " + ready + " can take a full assignment.";
+    } else if (plan.length) {
+      lede.textContent = plan[plan.length - 1].short || plan[plan.length - 1].text;
     } else if (queue) {
-      lede.textContent = "West clinic is mostly dark. " + queue + " people are in a coach's line.";
+      lede.textContent = "West clinic is mostly dark. " + queue + " wait for a coach.";
     } else {
-      lede.textContent = "West clinic is mostly dark. A lit post is a Monday seat.";
+      lede.textContent = "West clinic is mostly dark.";
     }
     if (anyFilter() && rows.length !== 72) {
       lede.textContent = plural(rows.length, "person", "people") + " match the floor filter.";
@@ -713,12 +778,29 @@
     return 1;
   }
 
+  function visitorSpotFor(fromId, toId) {
+    var visitors = [];
+    data.sites.forEach(function (site) {
+      if (site.id === fromId) return;
+      if (week === 12 && coachSite(site.id) === toId && site.id !== toId) visitors.push(site.id);
+    });
+    var index = visitors.indexOf(fromId);
+    if (index < 0) index = visitors.length;
+    return window.TRAINING_FLOOR.visitorSpot(toId, index);
+  }
+
   function syncCoaches() {
+    var visitorCount = { east: 0, west: 0, mobile: 0 };
     data.sites.forEach(function (site) {
       if (carry && carry.id === site.id) return;
       var at = week === 12 ? coachSite(site.id) : site.id;
-      var home = window.TRAINING_FLOOR.coachHome(at, { time: floorTime, reduced: reduceMotion || document.hidden });
-      if (at !== site.id) home = { x: home.x - 0.7, y: home.y + 0.8 };
+      var home;
+      if (at !== site.id) {
+        home = window.TRAINING_FLOOR.visitorSpot(at, visitorCount[at]);
+        visitorCount[at] += 1;
+      } else {
+        home = window.TRAINING_FLOOR.coachHome(at, { time: floorTime, reduced: reduceMotion || document.hidden });
+      }
       if (!coachPos[site.id] || !busy) coachPos[site.id] = home;
     });
   }
@@ -746,8 +828,12 @@
         doorsOpen: doorsOpen,
         time: floorTime,
         reduced: reduceMotion || document.hidden,
-        insetBottom: phone ? 10 : 124,
-        focusSite: phone ? focusSite : null
+        insetBottom: phone ? 8 : 118,
+        focusSite: phone ? focusSite : null,
+        cameraSite: cameraSite,
+        cameraT: cameraT,
+        freshIds: freshIds,
+        morning: morning
       });
       renderFloorAccess(roster);
       renderAreaChrome();
@@ -926,6 +1012,7 @@
       if (!dragging) {
         dragging = true;
         armed = payload;
+        dismissHint();
         btn.setPointerCapture(e.pointerId);
         ghost.hidden = false;
         var label = btn.querySelector("strong");
@@ -1396,6 +1483,7 @@
     }
     if (reduceMotion) {
       doorsOpen = true;
+      morning = 1;
       weekEnded = true;
       render();
       announce(endingText());
@@ -1403,17 +1491,24 @@
     }
     busy = true;
     doorsOpen = false;
+    morning = 0;
     weekEnded = false;
+    cameraSite = null;
+    cameraT = 0;
+    renderDock();
     var t0 = performance.now();
     function frame(now) {
-      var t = Math.min(1, (now - t0) / 1400);
+      var t = Math.min(1, (now - t0) / 2400);
       floorTime = now;
-      doorsOpen = t > 0.45;
+      morning = Math.min(1, t / 0.42);
+      doorsOpen = t > 0.48;
       renderFloor();
-      document.getElementById("kicker").textContent = t < 0.45 ? "Week 12 · closing" : "Monday · sample shifts";
+      document.getElementById("kicker").textContent = t < 0.48 ? "Week 12 · night closing" : "Monday · sample shifts";
       if (t < 1) requestAnimationFrame(frame);
       else {
         busy = false;
+        morning = 1;
+        doorsOpen = true;
         weekEnded = true;
         render();
         announce(endingText());
@@ -1427,6 +1522,8 @@
     if (!fromPlay) stopPlay();
     changedIds = {};
     weekEnded = false;
+    morning = 0;
+    doorsOpen = false;
     render();
     if (fromPlay && window.innerWidth < 860) {
       var floor = document.getElementById("floor");
@@ -1472,7 +1569,7 @@
     if (!lapsed.length) return;
     week = 11;
     render();
-    document.getElementById("lede").textContent = "Week 11 closed with 38 ready. The floor is moving into the staffing week.";
+    document.getElementById("lede").textContent = "Week 11 closed with 38 ready.";
     introTimer = setTimeout(function () {
       week = 12;
       changedIds = {};
@@ -1515,10 +1612,12 @@
         var world = window.TRAINING_FLOOR.worldFromClient(canvas, e.clientX, e.clientY);
         if (world) carry = { id: dragCoach, x: world.x, y: world.y };
         armed = "coach:" + dragCoach;
+        dismissHint();
         highlightDrop(e.clientX, e.clientY);
         return;
       }
       var hit = window.TRAINING_FLOOR.hit(canvas, e.clientX, e.clientY);
+      canvas.style.cursor = hit && hit.kind === "coach" ? "grab" : "default";
       var next = hit && hit.kind === "person" ? hit.id : null;
       if (next !== hoverId) {
         hoverId = next;
@@ -1714,6 +1813,26 @@
     window._deskResize = setTimeout(render, 120);
   });
 
+  function dismissHint() {
+    hintOpen = false;
+    var hint = document.getElementById("drag-hint");
+    if (hint) hint.hidden = true;
+    try { localStorage.setItem("training-desk-hint", "seen"); } catch (e) {}
+  }
+
+  function showHint() {
+    var seen = false;
+    try { seen = localStorage.getItem("training-desk-hint") === "seen"; } catch (e) {}
+    var hint = document.getElementById("drag-hint");
+    if (!hint || seen) return;
+    hintOpen = true;
+    hint.hidden = false;
+  }
+
+  var hintClose = document.getElementById("dismiss-hint");
+  if (hintClose) hintClose.addEventListener("click", dismissHint);
+
   render();
   runIntro();
+  showHint();
 })();
