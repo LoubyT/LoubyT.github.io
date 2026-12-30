@@ -10,6 +10,11 @@
   var changedIds = {};
   var search = "";
   var showAllPeople = false;
+  var busy = false;
+  var workingSite = null;
+  var stationIds = {};
+  var previewSite = null;
+  var weekEnded = false;
 
   var filters = { site: "all", role: "all", cohort: "all", status: "all", skill: null };
   var week = 12;
@@ -201,6 +206,7 @@
   }
 
   function applySession(sessionId, siteId, silent) {
+    if (busy) return false;
     if (week !== 12) {
       announce("Return to week 12 to place this week's moves.");
       return false;
@@ -220,24 +226,13 @@
     }
     var take = pool.slice(0, slots);
     var beforeReady = people.filter(function (p) { return p.status === "ready"; }).length;
-    changedIds = {};
-    take.forEach(function (p) {
-      serve(sessionId, p);
-      changedIds[p.id] = true;
-    });
-    var afterReady = people.filter(function (p) { return p.status === "ready"; }).length;
-    var becameCoach = take.filter(function (p) { return p.status === "coaching"; }).length;
-    var stillBlocked = take.filter(function (p) { return p.status !== "ready" && p.status !== "coaching"; }).length;
-    var text;
-    if (sessionId === "book") {
-      text = session.name + " at " + site.name + ": " + take.length + " booked. Ready count stays " + afterReady +
-        " of 72, because a due recert is still current this week. " + site.coach + " used " + take.length + " clinic slot" + (take.length === 1 ? "" : "s") + ".";
-    } else {
-      text = session.name + " at " + site.name + ": " + take.length + " served, " +
-        (afterReady - beforeReady) + " newly ready" +
-        (becameCoach ? ", " + becameCoach + " now waiting on coach" : "") +
-        (stillBlocked ? ", " + stillBlocked + " still blocked" : "") +
-        ". " + site.coach + " used " + take.length + " " + (session.slot === "clinic" ? "clinic" : "sign-off") + " slot" + (take.length === 1 ? "" : "s") + ".";
+    var animate = !silent && !reduceMotion;
+    if (!animate) {
+      changedIds = {};
+      take.forEach(function (p) {
+        serve(sessionId, p);
+        changedIds[p.id] = true;
+      });
     }
     var move = {
       type: "session",
@@ -246,19 +241,80 @@
       site: siteId,
       used: take.length,
       names: take.map(function (p) { return p.name; }),
-      readyDelta: afterReady - beforeReady,
-      text: text
+      readyDelta: 0,
+      text: session.name + " at " + site.name + " is underway."
     };
     plan.push(move);
     armed = null;
-    if (!silent) {
-      render();
-      announce(move.text);
+    previewSite = null;
+    weekEnded = false;
+    if (animate) {
+      playServe(sessionId, siteId, take.map(function (p) { return p.id; }), move, beforeReady);
+    } else {
+      finishMove(move, session, site, take, beforeReady);
+      if (!silent) {
+        render();
+        announce(move.text);
+      }
     }
     return true;
   }
 
+  function finishMove(move, session, site, take, beforeReady) {
+    var afterReady = people.filter(function (p) { return p.status === "ready"; }).length;
+    var becameCoach = take.filter(function (p) { return p.status === "coaching"; }).length;
+    var stillBlocked = take.filter(function (p) { return p.status !== "ready" && p.status !== "coaching"; }).length;
+    move.readyDelta = afterReady - beforeReady;
+    if (session.id === "book") {
+      move.text = session.name + " at " + site.name + ": " + take.length + " booked. Ready count stays " + afterReady +
+        " of 72, because a due recert is still current this week. " + site.coach + " used " + take.length + " clinic slot" + (take.length === 1 ? "" : "s") + ".";
+    } else {
+      move.text = session.name + " at " + site.name + ": " + take.length + " served, " +
+        (afterReady - beforeReady) + " newly ready" +
+        (becameCoach ? ", " + becameCoach + " now waiting on coach" : "") +
+        (stillBlocked ? ", " + stillBlocked + " still blocked" : "") +
+        ". " + site.coach + " used " + take.length + " " + (session.slot === "clinic" ? "clinic" : "sign-off") + " slot" + (take.length === 1 ? "" : "s") + ".";
+    }
+  }
+
+  function playServe(sessionId, siteId, ids, move, beforeReady) {
+    busy = true;
+    workingSite = siteId;
+    var session = sessions.filter(function (s) { return s.id === sessionId; })[0];
+    var site = siteById(siteId);
+    var index = 0;
+    function arrive() {
+      if (index >= ids.length) {
+        var served = ids.map(function (id) { return personById(id); });
+        finishMove(move, session, site, served, beforeReady);
+        busy = false;
+        workingSite = null;
+        stationIds = {};
+        render();
+        announce(move.text);
+        return;
+      }
+      stationIds = {};
+      stationIds[ids[index]] = true;
+      render();
+      if (index === 0) revealSite(siteId);
+      setTimeout(clearStation, 220);
+    }
+    function clearStation() {
+      var person = personById(ids[index]);
+      serve(sessionId, person);
+      stationIds = {};
+      changedIds = {};
+      changedIds[person.id] = true;
+      index += 1;
+      render();
+      setTimeout(arrive, 140);
+    }
+    arrive();
+  }
+
   function applyLend(fromId, toId, silent) {
+    if (busy) return false;
     if (week !== 12) {
       announce("Return to week 12 to lend coach slots.");
       return false;
@@ -291,16 +347,34 @@
     };
     plan.push(move);
     armed = null;
+    previewSite = null;
     if (!silent) {
       render();
+      revealSite(toId);
       announce(move.text);
     }
     return true;
   }
 
+  function revealSite(siteId) {
+    if (window.innerWidth >= 860) return;
+    var room = document.querySelector('.room[data-site="' + siteId + '"]');
+    if (!room) return;
+    var dockTop = document.getElementById("dock").getBoundingClientRect().top;
+    var box = room.getBoundingClientRect();
+    if (box.top < 52 || box.top + 160 > dockTop) {
+      window.scrollBy(0, box.top - 56);
+    }
+  }
+
   function resetPlan() {
     plan = [];
     changedIds = {};
+    stationIds = {};
+    workingSite = null;
+    previewSite = null;
+    weekEnded = false;
+    busy = false;
     resetPeople();
     armed = null;
     week = 12;
@@ -310,7 +384,9 @@
   }
 
   function placeMondayPlan() {
+    if (busy) return;
     if (week !== 12) week = 12;
+    weekEnded = false;
     plan = [];
     changedIds = {};
     resetPeople();
@@ -406,22 +482,35 @@
       var started = baseline.filter(function (p) { return p.startWeek <= week; }).length;
       headline.textContent = ready + " of " + started + " were ready in week " + week;
       lede.textContent = "This is the sample history. Return to week 12 to place clinics, sign-offs, and coach loans.";
+      renderGoal(ready);
       return;
     }
     headline.textContent = ready + " of " + total + " can take a full assignment";
     var west = people.filter(function (p) { return p.site === "west"; });
     var westReady = west.filter(function (p) { return p.status === "ready"; }).length;
-    var blocked = total - ready;
-    var bits = [plural(blocked, "person is", "people are") + " not ready."];
-    bits.push("West clinic is at " + pct(westReady, west.length) + "% ready.");
+    var queue = people.filter(function (p) { return p.status === "coaching"; }).length;
     if (plan.length) {
-      var last = plan[plan.length - 1];
-      bits.push(last.text);
-    } else bits.push("Place a clinic on a site and watch who can actually take a shift.");
-    lede.textContent = bits.join(" ");
-    if (anyFilter() && rows.length !== 72) {
-      lede.textContent = plural(rows.length, "person", "people") + " match the floor filter. " + ready + " of 72 can take a full assignment.";
+      lede.textContent = plan[plan.length - 1].text;
+    } else if (queue) {
+      lede.textContent = "West clinic is at " + pct(westReady, west.length) + "% ready. " + queue + " people are waiting at a coach.";
+    } else {
+      lede.textContent = "West clinic is strained. Drop a session on a room.";
     }
+    if (anyFilter() && rows.length !== 72) {
+      lede.textContent = plural(rows.length, "person", "people") + " match the floor filter.";
+    }
+    renderGoal(ready);
+  }
+
+  function renderGoal(ready) {
+    var host = document.getElementById("goal-count");
+    var bar = document.getElementById("seat-bar");
+    if (!host || !bar) return;
+    var filled = week === 12 ? people.filter(function (p) { return p.status === "ready"; }).length : ready;
+    host.textContent = filled + " of 72 seats filled";
+    var html = "";
+    for (var i = 0; i < 72; i++) html += '<i class="' + (i < filled ? "is-filled" : "") + '"></i>';
+    bar.innerHTML = html;
   }
 
   function renderQuarter() {
@@ -431,12 +520,6 @@
     scrub.setAttribute("aria-valuetext", "Week " + week + " of the sample quarter");
     document.getElementById("week-readout").textContent = String(week);
     document.getElementById("play-quarter").textContent = playTimer ? "Pause" : "Play the quarter";
-    var track = document.getElementById("week-track");
-    var html = "";
-    for (var w = 1; w <= 12; w++) {
-      html += '<span class="' + (w < week ? "is-past" : w === week ? "is-now" : "") + '"></span>';
-    }
-    track.innerHTML = html;
     var note = document.getElementById("week-note");
     if (week === 12) {
       var lapsed = baseline.filter(function (p) { return p.history[10] && !p.history[11]; }).length;
@@ -456,9 +539,92 @@
     return p.status;
   }
 
+  function slotCaps(siteId) {
+    var site = siteById(siteId);
+    var clinicCap = site.clinicSlots;
+    var signCap = site.signoffSlots;
+    if (week === 12) {
+      plan.forEach(function (move) {
+        if (move.type !== "lend") return;
+        if (move.from === siteId) { clinicCap -= move.clinic; signCap -= move.signoff; }
+        if (move.to === siteId) { clinicCap += move.clinic; signCap += move.signoff; }
+      });
+    }
+    return { clinic: Math.max(0, clinicCap), signoff: Math.max(0, signCap) };
+  }
+
+  function slotPips(used, cap, need) {
+    var html = "";
+    var n = Math.max(cap, 0);
+    for (var i = 0; i < n; i++) {
+      html += '<i class="' + (i < used ? "is-used" : "") + (need > cap && i === n - 1 ? " is-short" : "") + '"></i>';
+    }
+    return '<div class="slots" aria-hidden="true">' + html + "</div>";
+  }
+
+  function slotLine(label, left, waiting) {
+    if (!left && waiting) return label + ": no slots left, " + waiting + " still waiting";
+    if (!left) return label + ": no slots left, nobody waiting";
+    if (!waiting) return label + ": " + left + " slot" + (left === 1 ? "" : "s") + " left, nobody waiting";
+    return label + ": " + left + " slot" + (left === 1 ? "" : "s") + " left, " + waiting + " waiting";
+  }
+
+  function spareFor(siteId) {
+    var cap = capacityFor(siteId);
+    var need = demand(siteId);
+    return {
+      clinic: Math.max(0, cap.clinic - need.clinic),
+      signoff: Math.max(0, cap.signoff - need.signoff)
+    };
+  }
+
+  function loanPreview(fromId, toId) {
+    var from = siteById(fromId);
+    var to = siteById(toId);
+    if (fromId === toId) return from.coach + " is already in this room.";
+    var spare = spareFor(fromId);
+    if (!spare.clinic && !spare.signoff) return from.coach + " has no spare slots. " + from.name + " still needs the slots that are left.";
+    return from.coach + " would lend " +
+      (spare.clinic ? spare.clinic + " spare clinic slot" + (spare.clinic === 1 ? "" : "s") : "") +
+      (spare.clinic && spare.signoff ? " and " : "") +
+      (spare.signoff ? spare.signoff + " spare sign-off slot" + (spare.signoff === 1 ? "" : "s") : "") +
+      " to " + to.name + ". " + from.name + " keeps the rest.";
+  }
+
+  function figureButton(p, site) {
+    var cls = "person-fig " + tokenClass(p);
+    if (week === 12 && dueSoon(p) && !p.booked) cls += " is-due";
+    if (week === 12 && p.booked) cls += " is-booked";
+    if (anyFilter() && !matches(p)) cls += " is-out";
+    if (changedIds[p.id]) cls += " just-changed";
+    if (stationIds[p.id]) cls += " at-station";
+    var status = week === 12 ? labelStatus(p.status) : labelStatus(tokenClass(p));
+    var mark = "";
+    if (week === 12 && p.status === "gap") mark = " Certification gap.";
+    if (week === 12 && (p.status === "overdue" || tokenClass(p) === "lapsed")) mark = " Overdue recert.";
+    return '<button type="button" class="' + cls + '" data-person="' + p.id + '" aria-label="' + p.name + ", " + site.name + ", " + status + mark + '">' +
+      '<span class="fig" aria-hidden="true"><span class="head"></span><span class="body"></span></span>' +
+      '<span class="init">' + initials(p.name) + "</span></button>";
+  }
+
+  function zonePeople(subset, kind) {
+    return subset.filter(function (p) {
+      var status = tokenClass(p);
+      if (stationIds[p.id]) return false;
+      if (kind === "ready") return status === "ready";
+      if (kind === "queue") return status === "coaching";
+      return status !== "ready" && status !== "coaching";
+    }).sort(function (a, b) {
+      var aMatch = matches(a) ? 0 : 1;
+      var bMatch = matches(b) ? 0 : 1;
+      if (aMatch !== bMatch) return aMatch - bMatch;
+      return a.name.localeCompare(b.name);
+    });
+  }
+
   function renderFloor() {
     var host = document.getElementById("floor");
-    var canPlace = week === 12 && !!armed;
+    var canPlace = week === 12 && !!armed && !busy;
     host.innerHTML = data.sites.map(function (site) {
       var roster = week === 12 ? people : baseline;
       var subset = roster.filter(function (p) { return p.site === site.id; });
@@ -466,72 +632,76 @@
       var share = pct(ready, subset.length);
       var need = week === 12 ? demand(site.id) : baselineDemand(site.id);
       var dim = filters.site !== "all" && filters.site !== site.id;
-      var tokens = subset.slice().sort(function (a, b) {
-        var aMatch = matches(a) ? 0 : 1;
-        var bMatch = matches(b) ? 0 : 1;
-        if (aMatch !== bMatch) return aMatch - bMatch;
-        var rank = statusRank(tokenClass(a)) - statusRank(tokenClass(b));
-        if (rank) return rank;
-        return a.name.localeCompare(b.name);
-      }).map(function (p) {
-        var current = week === 12 ? p : p;
-        var cls = "token " + tokenClass(current);
-        if (week === 12 && dueSoon(p) && !p.booked) cls += " is-due";
-        if (week === 12 && p.booked) cls += " is-booked";
-        if (anyFilter() && !matches(p)) cls += " is-out";
-        if (anyFilter() && matches(p)) cls += " is-match";
-        if (changedIds[p.id]) cls += " just-changed";
-        var status = week === 12 ? labelStatus(p.status) : labelStatus(tokenClass(p));
-        return '<button type="button" class="' + cls + '" data-person="' + p.id + '" aria-label="' + p.name + ", " + site.name + ", " + status + '">' + initials(p.name) + "</button>";
-      }).join("");
+      var caps = slotCaps(site.id);
       var clinicUsed = week === 12 ? usedSlots(site.id, "clinic") : 0;
       var signUsed = week === 12 ? usedSlots(site.id, "signoff") : 0;
-      var clinicCap = site.clinicSlots;
-      var signCap = site.signoffSlots;
-      if (week === 12) {
-        plan.forEach(function (move) {
-          if (move.type !== "lend") return;
-          if (move.from === site.id) { clinicCap -= move.clinic; signCap -= move.signoff; }
-          if (move.to === site.id) { clinicCap += move.clinic; signCap += move.signoff; }
-        });
+      var clinicLeft = Math.max(0, caps.clinic - clinicUsed);
+      var signLeft = Math.max(0, caps.signoff - signUsed);
+      var mood = site.id === "west" ? "Strained" : site.id === "east" ? "Calm" : "On the road";
+      var stationPeople = subset.filter(function (p) { return stationIds[p.id]; });
+      var stationText = workingSite === site.id
+        ? (stationPeople.length ? stationPeople[0].name + " is at the station" : "Working the station")
+        : "Station idle";
+      var queue = zonePeople(subset, "queue");
+      var hold = zonePeople(subset, "hold");
+      var bay = zonePeople(subset, "ready");
+      var coachArmed = armed === "coach:" + site.id;
+      var preview = "";
+      if (armed && armed.indexOf("coach:") === 0 && previewSite === site.id) {
+        preview = '<p class="preview">' + loanPreview(armed.slice(6), site.id) + "</p>";
       }
-      var clinicLeft = Math.max(0, clinicCap - clinicUsed);
-      var signLeft = Math.max(0, signCap - signUsed);
-      return '<article class="site-board' + (site.id === "west" ? " is-west" : "") + (dim ? " is-dim" : "") + (canPlace ? " is-armed-target" : "") + '" data-site="' + site.id + '">' +
-        "<header><h2>" + site.name + '</h2><span class="ready-share">' + share + "%</span></header>" +
-        '<p class="site-meta">' + site.coach + " · " + ready + " of " + subset.length + " ready</p>" +
+      return '<article class="room ' + site.id + (dim ? " is-dim" : "") + (canPlace ? " is-armed-target" : "") + (workingSite === site.id ? " is-working" : "") + '" data-site="' + site.id + '" tabindex="0">' +
+        "<header><h2>" + site.name + '</h2><span class="ready-share">' + ready + " of " + subset.length + " ready</span></header>" +
+        '<p class="room-meta">' + mood + " · " + share + "% ready</p>" +
+        '<button type="button" class="coach' + (coachArmed ? " is-armed" : "") + '" data-coach="' + site.id + '"' + (week !== 12 || busy ? " disabled" : "") + ' aria-pressed="' + (coachArmed ? "true" : "false") + '">' +
+          '<span class="coach-figure" aria-hidden="true"><span class="head"></span><span class="body"></span></span>' +
+          "<span><strong>" + site.coach + "</strong><small>" + (week === 12 ? "Drag to lend spare slots" : "On the floor") + "</small></span>" +
+        "</button>" +
+        preview +
         (canPlace ? '<button type="button" class="btn place-btn" data-place="' + site.id + '">Place on ' + site.name + "</button>" : "") +
-        '<div class="meters">' +
-          meter("Clinic", clinicUsed, Math.max(clinicCap, 0), clinicLeft, need.clinic) +
-          meter("Sign-off", signUsed, Math.max(signCap, 0), signLeft, need.signoff) +
+        '<div class="station"><span>' + stationText + "</span>" +
+          '<div class="figures station-figures">' + stationPeople.map(function (p) { return figureButton(p, site); }).join("") + "</div>" +
+          "<span>" + slotLine("Clinic", clinicLeft, need.clinic) + "</span>" + slotPips(clinicUsed, caps.clinic, need.clinic) +
+          "<span>" + slotLine("Sign-off", signLeft, need.signoff) + "</span>" + slotPips(signUsed, caps.signoff, need.signoff) +
         "</div>" +
-        '<div class="tokens">' + tokens + "</div>" +
+        '<div class="zone queue"><h3>Sign-off queue · ' + queue.length + "</h3><div class=\"figures\">" + queue.map(function (p) { return figureButton(p, site); }).join("") + "</div></div>" +
+        '<div class="zone hold"><h3>Hold · ' + hold.length + "</h3><div class=\"figures\">" + hold.map(function (p) { return figureButton(p, site); }).join("") + "</div></div>" +
+        '<div class="zone ready-bay"><h3>Ready bay · ' + bay.length + "</h3><div class=\"figures\">" + bay.map(function (p) { return figureButton(p, site); }).join("") + "</div></div>" +
         "</article>";
     }).join("");
     host.querySelectorAll("[data-person]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
         var person = (week === 12 ? people : baseline).filter(function (p) { return p.id === btn.getAttribute("data-person"); })[0];
         if (person) openPerson(person, btn);
       });
     });
     host.querySelectorAll("[data-place]").forEach(function (btn) {
-      btn.addEventListener("click", function () { placeArmed(btn.getAttribute("data-place")); });
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        placeArmed(btn.getAttribute("data-place"));
+      });
     });
-    host.querySelectorAll(".site-board").forEach(function (board) {
+    host.querySelectorAll("[data-coach]").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (btn.disabled) return;
+        if (btn._dragged) { btn._dragged = false; e.preventDefault(); return; }
+        var id = "coach:" + btn.getAttribute("data-coach");
+        armed = armed === id ? null : id;
+        previewSite = null;
+        render();
+        announce(armed ? "Coach selected. Choose a room to lend spare slots." : "Coach cleared.");
+      });
+      bindDrag(btn, "coach:" + btn.getAttribute("data-coach"));
+    });
+    host.querySelectorAll(".room").forEach(function (board) {
       board.addEventListener("click", function (e) {
-        if (!armed || week !== 12) return;
-        if (e.target.closest(".token, .place-btn")) return;
+        if (!armed || week !== 12 || busy) return;
+        if (e.target.closest(".person-fig, .place-btn, .coach")) return;
         placeArmed(board.getAttribute("data-site"));
       });
     });
-  }
-
-  function meter(label, used, cap, left, need) {
-    var denom = Math.max(cap, need, 1);
-    var width = Math.min(100, Math.round((need / denom) * 100));
-    var over = need > cap;
-    var title = label + ": " + need + " waiting, " + cap + " slots, " + used + " used, " + left + " left";
-    return '<div class="meter" title="' + title + '"><span>' + label + '</span><span class="meter-track"><span class="meter-fill' + (over ? " is-over" : "") + '" style="width:' + width + '%"></span></span><b>' + need + "/" + cap + "</b></div>";
   }
 
   function renderDock() {
@@ -539,7 +709,7 @@
     document.getElementById("dock").classList.toggle("is-armed", !!armed && !locked);
     document.getElementById("dock-note").textContent = locked
       ? "Return to week 12 to place this week's moves."
-      : (armed ? "Now tap a site, or use Place on that site." : "Drag a session onto a site, or select it and then tap the site.");
+      : (busy ? "The station is working through this move." : armed ? "Now tap a room, or use Place on that room." : "Drag a session onto a room, or select it and then tap the room.");
     document.getElementById("sessions").innerHTML = sessions.map(function (session) {
       var waiting = people.filter(function (p) {
         if (session.id === "device") return !p.certs.device;
@@ -548,17 +718,13 @@
         return p.courseComplete && p.certs.recert && p.certs.device && p.certs.docs && p.certs.privacy && p.certs.escalation && !p.signedOff;
       }).length;
       return '<button type="button" class="session' + (armed === session.id ? " is-armed" : "") + '" data-session="' + session.id + '"' +
-        (locked ? " disabled" : "") + ' aria-pressed="' + (armed === session.id ? "true" : "false") + '">' +
+        (locked || busy ? " disabled" : "") + ' aria-pressed="' + (armed === session.id ? "true" : "false") + '">' +
         session.name + "<small>" + session.hint + " · " + waiting + " waiting</small></button>";
     }).join("");
-    document.getElementById("coach-row").innerHTML = data.sites.map(function (site) {
-      var cap = capacityFor(site.id);
-      return '<button type="button" class="coach-chip' + (armed === "coach:" + site.id ? " is-armed" : "") + '" data-coach="' + site.id + '"' +
-        (locked ? " disabled" : "") + ' aria-pressed="' + (armed === "coach:" + site.id ? "true" : "false") + '">' +
-        site.coach + "<small>" + site.name + " · lend spare slots</small></button>";
-    }).join("");
-    document.getElementById("monday-plan").disabled = locked;
-    document.getElementById("reset-plan").disabled = !plan.length && week === 12;
+    document.getElementById("monday-plan").disabled = locked || busy;
+    document.getElementById("reset-plan").disabled = (!plan.length && week === 12) || busy;
+    var run = document.getElementById("run-week");
+    if (run) run.disabled = locked || busy;
     renderForecast();
     document.getElementById("move-log").innerHTML = plan.map(function (move) {
       return "<li>" + move.text + "</li>";
@@ -612,17 +778,6 @@
       });
       bindDrag(btn, btn.getAttribute("data-session"));
     });
-    document.querySelectorAll("[data-coach]").forEach(function (btn) {
-      btn.addEventListener("click", function (e) {
-        if (btn.disabled) return;
-        if (btn._dragged) { btn._dragged = false; e.preventDefault(); return; }
-        var id = "coach:" + btn.getAttribute("data-coach");
-        armed = armed === id ? null : id;
-        render();
-        announce(armed ? "Coach selected. Choose a site to lend spare slots." : "Coach cleared.");
-      });
-      bindDrag(btn, "coach:" + btn.getAttribute("data-coach"));
-    });
   }
 
   function bindDrag(btn, payload) {
@@ -643,7 +798,8 @@
         armed = payload;
         btn.setPointerCapture(e.pointerId);
         ghost.hidden = false;
-        ghost.textContent = btn.childNodes[0].textContent;
+        var label = btn.querySelector("strong");
+        ghost.textContent = label ? label.textContent : (btn.childNodes[0].textContent || btn.textContent);
       }
       ghost.style.left = (e.clientX + 12) + "px";
       ghost.style.top = (e.clientY + 12) + "px";
@@ -674,7 +830,7 @@
   }
 
   function siteAt(x, y) {
-    var boards = document.querySelectorAll(".site-board");
+    var boards = document.querySelectorAll(".room");
     for (var i = 0; i < boards.length; i++) {
       var box = boards[i].getBoundingClientRect();
       if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return boards[i].getAttribute("data-site");
@@ -683,12 +839,30 @@
   }
   function highlightDrop(x, y) {
     var id = siteAt(x, y);
-    document.querySelectorAll(".site-board").forEach(function (board) {
-      board.classList.toggle("is-drop", board.getAttribute("data-site") === id);
+    previewSite = id;
+    document.querySelectorAll(".room").forEach(function (board) {
+      var siteId = board.getAttribute("data-site");
+      board.classList.toggle("is-drop", siteId === id);
+      var preview = board.querySelector(".preview");
+      if (armed && armed.indexOf("coach:") === 0 && siteId === id) {
+        if (!preview) {
+          preview = document.createElement("p");
+          preview.className = "preview";
+          board.querySelector(".coach").insertAdjacentElement("afterend", preview);
+        }
+        preview.textContent = loanPreview(armed.slice(6), siteId);
+      } else if (preview) {
+        preview.remove();
+      }
     });
   }
   function clearDrop() {
-    document.querySelectorAll(".site-board").forEach(function (board) { board.classList.remove("is-drop"); });
+    previewSite = null;
+    document.querySelectorAll(".room").forEach(function (board) {
+      board.classList.remove("is-drop");
+      var preview = board.querySelector(".preview");
+      if (preview) preview.remove();
+    });
   }
 
   function activeBits() {
@@ -785,7 +959,7 @@
         filters.role = btn.getAttribute("data-role");
         filters.skill = btn.getAttribute("data-skill");
         filters.status = "all";
-        document.getElementById("evidence").open = true;
+        document.getElementById("notes").open = true;
         render();
         announce(roleById(filters.role).name + ", missing " + skillName(filters.skill));
         document.getElementById("floor").scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
@@ -1004,14 +1178,71 @@
     renderMatrix();
     renderPeople();
     renderBriefing();
+    renderEnding();
     document.body.classList.toggle("is-planning", week === 12);
+    document.body.classList.toggle("phone-armed", week === 12 && !!armed && window.innerWidth < 860);
+  }
+
+  function renderEnding() {
+    var box = document.getElementById("ending");
+    var line = document.getElementById("ending-line");
+    if (!box || !line) return;
+    if (!weekEnded || week !== 12) {
+      box.hidden = true;
+      line.textContent = "";
+      return;
+    }
+    box.hidden = false;
+    line.textContent = endingText();
+  }
+
+  function endingText() {
+    var ready = people.filter(function (p) { return p.status === "ready"; }).length;
+    var queue = people.filter(function (p) { return p.status === "coaching"; }).length;
+    var overdue = people.filter(function (p) { return p.status === "overdue"; }).length;
+    var gap = people.filter(function (p) { return p.status === "gap"; }).length;
+    var west = people.filter(function (p) { return p.site === "west"; });
+    var westReady = west.filter(function (p) { return p.status === "ready"; }).length;
+    var gained = ready - baseline.filter(function (p) { return p.status === "ready"; }).length;
+    var bits = [];
+    if (!plan.length) {
+      bits.push("No moves were placed. 35 of 72 Monday sample seats are filled.");
+    } else {
+      bits.push("The plan filled " + ready + " of 72 Monday sample seats" + (gained ? ", " + gained + " more than the week 12 start" : "") + ".");
+      if (gained > 0) bits.push("What the plan got right: people who were already clear moved onto a shift after sign-off, and cleared checks sent the rest to the coach.");
+      else bits.push("What the plan got right: it used the week's slots without pretending a cleared check is a sign-off.");
+    }
+    var blocks = [];
+    if (queue) blocks.push(queue + " still waiting on coach sign-off");
+    if (gap) blocks.push(gap + " still missing a certification");
+    if (overdue) blocks.push(overdue + " still overdue for recert");
+    bits.push(blocks.length ? "What still blocks people: " + blocks.join(", ") + "." : "Every person on this sample roster can take a full assignment.");
+    bits.push("West clinic is at " + westReady + " of " + west.length + " ready. Sample model, not a live result.");
+    return bits.join(" ");
+  }
+
+  function runWeek() {
+    if (busy) return;
+    if (week !== 12) {
+      announce("Return to week 12 to run the week.");
+      return;
+    }
+    weekEnded = true;
+    render();
+    announce(endingText());
   }
 
   function setWeek(next, fromPlay) {
     week = Math.max(1, Math.min(12, next));
     if (!fromPlay) stopPlay();
     changedIds = {};
+    weekEnded = false;
     render();
+    if (fromPlay && window.innerWidth < 860) {
+      var floor = document.getElementById("floor");
+      var top = floor.getBoundingClientRect().top;
+      if (top < 48 || top > window.innerHeight * 0.5) floor.scrollIntoView({ block: "start", behavior: "auto" });
+    }
     announce("Week " + week);
   }
 
@@ -1074,6 +1305,12 @@
   document.getElementById("play-quarter").addEventListener("click", playQuarter);
   document.getElementById("monday-plan").addEventListener("click", placeMondayPlan);
   document.getElementById("reset-plan").addEventListener("click", resetPlan);
+  document.getElementById("run-week").addEventListener("click", runWeek);
+  document.getElementById("open-notes").addEventListener("click", function () {
+    var notes = document.getElementById("notes");
+    notes.open = true;
+    notes.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+  });
   document.getElementById("copy-briefing").addEventListener("click", function () {
     var text = document.getElementById("briefing-body")._text || "";
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1169,7 +1406,7 @@
     if (e.target === this) this.close();
   });
   document.getElementById("floor").addEventListener("keydown", function (e) {
-    if ((e.key === "Enter" || e.key === " ") && armed && e.target.classList.contains("site-board")) {
+    if ((e.key === "Enter" || e.key === " ") && armed && e.target.classList.contains("room")) {
       e.preventDefault();
       placeArmed(e.target.getAttribute("data-site"));
     }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Training Desk · Clinic floor</title>
   <meta name="description" content="A concept training-operations desk. Fictional sample data for a fictional care organization. Built for the weekly staffing and coaching decision.">
-  <meta name="theme-color" content="#0c1218">
+  <meta name="theme-color" content="#f4f0e8">
   <meta name="robots" content="noindex">
   <link rel="icon" href="../../icons/favicon.ico" sizes="any">
   <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,88 +13,89 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#desk">Skip to the clinic floor</a>
+  <a class="skip" href="#floor">Skip to the clinic floor</a>
   <header class="top">
     <a class="back" href="../../index.html#station-2">Back to the board</a>
     <p class="brand">Meridian Care · Training desk</p>
     <div class="top-actions">
       <button type="button" class="about-link" id="open-about">Design brief</button>
+      <button type="button" class="about-link" id="open-notes">Notes</button>
       <p class="concept"><span class="concept-full">Concept sample · fictional data</span><span class="concept-short">Sample</span></p>
     </div>
   </header>
 
   <main id="desk" class="wrap">
     <section class="command">
-      <p class="kicker" id="kicker">Week 12 · sample quarter</p>
-      <h1 id="headline">35 of 72 can take a full assignment</h1>
-      <p class="lede" id="lede">West clinic is at 25% ready. Place a clinic on a site and watch who can actually take a shift.</p>
-      <p class="ready-def">Ready means the course is complete, every certification is current, and a coach has signed the person off.</p>
+      <div>
+        <p class="kicker" id="kicker">Week 12 · sample quarter</p>
+        <h1 id="headline">35 of 72 can take a full assignment</h1>
+        <p class="lede" id="lede">West clinic is strained. Drop a session on a room.</p>
+      </div>
+      <div class="goal" id="goal">
+        <p class="goal-label">Monday sample shifts</p>
+        <p class="goal-count" id="goal-count">35 of 72 seats filled</p>
+        <div class="seat-bar" id="seat-bar" aria-hidden="true"></div>
+        <p class="note">A seat fills when that person is ready. Sample target from this roster.</p>
+      </div>
     </section>
 
     <section class="dock" id="dock" aria-labelledby="dock-title">
       <div class="dock-head">
         <h2 id="dock-title">This week's moves</h2>
-        <p class="note" id="dock-note">Drag a session onto a site, or select it and then tap the site.</p>
+        <p class="note" id="dock-note">Drag a session onto a room, or select it and tap the room.</p>
       </div>
       <div class="sessions" id="sessions" role="toolbar" aria-label="Sessions to place"></div>
     </section>
 
-    <div class="legend" aria-label="Readiness colors">
-      <span><i class="swatch ready"></i>Ready</span>
-      <span><i class="swatch coaching"></i>Waiting on coach</span>
-      <span><i class="swatch gap"></i>Certification gap</span>
-      <span><i class="swatch overdue"></i>Overdue recert</span>
-      <span><i class="swatch due"></i>Recert due in 21 days</span>
-    </div>
-
-    <div class="quick-filters" id="quick-filters" aria-label="Rearrange the floor">
-      <button type="button" class="chip-btn" data-status="blocked">Not ready</button>
-      <button type="button" class="chip-btn" data-status="overdue">Overdue recert</button>
-      <button type="button" class="chip-btn" data-status="due">Due in 21 days</button>
-      <button type="button" class="chip-btn" data-skill="device">Missing device check</button>
-      <button type="button" class="chip-btn" data-filter-site="west">West clinic</button>
-    </div>
-
-    <section class="floor" id="floor" aria-label="Clinic floor. Each mark is one person."></section>
-
-      <div class="coach-row" id="coach-row" aria-label="Coaches. Drag a coach to another site to lend spare slots."></div>
-
-    <section class="quarter" aria-labelledby="quarter-title">
-      <div class="quarter-head">
-        <h2 id="quarter-title">Sample quarter</h2>
-        <button type="button" class="btn" id="play-quarter">Play the quarter</button>
-      </div>
-      <label class="scrub-label" for="week-scrub">Week <span id="week-readout">12</span> of 12</label>
+    <div class="week-strip" id="week-strip">
+      <button type="button" class="btn" id="play-quarter">Play the quarter</button>
+      <label class="scrub-label" for="week-scrub">Week <span id="week-readout">12</span></label>
       <input id="week-scrub" type="range" min="1" max="12" value="12" step="1" aria-valuemin="1" aria-valuemax="12" aria-valuenow="12" aria-valuetext="Week 12 of the sample quarter">
-      <div class="week-track" id="week-track" aria-hidden="true"></div>
-      <p class="note" id="week-note">Week 12 is the staffing week. Earlier weeks are the sample history.</p>
+      <p class="note" id="week-note">Week 12 is the staffing week.</p>
+    </div>
+
+    <section class="floor" id="floor" aria-label="Clinic floor. Each figure is one person."></section>
+
+    <section class="ending" id="ending" hidden>
+      <p id="ending-line"></p>
     </section>
 
-    <section class="result" id="result" aria-labelledby="result-title">
-      <h2 id="result-title">Sample forecast</h2>
-      <div class="forecast" id="forecast" aria-live="polite"></div>
-      <div class="dock-actions">
-        <button type="button" class="btn" id="monday-plan">Place the Monday plan</button>
-        <button type="button" class="btn" id="reset-plan">Reset the plan</button>
-      </div>
-      <ol class="move-log" id="move-log"></ol>
-    </section>
+    <div class="floor-actions">
+      <button type="button" class="btn" id="run-week">Run the week</button>
+      <button type="button" class="btn" id="monday-plan">Place the Monday plan</button>
+      <button type="button" class="btn" id="reset-plan">Reset the plan</button>
+    </div>
 
-    <section class="card briefing" id="briefing" aria-labelledby="briefing-title">
-      <div class="card-head">
-        <h2 id="briefing-title">Weekly briefing</h2>
-        <p class="note">A compact summary for the Monday staffing conversation. Sample data, fictional names.</p>
-      </div>
-      <div id="briefing-body"></div>
-      <div class="briefing-actions">
-        <button type="button" class="btn" id="copy-briefing">Copy briefing</button>
-        <button type="button" class="btn" id="print-briefing">Print briefing</button>
-      </div>
-      <p class="note" id="briefing-status" hidden></p>
-    </section>
+    <details class="drawer" id="notes">
+      <summary>Forecast, briefing, filters, and roster</summary>
 
-    <details class="evidence" id="evidence">
-      <summary>Roster, gaps, and certification matrix</summary>
+      <section class="result" id="result" aria-labelledby="result-title">
+        <h2 id="result-title">Sample forecast</h2>
+        <div class="forecast" id="forecast" aria-live="polite"></div>
+        <ol class="move-log" id="move-log"></ol>
+      </section>
+
+      <section class="card briefing" id="briefing" aria-labelledby="briefing-title">
+        <div class="card-head">
+          <h2 id="briefing-title">Weekly briefing</h2>
+          <p class="note">A compact summary for the Monday staffing conversation. Sample data, fictional names.</p>
+        </div>
+        <div id="briefing-body"></div>
+        <div class="briefing-actions">
+          <button type="button" class="btn" id="copy-briefing">Copy briefing</button>
+          <button type="button" class="btn" id="print-briefing">Print briefing</button>
+        </div>
+        <p class="note" id="briefing-status" hidden></p>
+      </section>
+
+      <div class="quick-filters" id="quick-filters" aria-label="Rearrange the floor">
+        <button type="button" class="chip-btn" data-status="blocked">Not ready</button>
+        <button type="button" class="chip-btn" data-status="overdue">Overdue recert</button>
+        <button type="button" class="chip-btn" data-status="due">Due in 21 days</button>
+        <button type="button" class="chip-btn" data-skill="device">Missing device check</button>
+        <button type="button" class="chip-btn" data-filter-site="west">West clinic</button>
+      </div>
+
       <div class="filter-dock" id="filter-dock">
         <form class="filters" id="filters">
           <label>Site
@@ -161,11 +162,6 @@
           <h2>Certification matrix</h2>
           <p class="note">Share of the current comparison whose certification is current. Select a cell to rearrange the floor around the people missing it.</p>
         </div>
-        <ul class="legend-inline" aria-label="Matrix colors">
-          <li><i class="swatch good"></i>85% or higher</li>
-          <li><i class="swatch watch"></i>70 to 84%</li>
-          <li><i class="swatch risk"></i>Below 70%</li>
-        </ul>
         <div class="matrix-wrap desktop-only">
           <table class="matrix" id="matrix"></table>
         </div>
@@ -226,7 +222,7 @@
     <h3>Needs analysis this design assumes</h3>
     <p>This concept sample assumes three sites, four roles, three onboarding cohorts, and one coach per site. Blocks have different causes: an unfinished course, a missing skill check, a lapsed recert, a recert about to expire, or a wait on coach sign-off. Those causes need different actions, so the desk separates them. A training manager would confirm those causes against the live roster before using this layout for the weekly briefing. This is an assumed picture for the sample. It is not a live needs study.</p>
     <h3>Approach</h3>
-    <p>One readiness definition ties training to the handoff into independent work. The floor shows all 72 people by site, so a gap is a group of people rather than a percentage alone. The sample quarter can be played or scrubbed, including the week 12 drop when three recerts lapsed. This week's sessions can be placed on a site. The sample model then applies that site's remaining clinic or sign-off slots, moves the people who were served, and leaves the rest blocked. Clearing a check does not sign a person off. A coach can lend spare slots to another site, and the home site keeps the slots its own queue still needs. The forecast is that sample model, with its assumptions on the desk. Role targets differ, so days to ready are read against the role. The desk assumes the course and skill checks already exist. It does not redesign the learning path.</p>
+    <p>One readiness definition ties training to the handoff into independent work. The floor is three rooms. Each person is a figure in a ready bay, a hold area, or the coach's sign-off queue. A certification gap and an overdue recert use different marks, not color alone. The sample quarter can be played or scrubbed, including the week 12 drop when three recerts lapsed. A session sends the people it can serve to that room's station, then back to the zone their new status requires. Clearing a check does not sign a person off, so those people stop in the sign-off queue. A coach on the floor can lend spare slots to another room, and the preview shows that loan before release. Monday sample shifts fill as people become ready. The target is the 72-person sample roster. Running the week states what the plan covered and what still blocks people. The forecast is that sample model, with its assumptions in the notes. The desk assumes the course and skill checks already exist. It does not redesign the learning path.</p>
     <h3>How success would be measured</h3>
     <p>Ready-to-work rate, people still not ready after the role target, median days to ready against that target, certification currency, recerts recovered before they lapse, and whether coach sign-off demand fits the week's capacity. A cleared gap would show up as people moving to ready, and as a weekly move closing on its target day. Opening the desk is not the measure. The sample does not report a live result.</p>
     <h3>Tradeoff</h3>
