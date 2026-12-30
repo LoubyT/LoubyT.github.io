@@ -56,7 +56,7 @@
           setTimeout(function () {
             el.classList.remove("is-enter", "from-back");
             if (world) world.classList.remove("is-travel", "from-back");
-          }, 680);
+          }, 760);
         }
         var sc = el.querySelector(".station-scroll");
         if (sc) sc.scrollTop = 0;
@@ -459,8 +459,9 @@
       if (compact()) {
         return { x: a.x, y: Math.max(1, jackTop - size.h - 3) };
       }
-      var hang = Math.min(stageBoxNow.height - size.h - 10, a.y + (stageBoxNow.height < 140 ? 52 : 78));
-      return { x: a.x - 8, y: Math.max(a.y + 36, hang) };
+      var hang = Math.max(a.y + 54, jackTop - size.h - 42);
+      hang = Math.min(hang, stageBoxNow.height - size.h - 58);
+      return { x: a.x + 2, y: hang };
     }
     function plugTip() {
       var size = plugSize();
@@ -479,7 +480,7 @@
       var a = anchorPoint();
       var rest = hangRest();
       var hang = Math.hypot(rest.x - a.x, rest.y + 5 - a.y);
-      return Math.max(compact() ? 34 : 118, hang * (compact() ? 1.22 : 1.58));
+      return Math.max(compact() ? 34 : hang + 86, hang * (compact() ? 1.22 : 1.42));
     }
 
     function makeRope() {
@@ -489,8 +490,9 @@
       rope = [];
       for (var i = 0; i < ROPE; i++) {
         var t = i / (ROPE - 1);
-        var x = a.x + (b.x - a.x) * t;
-        var y = a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * (14 + slack * 0.55);
+        var belly = compact() ? 0 : -34;
+        var x = a.x + (b.x - a.x) * t + Math.sin(t * Math.PI) * belly;
+        var y = a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * (8 + slack * 0.18);
         rope.push({ x: x, y: y, px: x, py: y });
       }
     }
@@ -508,7 +510,9 @@
         p.px = p.x;
         p.py = p.y;
         p.x += vx;
-        p.y += vy + (reduce ? 0 : 0.62);
+        p.y += vy + (reduce ? 0 : 0.55);
+        if (!reduce && !compact()) p.x -= 0.08;
+        if (!reduce) p.x += Math.sin((performance.now() / 820) + i * 0.35) * 0.05;
       }
       rope[0].x = a.x;
       rope[0].y = a.y;
@@ -518,7 +522,7 @@
       rope[ROPE - 1].y = boot.y;
       rope[ROPE - 1].px = boot.x;
       rope[ROPE - 1].py = boot.y;
-      for (var iter = 0; iter < 8; iter++) {
+      for (var iter = 0; iter < 14; iter++) {
         rope[0].x = a.x;
         rope[0].y = a.y;
         rope[ROPE - 1].x = boot.x;
@@ -547,9 +551,9 @@
     function ensureCable() {
       if (cableReady) return;
       cableEl.innerHTML =
-        '<path class="cable-shadow" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="12" stroke-linecap="round" transform="translate(0 5)"/>' +
-        '<path class="cable-body" fill="none" stroke="#5c4dcc" stroke-width="7" stroke-linecap="round"/>' +
-        '<path class="cable-core" fill="none" stroke="#d4cbff" stroke-width="2" stroke-linecap="round"/>';
+        '<path class="cable-shadow" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="16" stroke-linecap="round" transform="translate(0 6)"/>' +
+        '<path class="cable-body" fill="none" stroke="#5c4dcc" stroke-width="10" stroke-linecap="round"/>' +
+        '<path class="cable-core" fill="none" stroke="#d4cbff" stroke-width="2.6" stroke-linecap="round"/>';
       cableReady = true;
     }
 
@@ -577,7 +581,7 @@
       if (body) {
         body.setAttribute("d", d);
         body.setAttribute("stroke", live ? "#9d90ff" : "#4a453c");
-        body.setAttribute("stroke-width", dragging ? "8" : "7");
+        body.setAttribute("stroke-width", dragging ? "11" : "10");
       }
       if (core) {
         core.setAttribute("d", d);
@@ -593,7 +597,7 @@
     function nearJack() {
       var j = jackPoint();
       var tip = plugTip();
-      return Math.hypot(tip.x - j.x, tip.y - j.y) < (compact() ? 28 : 52);
+      return Math.hypot(tip.x - j.x, tip.y - j.y) < (compact() ? 28 : 64);
     }
 
     function setHot(on) {
@@ -634,7 +638,7 @@
         plug.vy += 0.28;
         plug.vx += (rest.x - plug.x) * 0.03;
         plug.vy += (rest.y - plug.y) * 0.038;
-        if (!reduce) plug.vx += Math.sin(now / 860) * 0.055;
+        if (!reduce) plug.vx += Math.sin(now / 740) * 0.16;
         var dx = plug.x - a.x;
         var dy = (plug.y + 8) - a.y;
         var dist = Math.hypot(dx, dy) || 0.001;
@@ -656,7 +660,7 @@
         var jack = jackPoint();
         var tip = plugTip();
         var d = Math.hypot(tip.x - jack.x, tip.y - jack.y);
-        var reach = compact() ? 40 : 84;
+        var reach = compact() ? 40 : 96;
         if (d < reach) {
           var pull = (1 - d / reach) * (dragging ? 0.26 : 0.12);
           plug.x += (jack.x - plug.x) * pull;
@@ -690,9 +694,9 @@
       var origin = boardPoint(originEl, 0.5, 0.55);
       var on = document.body.classList.contains("is-live") || document.body.classList.contains("is-powering");
       var p = progress == null ? 1 : progress;
-      var opacity = on ? (0.22 + 0.5 * p) : 0.14;
-      var dash = on ? "none" : "4 9";
-      var stroke = on ? "rgba(196,184,255," + opacity.toFixed(2) + ")" : "rgba(120,112,96," + opacity.toFixed(2) + ")";
+      var opacity = on ? (0.45 + 0.5 * p) : 0.28;
+      var dash = on ? "none" : "5 8";
+      var stroke = on ? "rgba(214,204,255," + opacity.toFixed(2) + ")" : "rgba(138,130,112," + opacity.toFixed(2) + ")";
       var targets = [];
       var stationEl = document.querySelector(".station.is-on");
       if (stationEl) {
@@ -716,7 +720,7 @@
         tracesEl.innerHTML = "";
         return;
       }
-      var spineX = 11;
+      var spineX = compact() ? 12 : 18;
       var busY = clamp(origin.y + 18, 18, br.height - 20);
       var html = "";
       html += '<path d="M ' + origin.x.toFixed(1) + " " + origin.y.toFixed(1) +
@@ -725,22 +729,22 @@
         " L " + spineX.toFixed(1) + " " + (br.height - 12).toFixed(1) +
         " M " + spineX.toFixed(1) + " " + busY.toFixed(1) +
         " L " + (br.width - 12).toFixed(1) + " " + busY.toFixed(1) +
-        '" fill="none" stroke="' + stroke + '" stroke-width="' + (on ? 2.1 : 1.4) + '" stroke-dasharray="' + dash + '" stroke-linecap="round" stroke-linejoin="round"/>';
+        '" fill="none" stroke="' + stroke + '" stroke-width="' + (on ? 3.2 : 2) + '" stroke-dasharray="' + dash + '" stroke-linecap="round" stroke-linejoin="round"/>';
       targets.forEach(function (t, i) {
         if (on && p < (i + 0.4) / (targets.length + 0.6)) return;
         var y = clamp(t.y, 12, br.height - 12);
         var x = clamp(t.x, 12, br.width - 12);
         html += '<path d="M ' + spineX.toFixed(1) + " " + y.toFixed(1) +
           " L " + x.toFixed(1) + " " + y.toFixed(1) +
-          '" fill="none" stroke="' + stroke + '" stroke-width="1.35" stroke-linecap="round"/>';
-        html += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (on ? 2.6 : 1.7) + '" fill="' + (on ? "rgba(239,234,255,0.9)" : "rgba(120,112,96,0.45)") + '"/>';
+          '" fill="none" stroke="' + stroke + '" stroke-width="' + (on ? 2.2 : 1.5) + '" stroke-linecap="round"/>';
+        html += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (on ? 3.6 : 2.2) + '" fill="' + (on ? "rgba(239,234,255,0.95)" : "rgba(138,130,112,0.55)") + '"/>';
       });
       if (on) {
         html += '<path class="trace-pulse" d="M ' + origin.x.toFixed(1) + " " + origin.y.toFixed(1) +
           " L " + origin.x.toFixed(1) + " " + busY.toFixed(1) +
           " L " + spineX.toFixed(1) + " " + busY.toFixed(1) +
           " L " + spineX.toFixed(1) + " " + (br.height - 12).toFixed(1) +
-          '" fill="none" stroke="rgba(239,234,255,0.9)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="18 220" />';
+          '" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="28 180" />';
       }
       tracesEl.innerHTML = html;
     }
@@ -766,11 +770,11 @@
         return;
       }
       var steps = [
-        [180, "wake-1", 0.28],
-        [460, "wake-2", 0.5],
-        [760, "wake-3", 0.72],
-        [1060, "wake-4", 0.9],
-        [1380, "live", 1]
+        [220, "wake-1", 0.28],
+        [560, "wake-2", 0.5],
+        [920, "wake-3", 0.72],
+        [1280, "wake-4", 0.9],
+        [1680, "live", 1]
       ];
       steps.forEach(function (step) {
         wakeTimers.push(setTimeout(function () {
@@ -824,7 +828,7 @@
       plug.vy = -3.4;
       plug.x = rest.x + 10;
       plug.y = rest.y + 6;
-      setStatus("Standby. Pull the plug into the jack.");
+      setStatus("Standby. Pull the plug down into the jack.");
       setLive("The board is on standby. All content is still readable.");
       if (seatBtn) seatBtn.hidden = false;
       if (unplugBtn) unplugBtn.hidden = true;
@@ -896,7 +900,7 @@
       stage.classList.add("is-dragging");
       plugEl.setPointerCapture(e.pointerId);
       pointerOnStage(e);
-      setStatus("Cable in hand. Drag down to the jack.");
+      setStatus("Cable in hand. Drag the plug down into the jack.");
       startLoop();
       e.preventDefault();
     });
@@ -912,7 +916,7 @@
       if (nearJack()) seat(true);
       else {
         setHot(false);
-        setStatus("Standby. Pull the plug into the jack.");
+        setStatus("Standby. Pull the plug down into the jack.");
         plug.vy += 0.8;
         plug.vx *= 0.4;
         startLoop();

@@ -19,7 +19,7 @@
   --pad: 14px;
   --top: 52px;
   --dock: 76px;
-  --power: 158px;
+  --power: 58px;
   --wake: 1;
 }
 
@@ -1149,7 +1149,52 @@ body.is-live .dock-nav button.on {
   border: 0;
   background: transparent;
   position: relative;
+  z-index: 6;
 }
+body[data-station="0"] .power-strip {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  margin: 0 10px 2px;
+  padding: 2px 10px 2px 118px;
+  gap: 10px;
+}
+body[data-station="0"] .power-stage {
+  position: absolute;
+  left: 4px;
+  top: -2px;
+  width: 96px;
+  height: 430px;
+  z-index: 7;
+  pointer-events: none;
+}
+body[data-station="0"] .plug,
+body[data-station="0"] .jack {
+  pointer-events: auto;
+}
+body[data-station="0"] .power-anchor { left: 50%; top: 4px; }
+body[data-station="0"] .jack {
+  left: 50%;
+  bottom: 8px;
+  width: 74px;
+  height: 40px;
+  margin-left: -37px;
+}
+body[data-station="0"] .jack .slot.l { left: 20px; }
+body[data-station="0"] .jack .slot.r { right: 20px; }
+body[data-station="0"] .station.is-on .station-scroll,
+body[data-station="0"] #station-0 .station-scroll {
+  padding-left: 118px;
+}
+body[data-station="0"] .power-copy {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  width: 100%;
+}
+body[data-station="0"] .power-status { margin-top: 0; }
+body[data-station="0"] .power-actions { margin-top: 0; margin-left: auto; }
 .power-strip::after {
   content: "";
   position: absolute;
@@ -1369,7 +1414,14 @@ body:not([data-station="0"]) .power-strip {
   gap: 10px;
   align-items: center;
 }
-body:not([data-station="0"]) .power-stage { height: 42px; }
+body:not([data-station="0"]) .power-stage {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: auto;
+  height: 42px;
+  pointer-events: auto;
+}
 body:not([data-station="0"]) .power-anchor { left: 50%; width: 14px; height: 8px; margin-left: -7px; }
 body:not([data-station="0"]) .jack { left: 50%; }
 body:not([data-station="0"]) .jack {
@@ -1402,11 +1454,10 @@ body:not([data-station="0"]) .power-actions .btn { min-height: 32px; padding: 4p
 /* Standby: the room is unpowered */
 body.is-standby .board {
   background:
-    radial-gradient(circle at 18% 0%, rgba(70, 64, 52, 0.06), transparent 36%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.008) 0 1px, transparent 1px 8px),
-    #09090b;
-  border-color: #242428;
-  box-shadow: inset 0 0 0 6px #060607, inset 0 0 0 7px #18181c, 0 16px 36px rgba(0, 0, 0, 0.6);
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.006) 0 1px, transparent 1px 8px),
+    #060607;
+  border-color: #1c1c20;
+  box-shadow: inset 0 0 0 6px #040405, inset 0 0 0 7px #141416, 0 16px 36px rgba(0, 0, 0, 0.7);
 }
 body.is-standby .tile {
   background: #101012;
@@ -1428,11 +1479,11 @@ body.is-standby .magnet {
 }
 body.is-standby .id-tile img,
 body.is-standby .host-tile img {
-  filter: saturate(0.35) brightness(0.72) contrast(0.92);
+  filter: saturate(0.12) brightness(0.52) contrast(0.9);
 }
 body.is-standby .work-chip img,
 body.is-standby .showcase-card .thumb img {
-  filter: saturate(0.4) brightness(0.7);
+  filter: saturate(0.15) brightness(0.48);
 }
 body.is-standby h1 em,
 body.is-standby h2 em,
@@ -1456,12 +1507,12 @@ body.is-standby .lead-tile strong { color: #d8d2c6; }
 body.is-live .board,
 body.is-powering .board {
   background:
-    radial-gradient(circle at 12% 8%, rgba(196, 184, 255, 0.22), transparent 34%),
-    radial-gradient(circle at 88% 92%, rgba(122, 106, 240, 0.18), transparent 36%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 8px),
-    #16141f;
-  border-color: #5a5288;
-  box-shadow: inset 0 0 0 6px #0b0b0d, inset 0 0 0 7px #3a3460, 0 16px 40px rgba(40, 28, 90, 0.35);
+    radial-gradient(circle at 8% 6%, rgba(196, 184, 255, 0.38), transparent 32%),
+    radial-gradient(circle at 92% 88%, rgba(122, 106, 240, 0.28), transparent 38%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 8px),
+    #1c1830;
+  border-color: #8d82d4;
+  box-shadow: inset 0 0 0 6px #0b0b0d, inset 0 0 0 7px #5a4ea0, 0 0 28px rgba(122, 106, 240, 0.28), 0 16px 40px rgba(40, 28, 90, 0.4);
 }
 body.is-live .tile {
   background: #1d1d28;
@@ -1562,11 +1613,11 @@ body.is-live .tile.is-near .magnet {
 }
 .station.is-enter .tile { animation: none; }
 @keyframes board-travel-in {
-  from { transform: translateX(78px); }
+  from { transform: translateX(148px); }
   to { transform: none; }
 }
 @keyframes board-travel-back {
-  from { transform: translateX(-78px); }
+  from { transform: translateX(-148px); }
   to { transform: none; }
 }
 body.is-live .station.is-enter .magnet {
@@ -1613,8 +1664,9 @@ body.is-live .station.is-enter .magnet {
 }
 body.is-live .id-tile .photo-scan {
   display: block;
-  height: 22%;
-  animation: photo-scan 3.8s ease-in-out infinite;
+  height: 28%;
+  background: linear-gradient(180deg, transparent, rgba(239, 234, 255, 0.55), transparent);
+  animation: photo-scan 3.2s ease-in-out infinite;
 }
 @keyframes photo-scan {
   0% { transform: translateY(0); opacity: 0; }
@@ -1628,7 +1680,7 @@ body.is-live .id-tile .photo-scan {
   left: 12px;
   right: 12px;
   bottom: 8px;
-  height: 2px;
+  height: 3px;
   border-radius: 99px;
   background: linear-gradient(90deg, transparent, #c4b8ff, transparent);
   background-size: 40% 100%;
@@ -1643,8 +1695,8 @@ body.is-live .stat-current {
   position: absolute;
   top: 12px;
   right: 12px;
-  width: 8px;
-  height: 8px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   background: #3a3a44;
   z-index: 2;
@@ -1674,7 +1726,7 @@ body.is-live .work-chip:nth-child(3) .chip-led { animation-delay: 0.9s; }
 body.is-live .career-bus { display: flex; }
 .career-line {
   flex: 1;
-  height: 6px;
+  height: 8px;
   border-radius: 99px;
   background: rgba(196, 184, 255, 0.16);
   position: relative;
@@ -1703,7 +1755,7 @@ body.is-live .career-bus { display: flex; }
 body.is-live .day-meter { display: grid; }
 .day-meter i {
   display: block;
-  height: 7px;
+  height: 10px;
   border-radius: 2px;
   background: #3a3460;
 }
@@ -1726,7 +1778,7 @@ body.is-live .day-meter i:nth-child(n+5) {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, transparent 0%, rgba(196, 184, 255, 0.0) 42%, rgba(196, 184, 255, 0.38) 50%, rgba(196, 184, 255, 0.0) 58%, transparent 100%);
+  background: linear-gradient(180deg, transparent 0%, rgba(196, 184, 255, 0.0) 38%, rgba(239, 234, 255, 0.62) 50%, rgba(196, 184, 255, 0.0) 62%, transparent 100%);
   background-size: 100% 220%;
   mix-blend-mode: screen;
 }
@@ -1750,8 +1802,8 @@ body.is-live .showcase-card:nth-child(3) .work-scan { animation-delay: 1.4s; }
   position: absolute;
   top: 10px;
   right: 10px;
-  width: 8px;
-  height: 8px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   background: #3a3a44;
 }
@@ -1785,8 +1837,8 @@ body.is-live .method-row li:nth-child(4) .step-led { animation-delay: 3.6s; }
   position: absolute;
   top: 10px;
   right: 10px;
-  width: 9px;
-  height: 9px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: #3a3a44;
 }
@@ -1914,7 +1966,7 @@ body.reduce-motion .work-chip img,
 body.reduce-motion .showcase-card .thumb img { filter: none; }
 
 @media (min-width: 960px) {
-  :root { --power: 176px; }
+  :root { --power: 62px; }
   .power-strip {
     margin: 0 18px 8px;
     grid-template-columns: 260px 1fr;
@@ -1922,20 +1974,34 @@ body.reduce-motion .showcase-card .thumb img { filter: none; }
   .power-stage { height: 170px; }
   .power-status { font-size: 0.95rem; }
   body:not([data-station="0"]) { --power: 48px; }
+  body[data-station="0"] .power-strip {
+    min-height: 58px;
+    margin: 0 16px 0;
+    padding: 2px 12px 2px 132px;
+  }
+  body[data-station="0"] .power-stage {
+    left: 8px;
+    width: 104px;
+    height: 448px;
+  }
+  body[data-station="0"] #station-0 .station-scroll { padding-left: 136px; }
 }
 
 @media (min-width: 960px) and (max-height: 820px) {
-  :root { --power: 148px; }
-  .power-strip { min-height: 148px; padding: 2px 8px 4px; margin-bottom: 4px; }
+  :root { --power: 52px; }
+  .power-strip { min-height: 52px; padding: 2px 8px 4px; margin-bottom: 4px; }
   .power-stage { height: 142px; }
   .power-status { font-size: 0.8rem; }
   .power-actions { margin-top: 6px; }
   .power-actions .btn { min-height: 32px; }
   body:not([data-station="0"]) { --power: 42px; }
+  body[data-station="0"] .power-strip { min-height: 48px; padding-left: 118px; }
+  body[data-station="0"] .power-stage { height: 372px; width: 96px; left: 6px; }
+  body[data-station="0"] #station-0 .station-scroll { padding-left: 118px; }
 }
 
 @media (max-width: 719px) {
-  :root { --power: 128px; }
+  :root { --power: 64px; }
   .power-strip {
     grid-template-columns: 156px 1fr;
     margin: 0 8px 6px;
@@ -1951,7 +2017,7 @@ body.reduce-motion .showcase-card .thumb img { filter: none; }
   .plug .body { left: 6px; width: 34px; height: 30px; }
   .plug .pin.l { left: 12px; }
   .plug .pin.r { right: 12px; }
-  .power-kicker { font-size: 9px; }
+  .power-kicker { display: none; }
   .power-status { font-size: 0.78rem; }
   .power-actions .btn { min-height: 34px; font-size: 0.78rem; padding: 5px 8px; }
   .rail-power { display: none; }
@@ -1961,6 +2027,24 @@ body.reduce-motion .showcase-card .thumb img { filter: none; }
   body:not([data-station="0"]) .power-strip { grid-template-columns: 86px 1fr; }
   body:not([data-station="0"]) .power-anchor,
   body:not([data-station="0"]) .jack { left: 50%; }
+  body[data-station="0"] .power-strip {
+    min-height: 58px;
+    padding: 2px 6px 2px 78px;
+    margin-bottom: 0;
+  }
+  body[data-station="0"] .power-stage {
+    left: 2px;
+    width: 68px;
+    height: 318px;
+  }
+  body[data-station="0"] .jack { width: 54px; height: 32px; margin-left: -27px; }
+  body[data-station="0"] .jack .slot { width: 5px; height: 11px; }
+  body[data-station="0"] .jack .slot.l { left: 14px; }
+  body[data-station="0"] .jack .slot.r { right: 14px; }
+  body[data-station="0"] .plug { width: 40px; height: 56px; }
+  body[data-station="0"] #station-0 .station-scroll { padding-left: 78px; padding-right: 8px; }
+  body[data-station="0"] .power-copy { flex-wrap: wrap; gap: 4px 8px; }
+  body[data-station="0"] .power-actions { margin-left: 0; }
   body.is-live .id-tile.can-tilt {
     transform: rotate(-0.8deg) perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
   }
