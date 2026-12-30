@@ -42,8 +42,11 @@
         el.removeAttribute("hidden");
         if (!reduce && !opts.silent) {
           if (station < prev) el.classList.add("from-back");
+          el.querySelectorAll(".tile").forEach(function (tile, i) {
+            tile.style.setProperty("--arrive", String(Math.min(i, 8)));
+          });
           el.classList.add("is-enter");
-          setTimeout(function () { el.classList.remove("is-enter", "from-back"); }, 360);
+          setTimeout(function () { el.classList.remove("is-enter", "from-back"); }, 620);
         }
         var sc = el.querySelector(".station-scroll");
         if (sc) sc.scrollTop = 0;
@@ -67,6 +70,7 @@
       try { heading.focus({ preventScroll: true }); } catch (e) {}
     }
     if (!opts.keepHash) setHash(station);
+    if (window.__boardAlive && window.__boardAlive.onStation) window.__boardAlive.onStation(station);
   }
 
   document.querySelectorAll("[data-go]").forEach(function (btn) {
@@ -305,7 +309,7 @@
 
   var touch = null;
   function swipeBlocked(target) {
-    return target && target.closest && target.closest("input, textarea");
+    return target && target.closest && target.closest("input, textarea, .plug, .jack, .power-stage, .power-strip");
   }
   function beginSwipe(x, y, id, kind) {
     touch = { x: x, y: y, id: id, kind: kind };
@@ -355,6 +359,7 @@
   document.addEventListener("keydown", function (e) {
     var tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (e.target && e.target.closest && e.target.closest(".plug, .jack")) return;
     if (e.key === "ArrowRight" || e.key === "PageDown") {
       e.preventDefault();
       go(station + 1);
@@ -380,4 +385,529 @@
   var start = stationFromHash();
   go(start == null ? 0 : start, { silent: true, keepHash: start != null });
   if (start == null) setHash(0);
+
+  (function initBoardLife() {
+    var stage = document.getElementById("power-stage");
+    var plugEl = document.getElementById("plug");
+    var jackEl = document.getElementById("jack");
+    var cableEl = document.getElementById("cable");
+    var tracesEl = document.getElementById("board-traces");
+    var statusEl = document.getElementById("power-status");
+    var liveEl = document.getElementById("power-live");
+    var seatBtn = document.getElementById("seat-cable");
+    var unplugBtn = document.getElementById("unplug-cable");
+    var railLabel = document.getElementById("rail-power-label");
+    if (!stage || !plugEl || !jackEl || !cableEl) return;
+
+    var ROPE = 8;
+    var locked = false;
+    var dragging = false;
+    var pickedUp = false;
+    var paused = false;
+    var raf = 0;
+    var lastTs = 0;
+    var rope = [];
+    var plug = { x: 36, y: 18, vx: 0, vy: 0, rot: 0 };
+    var pointer = { x: 36, y: 18 };
+    var settleUntil = 0;
+    var powerTimer = 0;
+
+    function stageBox() { return stage.getBoundingClientRect(); }
+    function localPoint(el, ax, ay) {
+      var s = stageBox();
+      var r = el.getBoundingClientRect();
+      return { x: r.left - s.left + r.width * ax, y: r.top - s.top + r.height * ay };
+    }
+    function anchorPoint() {
+      var a = document.getElementById("power-anchor");
+      return a ? localPoint(a, 0.5, 1) : { x: 36, y: 12 };
+    }
+    function jackPoint() { return localPoint(jackEl, 0.5, 0.28); }
+    function hangRest() {
+      var a = anchorPoint();
+      var jackBox = jackEl.getBoundingClientRect();
+      var stageBoxNow = stageBox();
+      var jackTop = jackBox.top - stageBoxNow.top;
+      return { x: a.x, y: Math.max(4, jackTop - 66) };
+    }
+    function plugTip() { return { x: plug.x, y: plug.y + 4 }; }
+    function plugBoot() { return { x: plug.x, y: plug.y + 54 }; }
+
+    function setStatus(text) {
+      if (statusEl) statusEl.textContent = text;
+    }
+    function setLive(text) {
+      if (liveEl) liveEl.textContent = text;
+    }
+
+    var ropeSwing = 0;
+
+    function makeRope() {
+      var a = anchorPoint();
+      var b = plugBoot();
+      rope = [];
+      for (var i = 0; i < ROPE; i++) {
+        var t = i / (ROPE - 1);
+        var x = a.x + (b.x - a.x) * t;
+        var y = a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * 6;
+        rope.push({ x: x, y: y, px: x, py: y });
+      }
+    }
+
+    function stepRope() {
+      if (!rope.length) makeRope();
+      var a = anchorPoint();
+      var boot = plugBoot();
+      var span = Math.hypot(boot.x - a.x, boot.y - a.y);
+      var restSpan = Math.max(36, hangRest().y + 54 - a.y);
+      var slack = Math.max(0, restSpan - span);
+      var stretch = Math.max(0, span - restSpan);
+      ropeSwing += (-plug.vx * 1.8 - ropeSwing) * 0.18;
+      ropeSwing *= 0.9;
+      rope[0].x = a.x;
+      rope[0].y = a.y;
+      rope[ROPE - 1].x = boot.x;
+      rope[ROPE - 1].y = boot.y;
+      for (var i = 1; i < ROPE - 1; i++) {
+        var t = i / (ROPE - 1);
+        var belly = Math.sin(t * Math.PI);
+        var tx = a.x + (boot.x - a.x) * t + ropeSwing * belly;
+        var ty = a.y + (boot.y - a.y) * t + (slack * 0.42 + 5) * belly - stretch * 0.08 * belly;
+        rope[i].x += (tx - rope[i].x) * 0.38;
+        rope[i].y += (ty - rope[i].y) * 0.38;
+      }
+    }
+
+    function drawCable() {
+      var w = stage.clientWidth;
+      var h = stage.clientHeight;
+      cableEl.setAttribute("viewBox", "0 0 " + w + " " + h);
+      if (!rope.length) makeRope();
+      var d = "M " + rope[0].x.toFixed(1) + " " + rope[0].y.toFixed(1);
+      for (var i = 1; i < rope.length - 1; i++) {
+        var cur = rope[i];
+        var next = rope[i + 1];
+        var mx = (cur.x + next.x) / 2;
+        var my = (cur.y + next.y) / 2;
+        d += " Q " + cur.x.toFixed(1) + " " + cur.y.toFixed(1) + " " + mx.toFixed(1) + " " + my.toFixed(1);
+      }
+      var last = rope[rope.length - 1];
+      d += " L " + last.x.toFixed(1) + " " + last.y.toFixed(1);
+      var live = locked || document.body.classList.contains("is-live");
+      var core = live ? "#c4b8ff" : "#5c4dcc";
+      var glow = live ? "#efeaff" : "#d4cbff";
+      cableEl.innerHTML =
+        '<path d="' + d + '" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="11" stroke-linecap="round" transform="translate(0 4)"/>' +
+        '<path d="' + d + '" fill="none" stroke="' + core + '" stroke-width="' + (dragging ? 7 : 6) + '" stroke-linecap="round"/>' +
+        '<path d="' + d + '" fill="none" stroke="' + glow + '" stroke-width="1.8" stroke-linecap="round"/>';
+    }
+
+    function placePlug() {
+      plugEl.style.transform = "translate(" + (plug.x - 24).toFixed(2) + "px," + plug.y.toFixed(2) + "px) rotate(" + plug.rot.toFixed(2) + "deg)";
+    }
+
+    function nearJack() {
+      var j = jackPoint();
+      var tip = plugTip();
+      return Math.hypot(tip.x - j.x, tip.y - j.y) < 46;
+    }
+
+    function setHot(on) {
+      jackEl.classList.toggle("hot", on && !locked);
+      stage.classList.toggle("is-hot", on && !locked);
+    }
+
+    function clampPlug() {
+      var w = stage.clientWidth;
+      var h = stage.clientHeight;
+      plug.x = clamp(plug.x, 18, w - 18);
+      plug.y = clamp(plug.y, 2, h - 18);
+    }
+
+    function stepPlug(now) {
+      if (locked) {
+        var j = jackPoint();
+        plug.x += (j.x - plug.x) * 0.28;
+        plug.y += (j.y - 18 - plug.y) * 0.28;
+        plug.rot *= 0.7;
+        plug.vx = 0;
+        plug.vy = 0;
+        return;
+      }
+      if (dragging) {
+        plug.vx += (pointer.x - plug.x) * 0.26;
+        plug.vy += (pointer.y - plug.y) * 0.26;
+        plug.vx *= 0.68;
+        plug.vy *= 0.68;
+        plug.x += plug.vx;
+        plug.y += plug.vy;
+        plug.rot += (clamp(plug.vx * 1.6, -16, 16) - plug.rot) * 0.22;
+      } else {
+        var rest = hangRest();
+        var a = anchorPoint();
+        plug.vy += 0.16;
+        plug.vx += (rest.x - plug.x) * 0.035;
+        plug.vy += (rest.y - plug.y) * 0.05;
+        if (!reduce) {
+          plug.vx += Math.sin(now / 900) * 0.012;
+        }
+        var dx = plug.x - a.x;
+        var dy = (plug.y + 20) - a.y;
+        var dist = Math.hypot(dx, dy) || 0.001;
+        var maxLen = Math.hypot(rest.x - a.x, rest.y + 20 - a.y) * 1.22;
+        if (dist > maxLen) {
+          plug.x = a.x + dx / dist * maxLen;
+          plug.y = a.y + dy / dist * maxLen - 20;
+          plug.vx *= 0.4;
+          plug.vy *= 0.4;
+        }
+        plug.vx *= 0.93;
+        plug.vy *= 0.93;
+        plug.x += plug.vx;
+        plug.y += plug.vy;
+        plug.rot += plug.vx * 0.18;
+        plug.rot *= 0.88;
+      }
+      if (!locked) {
+        var jack = jackPoint();
+        var tip = plugTip();
+        var d = Math.hypot(tip.x - jack.x, tip.y - jack.y);
+        if (d < 72) {
+          var pull = (1 - d / 72) * (dragging ? 0.16 : 0.08);
+          plug.x += (jack.x - plug.x) * pull;
+          plug.y += (jack.y - 18 - plug.y) * pull;
+        }
+      }
+      clampPlug();
+    }
+
+    function drawTraces(progress) {
+      if (!tracesEl || !board) return;
+      var br = board.getBoundingClientRect();
+      tracesEl.setAttribute("viewBox", "0 0 " + br.width + " " + br.height);
+      var jackBox = jackEl.getBoundingClientRect();
+      var origin = {
+        x: jackBox.left - br.left + jackBox.width / 2,
+        y: jackBox.top - br.top + jackBox.height / 2
+      };
+      var magnets = Array.prototype.slice.call(document.querySelectorAll(".station.is-on .magnet"));
+      var html = "";
+      magnets.forEach(function (mag, i) {
+        var r = mag.getBoundingClientRect();
+        var x = r.left - br.left + r.width / 2;
+        var y = r.top - br.top + r.height / 2;
+        var midX = origin.x + (x - origin.x) * 0.45;
+        var midY = origin.y + 18 + (i % 3) * 8;
+        var d = "M " + origin.x.toFixed(1) + " " + origin.y.toFixed(1) +
+          " C " + midX.toFixed(1) + " " + origin.y.toFixed(1) + ", " + midX.toFixed(1) + " " + midY.toFixed(1) + ", " + x.toFixed(1) + " " + y.toFixed(1);
+        var on = document.body.classList.contains("is-live") || document.body.classList.contains("is-powering");
+        var dash = on ? "none" : "4 7";
+        var opacity = on ? (0.22 + 0.55 * (progress == null ? 1 : progress)) : 0.12;
+        html += '<path d="' + d + '" fill="none" stroke="rgba(196,184,255,' + opacity.toFixed(2) + ')" stroke-width="1.4" stroke-dasharray="' + dash + '" stroke-linecap="round"/>';
+      });
+      tracesEl.innerHTML = html;
+    }
+
+    function powerUp() {
+      document.body.classList.remove("is-standby");
+      document.body.classList.add("is-powering");
+      if (railLabel) railLabel.textContent = "Powering";
+      drawTraces(0.2);
+      clearTimeout(powerTimer);
+      if (reduce) {
+        document.body.classList.remove("is-powering");
+        document.body.classList.add("is-live");
+        if (railLabel) railLabel.textContent = "Live";
+        drawTraces(1);
+        return;
+      }
+      var startAt = performance.now();
+      function pulse(now) {
+        var t = Math.min(1, (now - startAt) / 720);
+        drawTraces(t);
+        if (t < 1) requestAnimationFrame(pulse);
+        else {
+          document.body.classList.remove("is-powering");
+          document.body.classList.add("is-live");
+          if (railLabel) railLabel.textContent = "Live";
+          drawTraces(1);
+        }
+      }
+      requestAnimationFrame(pulse);
+    }
+
+    function powerDown() {
+      document.body.classList.remove("is-live", "is-powering");
+      document.body.classList.add("is-standby");
+      if (railLabel) railLabel.textContent = "Standby";
+      drawTraces(0);
+    }
+
+    function seat(fromUser) {
+      if (locked) return;
+      locked = true;
+      dragging = false;
+      pickedUp = false;
+      stage.classList.remove("is-dragging", "is-hot");
+      jackEl.classList.add("locked");
+      jackEl.classList.remove("hot");
+      plugEl.classList.add("seated");
+      setStatus("Board live. Current is running to the pins.");
+      setLive("The board is powered. Stations, stats, and links stay available either way.");
+      if (seatBtn) {
+        seatBtn.hidden = true;
+      }
+      if (unplugBtn) unplugBtn.hidden = false;
+      settleUntil = performance.now() + 420;
+      powerUp();
+      startLoop();
+      if (fromUser && plugEl) plugEl.blur();
+    }
+
+    function unplug() {
+      if (!locked) return;
+      locked = false;
+      plugEl.classList.remove("seated");
+      jackEl.classList.remove("locked", "hot");
+      var rest = hangRest();
+      plug.vx = -1.4;
+      plug.vy = -2.2;
+      plug.x = rest.x + 8;
+      plug.y = rest.y;
+      setStatus("Standby. Pull the plug down into the jack.");
+      setLive("The board is on standby. All content is still readable.");
+      if (seatBtn) seatBtn.hidden = false;
+      if (unplugBtn) unplugBtn.hidden = true;
+      powerDown();
+      makeRope();
+      startLoop();
+    }
+
+    function tick(now) {
+      raf = 0;
+      if (paused || reduce) {
+        placePlug();
+        stepRope();
+        drawCable();
+        return;
+      }
+      lastTs = now;
+      stepPlug(now);
+      stepRope();
+      placePlug();
+      drawCable();
+      setHot(nearJack());
+      if (dragging && nearJack()) setStatus("Close to the jack. Release to seat.");
+      var keepGoing = dragging || !locked || now < settleUntil;
+      if (keepGoing) raf = requestAnimationFrame(tick);
+    }
+
+    function startLoop() {
+      if (raf || paused) return;
+      if (reduce) {
+        placePlug();
+        stepRope();
+        drawCable();
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    }
+
+    function stopLoop() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    function pointerOnStage(e) {
+      var s = stageBox();
+      pointer.x = clamp(e.clientX - s.left, 18, s.width - 18);
+      pointer.y = clamp(e.clientY - s.top - 10, 2, s.height - 16);
+    }
+
+    plugEl.addEventListener("pointerdown", function (e) {
+      if (e.button != null && e.button !== 0) return;
+      if (locked) {
+        unplug();
+        return;
+      }
+      dragging = true;
+      pickedUp = true;
+      stage.classList.add("is-dragging");
+      plugEl.setPointerCapture(e.pointerId);
+      pointerOnStage(e);
+      setStatus("Cable in hand. Drag down to the jack.");
+      startLoop();
+      e.preventDefault();
+    });
+    plugEl.addEventListener("pointermove", function (e) {
+      if (!dragging || locked) return;
+      pointerOnStage(e);
+    });
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      stage.classList.remove("is-dragging");
+      if (nearJack()) seat(true);
+      else {
+        setHot(false);
+        setStatus("Standby. Pull the plug down into the jack.");
+        plug.vy += 1.2;
+        startLoop();
+      }
+    }
+    plugEl.addEventListener("pointerup", endDrag);
+    plugEl.addEventListener("pointercancel", endDrag);
+    plugEl.addEventListener("click", function () {
+      if (locked) return;
+      pickedUp = true;
+      setStatus("Plug picked up. Tap the jack, or drag it in.");
+    });
+    plugEl.addEventListener("keydown", function (e) {
+      if (locked) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          unplug();
+        }
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        seat(true);
+        return;
+      }
+      var step = e.shiftKey ? 16 : 8;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === "ArrowLeft") plug.x -= step;
+        if (e.key === "ArrowRight") plug.x += step;
+        if (e.key === "ArrowUp") plug.y -= step;
+        if (e.key === "ArrowDown") plug.y += step;
+        plug.rot = 0;
+        clampPlug();
+        placePlug();
+        stepRope();
+        drawCable();
+        setHot(nearJack());
+        setStatus(nearJack() ? "Close to the jack. Press Enter to seat." : "Move the plug with the arrow keys.");
+        if (nearJack() && e.key === "ArrowDown") seat(true);
+      }
+    });
+    jackEl.addEventListener("click", function () {
+      if (locked) return;
+      if (pickedUp || document.activeElement === jackEl) seat(true);
+      else {
+        pickedUp = true;
+        setStatus("Tap the jack again, or drag the plug in.");
+      }
+    });
+    jackEl.addEventListener("keydown", function (e) {
+      if ((e.key === "Enter" || e.key === " ") && !locked) {
+        e.preventDefault();
+        seat(true);
+      }
+    });
+    if (seatBtn) seatBtn.addEventListener("click", function () { seat(true); });
+    if (unplugBtn) unplugBtn.addEventListener("click", unplug);
+
+    function resetTiles() {
+      document.querySelectorAll(".tile.can-tilt, .tile.is-near").forEach(function (tile) {
+        tile.classList.remove("can-tilt", "is-near");
+        tile.style.removeProperty("--rx");
+        tile.style.removeProperty("--ry");
+        tile.style.removeProperty("--lift");
+      });
+    }
+
+    function onPointer(e) {
+      if (reduce || paused || dragging) return;
+      if (e.pointerType === "touch" && e.type === "pointermove" && e.buttons === 0 && !e.pressure) {
+        /* touch hover is rare; still react while the finger is down */
+      }
+      var tiles = document.querySelectorAll(".station.is-on .tile");
+      tiles.forEach(function (tile) {
+        var r = tile.getBoundingClientRect();
+        var cx = r.left + r.width / 2;
+        var cy = r.top + r.height / 2;
+        var dx = e.clientX - cx;
+        var dy = e.clientY - cy;
+        var dist = Math.hypot(dx, dy);
+        var reach = Math.max(160, Math.min(260, r.width));
+        if (dist < reach) {
+          tile.classList.add("can-tilt", "is-near");
+          tile.style.setProperty("--ry", clamp(dx / 48, -3.4, 3.4).toFixed(2) + "deg");
+          tile.style.setProperty("--rx", clamp(-dy / 52, -2.6, 2.6).toFixed(2) + "deg");
+          tile.style.setProperty("--lift", "-2px");
+        } else if (tile.classList.contains("can-tilt")) {
+          tile.classList.remove("can-tilt", "is-near");
+          tile.style.removeProperty("--rx");
+          tile.style.removeProperty("--ry");
+          tile.style.removeProperty("--lift");
+        }
+      });
+    }
+    board.addEventListener("pointermove", onPointer);
+    board.addEventListener("pointerleave", resetTiles);
+    board.addEventListener("pointerup", function (e) {
+      if (e.pointerType === "touch") resetTiles();
+    });
+
+    function setPaused(next) {
+      paused = next;
+      document.body.classList.toggle("is-paused", paused);
+      if (paused) stopLoop();
+      else startLoop();
+    }
+    document.addEventListener("visibilitychange", function () {
+      setPaused(document.hidden);
+    });
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        var vis = entries[0] && entries[0].isIntersecting;
+        if (document.hidden) return;
+        setPaused(!vis);
+      }, { threshold: 0.05 });
+      io.observe(board);
+    }
+
+    function layoutPlug() {
+      if (locked) {
+        var j = jackPoint();
+        plug.x = j.x;
+        plug.y = j.y - 18;
+        plug.rot = 0;
+      } else if (!dragging) {
+        var rest = hangRest();
+        plug.x = rest.x;
+        plug.y = rest.y;
+        plug.rot = 0;
+      }
+      makeRope();
+      placePlug();
+      stepRope();
+      drawCable();
+      drawTraces(document.body.classList.contains("is-live") ? 1 : 0);
+    }
+
+    window.addEventListener("resize", function () {
+      layoutPlug();
+    });
+
+    window.__boardAlive = {
+      onStation: function () {
+        resetTiles();
+        requestAnimationFrame(function () { drawTraces(document.body.classList.contains("is-live") ? 1 : 0); });
+      }
+    };
+
+    if (reduce) {
+      document.body.classList.add("reduce-motion");
+      seat(false);
+      layoutPlug();
+    } else {
+      powerDown();
+      layoutPlug();
+      startLoop();
+    }
+  })();
 })();
