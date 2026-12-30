@@ -21,128 +21,147 @@
     <p class="brand">Lumen Desk · Customer onboarding</p>
     <p class="live-clock" id="header-clock" hidden>9:42 p.m.</p>
     <div class="top-actions">
+      <button type="button" class="pressure" id="pressure" aria-pressed="true" hidden>Pressure on</button>
       <button type="button" class="mute" id="mute" aria-pressed="true">Sound off</button>
       <p class="concept"><span class="concept-full">Concept sample · fictional company</span><span class="concept-short">Sample</span></p>
     </div>
   </header>
 
   <main id="stage">
-    <section class="incoming" id="incoming">
-      <img class="world" src="art/office.webp" alt="">
-      <div class="ring-card">
-        <p class="kicker">Incoming · Northline Health</p>
-        <img class="ring-face" src="art/mara.webp" alt="Mara Okonkwo">
-        <h1>The launch call</h1>
-        <p class="ring-who"><strong>Mara Okonkwo</strong> · Customer operations</p>
-        <p class="ring-meta">9:42 p.m. · Clinic opens at 7:00 a.m.</p>
-        <p class="ring-line">She wants the access review marked complete tonight. Two contractor accounts never signed in. You have not seen the list.</p>
-        <button type="button" class="btn primary" id="answer">Answer the call</button>
-        <div class="ring-links">
+    <section class="opening" id="opening">
+      <img class="world world-open" src="art/office.webp" alt="">
+      <div class="opening-desk">
+        <div class="opening-copy">
+          <p class="kicker">9:42 p.m. · Northline Health</p>
+          <h1>The launch call</h1>
+          <p class="opening-line">The desk phone is ringing. Pick it up.</p>
+        </div>
+        <button type="button" class="phone" id="pickup" aria-label="Pick up the ringing phone">
+          <span class="phone-body" aria-hidden="true">
+            <span class="phone-screen">Mara Okonkwo<br>Northline Health</span>
+            <span class="phone-handset"></span>
+          </span>
+          <span class="phone-label">Pick up</span>
+        </button>
+        <div class="opening-links">
           <button type="button" class="about-link" id="open-about">Design brief</button>
           <button type="button" class="about-link" id="sample-debrief">See a sample debrief</button>
         </div>
-        <p class="brief-hint">The sample debrief shows one clean path. Answer the call to make your own decisions.</p>
+        <p class="brief-hint">The sample debrief shows one clean path. Pick up the phone to make your own decisions.</p>
       </div>
     </section>
 
     <section class="call" id="call" hidden>
       <img class="world" id="call-world" src="art/office-night.webp" alt="">
-      <div class="call-grid">
-        <div class="videos" id="videos">
-          <figure class="tile is-speaking" id="tile-mara">
-            <img src="art/mara.webp" alt="Mara Okonkwo">
-            <figcaption>Mara Okonkwo</figcaption>
-          </figure>
-          <figure class="tile" id="tile-eli" hidden>
-            <img src="art/eli.webp" alt="Eli Voss">
-            <figcaption>Eli Voss</figcaption>
-          </figure>
-          <figure class="tile" id="tile-jules" hidden>
-            <img src="art/jules.webp" alt="Jules Park">
-            <figcaption>Jules Park · side line</figcaption>
-          </figure>
-        </div>
-
-        <div class="talk">
-          <p class="call-status"><span class="live-dot" aria-hidden="true"></span> <span id="call-label">Live · Northline Health</span></p>
-          <p class="speaker-line"><strong id="speaker-name">Mara Okonkwo</strong> <span id="speaker-role">Customer operations · Northline Health</span></p>
-          <blockquote id="speech" tabindex="-1" aria-live="polite"></blockquote>
-        </div>
-
-        <div class="desk" id="desk">
-          <section class="folder" id="folder" aria-labelledby="folder-title">
-            <div class="folder-tab">Access review</div>
-            <div class="folder-body">
-              <div class="folder-head">
-                <h2 id="folder-title">Northline · go-live access</h2>
-                <p id="folder-status">Closed · 2 unsigned</p>
+      <div class="stage-grid">
+        <section class="call-pane" aria-label="Live call">
+          <div class="faces" id="faces">
+            <figure class="face state-pressing is-speaking" id="face-mara" data-who="mara">
+              <div class="face-frame">
+                <img src="art/mara.webp" alt="Mara Okonkwo">
+                <span class="face-light" aria-hidden="true"></span>
               </div>
-              <div class="stamp" id="stamp" hidden>Complete</div>
-              <button type="button" class="folder-open" id="open-list">Open the list</button>
-              <button type="button" class="folder-stamp" id="stamp-review">Stamp complete</button>
-              <ul class="accounts" id="accounts" hidden></ul>
+              <figcaption><strong>Mara Okonkwo</strong><span id="mood-mara">Pressing</span></figcaption>
+            </figure>
+            <figure class="face state-doubtful" id="face-eli" data-who="eli" hidden>
+              <div class="face-frame">
+                <img src="art/eli.webp" alt="Eli Voss">
+                <span class="face-light" aria-hidden="true"></span>
+              </div>
+              <figcaption><strong>Eli Voss</strong><span id="mood-eli">Waiting</span></figcaption>
+            </figure>
+            <figure class="face state-relieved" id="face-jules" data-who="jules" hidden>
+              <div class="face-frame">
+                <img src="art/jules.webp" alt="Jules Park">
+                <span class="face-light" aria-hidden="true"></span>
+              </div>
+              <figcaption><strong>Jules Park</strong><span id="mood-jules">Side line</span></figcaption>
+            </figure>
+          </div>
+          <p class="call-status"><span class="live-dot" aria-hidden="true"></span> <span id="call-label">Live · Northline Health</span></p>
+          <blockquote id="speech" tabindex="-1" aria-live="polite"></blockquote>
+          <p class="cost" id="cost" hidden></p>
+          <div class="say" id="say" aria-label="What you say"></div>
+        </section>
+
+        <section class="desk-pane" aria-label="Desk">
+          <div class="desk-surface">
+            <section class="folder" id="folder">
+              <button type="button" class="folder-lid" id="open-folder" aria-expanded="false">
+                <span class="folder-tab">Access review</span>
+                <strong>Northline go-live</strong>
+                <span id="folder-status">Closed · pick up and open</span>
+              </button>
+              <div class="folder-sheet" id="folder-sheet" hidden>
+                <p class="sheet-kicker">Turn a card over to see who it is</p>
+                <div class="cards" id="cards"></div>
+              </div>
+              <div class="stamp-mark" id="stamp-mark" hidden>Complete</div>
+            </section>
+
+            <div class="tools">
+              <button type="button" class="stamp-tool" id="stamp-press">Press the stamp</button>
+              <button type="button" class="stamp-away" id="stamp-away">Push the stamp away</button>
             </div>
-          </section>
+            <div class="desk-actions" id="desk-actions"></div>
+
+            <section class="handoff" id="handoff" hidden>
+              <h2>Handoff pad</h2>
+              <p id="handoff-hint">Place the open items on the pad, then send it.</p>
+              <div class="slots" id="slots"></div>
+              <div class="tray" id="tray"></div>
+              <div class="handoff-actions">
+                <button type="button" class="btn primary" id="send-handoff">Send the pad to the launch channel</button>
+                <button type="button" class="btn ghost" id="keep-notes">Keep the pad in my notes</button>
+              </div>
+            </section>
+          </div>
 
           <section class="chat" aria-labelledby="chat-title">
             <h2 id="chat-title">Launch channel</h2>
             <ol id="chat-log" aria-live="polite"></ol>
           </section>
-
-          <section class="pad" id="pad" aria-labelledby="pad-title">
-            <h2 id="pad-title">Handoff pad</h2>
-            <p class="pad-empty" id="pad-empty">Nothing written yet. The morning shift cannot use a closed checkbox.</p>
-            <dl id="pad-lines" hidden>
-              <div><dt>Decision</dt><dd id="pad-decision">—</dd></div>
-              <div><dt>nightdesk</dt><dd id="pad-shared">—</dd></div>
-              <div><dt>Priya Shah</dt><dd id="pad-priya">—</dd></div>
-              <div><dt>Owner</dt><dd id="pad-owner">—</dd></div>
-            </dl>
-            <p class="pad-where" id="pad-where" hidden></p>
-          </section>
-        </div>
-      </div>
-
-      <div class="dock">
-        <p class="dock-kicker" id="dock-kicker">On the desk, or on the call</p>
-        <p class="key-hint" id="key-hint">Keyboard: 1–6 choose, Enter opens the focused item.</p>
-        <div class="choices" id="choices" role="group" aria-label="What you do next"></div>
+        </section>
       </div>
     </section>
 
     <section class="morning" id="morning" hidden>
-      <img class="world" src="art/office-dawn.webp" alt="">
-      <div class="morning-wrap">
+      <img class="world world-dawn" id="morning-world" src="art/office-dawn.webp" alt="">
+      <div class="dawn" id="dawn" aria-hidden="true"></div>
+      <div class="morning-stage">
         <p class="kicker" id="morning-kicker">Clinic morning</p>
         <h2 id="morning-title" tabindex="-1">What the night left behind</h2>
         <p class="morning-clock" id="morning-clock">5:40 a.m.</p>
-        <ol class="morning-beats" id="morning-beats"></ol>
-        <p class="morning-lede" id="morning-lede"></p>
-        <button type="button" class="btn primary" id="to-debrief">Open the debrief</button>
+        <div class="morning-visual" id="morning-visual"></div>
+        <div class="morning-scene" id="morning-scene"></div>
+        <p class="morning-cause" id="morning-cause"></p>
+        <button type="button" class="btn primary" id="morning-next">See 6:30</button>
+        <button type="button" class="btn primary" id="to-debrief" hidden>Open the debrief</button>
       </div>
     </section>
 
     <section class="debrief" id="debrief" hidden>
       <div class="debrief-wrap">
         <p class="kicker" id="debrief-kicker">Debrief</p>
-        <h2 tabindex="-1" id="debrief-title">Your path through the call</h2>
-        <p class="sample-banner" id="sample-banner" hidden>This is a sample debrief from one clean path. It is here so a reviewer can see the coaching notes without playing the call. Answer the call to make your own decisions.</p>
+        <h2 tabindex="-1" id="debrief-title">The decisions that mattered</h2>
+        <p class="sample-banner" id="sample-banner" hidden>This is a sample debrief from one clean path. Pick up the phone to make your own decisions.</p>
         <p id="debrief-lede"></p>
-        <div class="readout" id="debrief-readout"></div>
-        <div class="standard" id="debrief-standard"></div>
-        <div class="coach" id="debrief-coach"></div>
-        <div class="coach" id="debrief-model"></div>
-        <div class="coach" id="debrief-questions"></div>
-        <h3 class="path-head">The call, moment by moment</h3>
-        <ol class="path" id="path"></ol>
-        <div class="teach">
-          <h3>What this scenario is teaching</h3>
-          <ul id="teach-list"></ul>
-          <p id="transfer-note"></p>
-        </div>
+        <ol class="replay" id="replay-list"></ol>
+        <details class="coach-detail" id="coach-detail">
+          <summary>Show the coaching notes</summary>
+          <div class="readout" id="debrief-readout"></div>
+          <div class="standard" id="debrief-standard"></div>
+          <div class="coach" id="debrief-coach"></div>
+          <div class="coach" id="debrief-questions"></div>
+          <div class="teach">
+            <h3>What this scenario is teaching</h3>
+            <ul id="teach-list"></ul>
+            <p id="transfer-note"></p>
+          </div>
+        </details>
         <div class="end-row">
           <button type="button" class="btn primary" id="replay">Run it again</button>
-          <button type="button" class="btn ghost" id="join-from-sample" hidden>Answer the call</button>
+          <button type="button" class="btn ghost" id="join-from-sample" hidden>Pick up the phone</button>
           <button type="button" class="btn ghost" id="open-about-2">Design brief</button>
           <a class="btn ghost" href="../../index.html#station-2">Back to the board</a>
         </div>
@@ -164,7 +183,7 @@
       <h3>Audience</h3>
       <p>The audience is a new customer-onboarding specialist, after product certification and before they own a go-live call alone. In a program, this practice would sit between product skill and the first coached live call. The same observation points can travel to a manager ride-along, so coaching does not depend on this interface.</p>
       <h3>Approach</h3>
-      <p>The skill is practiced as a live call, not a quiz about one. The visitor answers Mara, opens the access review on the desk, identifies the two unsigned accounts, and writes or withholds a handoff while the clock moves and the launch channel keeps filling. Mara, Eli, Jules, and the overnight desk interrupt. Later scenes remember earlier decisions, because a stamp at 9:42 is still open when the overnight desk asks at 10:21. Morning then plays the consequence: who can sign in, whether a shared login was used, and whether the next shift has the decision. Jules is there to show a manager who enables the decision and does not take it over.</p>
+      <p>The skill is practiced by handling the call, not by choosing from a list of answers. The visitor picks up a ringing phone, opens the access folder, turns over the unsigned account cards, moves the shared login, hands Priya a named invite, and either presses the stamp or pushes it away. The handoff is sent by placing the open items on a pad. Mara, Eli, and Jules change posture as the call turns. The clock moves, and messages land while someone is talking. Time pressure can be turned off, and the call never fails a visitor for reading. Morning then plays the consequence at 5:40, 6:30, and 7:00. Jules is there to show a manager who enables the decision and does not take it over.</p>
       <h3>Tradeoff</h3>
       <p>Mara needs a yes she can take to the floor. Eli needs a reason he can forward. Jules will back a hold and will not decide for the specialist. The night desk needs a named way in at 5:40 a.m. Priya needs an account that belongs to her. The morning lead needs the decision, the open accounts, and the owner. Holding the date, the access standard, the relationship, and the next shift at once is the judgment the call is built to practice. The scenario does not assign a score, because a score would hide which of those pressures the specialist protected.</p>
       <h3>How success would be measured</h3>
