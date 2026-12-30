@@ -198,6 +198,14 @@
         }
       }
     }
+    function setSpeech(text) {
+      if (!speech) return;
+      speech.textContent = text;
+      var caret = document.createElement("i");
+      caret.className = "speech-caret";
+      caret.setAttribute("aria-hidden", "true");
+      speech.appendChild(caret);
+    }
     function showStep(n) {
       chatStep = n;
       steps.forEach(function (el, i) {
@@ -207,9 +215,9 @@
       if (backBtn) backBtn.hidden = n === 0;
       if (nextBtn) nextBtn.hidden = n >= steps.length - 1;
       if (sendBtn) sendBtn.hidden = n < steps.length - 1;
-      if (speech) speech.textContent = n === 0
+      setSpeech(n === 0
         ? "Hey. Tell me a little, one thing at a time. No giant form staring you down."
-        : prompts[n];
+        : prompts[n]);
       rebuildThread();
       updateNote();
       var focusEl = steps[n] && steps[n].querySelector("input, textarea");
@@ -263,7 +271,7 @@
       }).then(function (res) {
         if (res.ok) {
           if (status) status.textContent = "Got it. I'll write back.";
-          if (speech) speech.textContent = "Got it. I'll write back.";
+          setSpeech("Got it. I'll write back.");
           var pin = document.getElementById("pinnote");
           var pinText = document.getElementById("pinnote-text");
           if (pin && pinText) {
@@ -411,6 +419,7 @@
     var pointer = { x: 36, y: 18 };
     var settleUntil = 0;
     var powerTimer = 0;
+    var dragMoved = false;
 
     function stageBox() { return stage.getBoundingClientRect(); }
     function localPoint(el, ax, ay) {
@@ -535,26 +544,26 @@
         return;
       }
       if (dragging) {
-        plug.vx += (pointer.x - plug.x) * 0.26;
-        plug.vy += (pointer.y - plug.y) * 0.26;
-        plug.vx *= 0.68;
-        plug.vy *= 0.68;
+        plug.vx += (pointer.x - plug.x) * 0.18;
+        plug.vy += (pointer.y - plug.y) * 0.18;
+        plug.vx *= 0.74;
+        plug.vy *= 0.74;
         plug.x += plug.vx;
         plug.y += plug.vy;
-        plug.rot += (clamp(plug.vx * 1.6, -16, 16) - plug.rot) * 0.22;
+        plug.rot += (clamp(plug.vx * 1.8, -18, 18) - plug.rot) * 0.18;
       } else {
         var rest = hangRest();
         var a = anchorPoint();
-        plug.vy += 0.16;
-        plug.vx += (rest.x - plug.x) * 0.035;
-        plug.vy += (rest.y - plug.y) * 0.05;
+        plug.vy += 0.22;
+        plug.vx += (rest.x - plug.x) * 0.028;
+        plug.vy += (rest.y - plug.y) * 0.042;
         if (!reduce) {
-          plug.vx += Math.sin(now / 900) * 0.012;
+          plug.vx += Math.sin(now / 1100) * 0.018;
         }
         var dx = plug.x - a.x;
         var dy = (plug.y + 20) - a.y;
         var dist = Math.hypot(dx, dy) || 0.001;
-        var maxLen = Math.hypot(rest.x - a.x, rest.y + 20 - a.y) * 1.22;
+        var maxLen = Math.hypot(rest.x - a.x, rest.y + 20 - a.y) * 1.34;
         if (dist > maxLen) {
           plug.x = a.x + dx / dist * maxLen;
           plug.y = a.y + dy / dist * maxLen - 20;
@@ -573,7 +582,7 @@
         var tip = plugTip();
         var d = Math.hypot(tip.x - jack.x, tip.y - jack.y);
         if (d < 72) {
-          var pull = (1 - d / 72) * (dragging ? 0.16 : 0.08);
+          var pull = (1 - d / 72) * (dragging ? 0.22 : 0.1);
           plug.x += (jack.x - plug.x) * pull;
           plug.y += (jack.y - 18 - plug.y) * pull;
         }
@@ -586,24 +595,57 @@
       var br = board.getBoundingClientRect();
       tracesEl.setAttribute("viewBox", "0 0 " + br.width + " " + br.height);
       var jackBox = jackEl.getBoundingClientRect();
+      var strip = document.getElementById("power-strip").getBoundingClientRect();
       var origin = {
         x: jackBox.left - br.left + jackBox.width / 2,
         y: jackBox.top - br.top + jackBox.height / 2
       };
-      var magnets = Array.prototype.slice.call(document.querySelectorAll(".station.is-on .magnet"));
-      var html = "";
-      magnets.forEach(function (mag, i) {
+      var busY = Math.min(br.height - 12, strip.bottom - br.top + 6);
+      var on = document.body.classList.contains("is-live") || document.body.classList.contains("is-powering");
+      var p = progress == null ? 1 : progress;
+      var opacity = on ? (0.16 + 0.38 * p) : 0.1;
+      var dash = on ? "none" : "3 8";
+      var magnets = Array.prototype.slice.call(document.querySelectorAll(".station.is-on .magnet")).filter(function (mag) {
         var r = mag.getBoundingClientRect();
-        var x = r.left - br.left + r.width / 2;
+        return r.width > 0 && r.bottom > br.top && r.top < br.bottom;
+      });
+      var html = "";
+      var left = br.width;
+      var right = 0;
+      var drops = [];
+      magnets.forEach(function (mag) {
+        var r = mag.getBoundingClientRect();
+        var x = clamp(r.left - br.left + r.width / 2, 10, br.width - 10);
         var y = r.top - br.top + r.height / 2;
-        var midX = origin.x + (x - origin.x) * 0.45;
-        var midY = origin.y + 18 + (i % 3) * 8;
-        var d = "M " + origin.x.toFixed(1) + " " + origin.y.toFixed(1) +
-          " C " + midX.toFixed(1) + " " + origin.y.toFixed(1) + ", " + midX.toFixed(1) + " " + midY.toFixed(1) + ", " + x.toFixed(1) + " " + y.toFixed(1);
-        var on = document.body.classList.contains("is-live") || document.body.classList.contains("is-powering");
-        var dash = on ? "none" : "4 7";
-        var opacity = on ? (0.22 + 0.55 * (progress == null ? 1 : progress)) : 0.12;
-        html += '<path d="' + d + '" fill="none" stroke="rgba(196,184,255,' + opacity.toFixed(2) + ')" stroke-width="1.4" stroke-dasharray="' + dash + '" stroke-linecap="round"/>';
+        if (y < busY - 2 || y > busY + 36) return;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        drops.push({ x: x, y: clamp(y, busY + 4, busY + 28) });
+      });
+      if (!drops.length) {
+        magnets.slice(0, 3).forEach(function (mag) {
+          var r = mag.getBoundingClientRect();
+          var x = clamp(r.left - br.left + r.width / 2, 10, br.width - 10);
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+          drops.push({ x: x, y: busY + 16 });
+        });
+      }
+      if (!drops.length) {
+        tracesEl.innerHTML = "";
+        return;
+      }
+      html += '<path d="M ' + origin.x.toFixed(1) + " " + origin.y.toFixed(1) +
+        " L " + origin.x.toFixed(1) + " " + busY.toFixed(1) +
+        " L " + left.toFixed(1) + " " + busY.toFixed(1) +
+        " M " + origin.x.toFixed(1) + " " + busY.toFixed(1) +
+        " L " + right.toFixed(1) + " " + busY.toFixed(1) +
+        '" fill="none" stroke="rgba(196,184,255,' + opacity.toFixed(2) + ')" stroke-width="1.5" stroke-dasharray="' + dash + '" stroke-linecap="round"/>';
+      drops.forEach(function (drop, i) {
+        if (on && p < (i + 1) / (drops.length + 1)) return;
+        html += '<path d="M ' + drop.x.toFixed(1) + " " + busY.toFixed(1) +
+          " L " + drop.x.toFixed(1) + " " + drop.y.toFixed(1) +
+          '" fill="none" stroke="rgba(196,184,255,' + opacity.toFixed(2) + ')" stroke-width="1.3" stroke-linecap="round"/>';
       });
       tracesEl.innerHTML = html;
     }
@@ -658,7 +700,8 @@
         seatBtn.hidden = true;
       }
       if (unplugBtn) unplugBtn.hidden = false;
-      settleUntil = performance.now() + 420;
+      settleUntil = performance.now() + 560;
+      plug.vy = 2.4;
       powerUp();
       startLoop();
       if (fromUser && plugEl) plugEl.blur();
@@ -732,6 +775,7 @@
       }
       dragging = true;
       pickedUp = true;
+      dragMoved = false;
       stage.classList.add("is-dragging");
       plugEl.setPointerCapture(e.pointerId);
       pointerOnStage(e);
@@ -741,6 +785,7 @@
     });
     plugEl.addEventListener("pointermove", function (e) {
       if (!dragging || locked) return;
+      dragMoved = true;
       pointerOnStage(e);
     });
     function endDrag() {
@@ -751,14 +796,18 @@
       else {
         setHot(false);
         setStatus("Standby. Pull the plug down into the jack.");
-        plug.vy += 1.2;
+        plug.vy += 0.6;
+        plug.vx *= 0.4;
         startLoop();
       }
     }
     plugEl.addEventListener("pointerup", endDrag);
     plugEl.addEventListener("pointercancel", endDrag);
     plugEl.addEventListener("click", function () {
-      if (locked) return;
+      if (locked || dragMoved) {
+        dragMoved = false;
+        return;
+      }
       pickedUp = true;
       setStatus("Plug picked up. Tap the jack, or drag it in.");
     });
