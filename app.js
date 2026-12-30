@@ -824,7 +824,7 @@
       plug.vy = -3.4;
       plug.x = rest.x + 10;
       plug.y = rest.y + 6;
-      setStatus("Standby. Pull the plug down into the jack.");
+      setStatus("Standby. Pull the plug into the jack.");
       setLive("The board is on standby. All content is still readable.");
       if (seatBtn) seatBtn.hidden = false;
       if (unplugBtn) unplugBtn.hidden = true;
@@ -912,7 +912,7 @@
       if (nearJack()) seat(true);
       else {
         setHot(false);
-        setStatus("Standby. Pull the plug down into the jack.");
+        setStatus("Standby. Pull the plug into the jack.");
         plug.vy += 0.8;
         plug.vx *= 0.4;
         startLoop();

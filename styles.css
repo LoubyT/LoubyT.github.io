@@ -738,9 +738,19 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   .board {
     min-height: 0;
     height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .world {
+    flex: 1;
+    min-height: 0;
+  }
+  .station.is-on {
+    height: 100%;
   }
   .station-scroll {
-    max-height: calc(100dvh - 132px - var(--power));
+    max-height: 100%;
+    height: 100%;
     padding: 6px 24px 16px;
   }
   .welcome-grid {
@@ -841,7 +851,7 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
   #station-2 .station-scroll {
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - 132px - var(--power));
+    height: 100%;
   }
   #station-2 .showcase-grid { flex: 1; }
   #station-2 .title-tile { margin-bottom: 8px; padding-top: 10px; padding-bottom: 10px; }
@@ -899,8 +909,8 @@ h1 em, h2 em { font-style: normal; color: var(--soft); }
 
 @media (min-width: 960px) and (max-height: 820px) {
   .app { padding-top: 6px; padding-bottom: 8px; gap: 6px; }
-  .station-scroll { max-height: calc(100dvh - 112px - var(--power)); padding-bottom: 10px; }
-  #station-2 .station-scroll { height: calc(100dvh - 112px - var(--power)); }
+  .station-scroll { max-height: 100%; height: 100%; padding-bottom: 10px; }
+  #station-2 .station-scroll { height: 100%; }
   #station-4 .title-tile { margin-bottom: 6px; padding-top: 8px; padding-bottom: 8px; }
   #station-4 .title-tile p:last-child { display: none; }
   #station-4 .station-nav { margin-top: 4px; }
