@@ -270,19 +270,24 @@
     var from = siteById(fromId);
     var to = siteById(toId);
     var cap = capacityFor(fromId);
-    if (!cap.clinic && !cap.signoff) {
-      announce(from.coach + " has no unused slots left to lend.");
+    var need = demand(fromId);
+    var spareClinic = Math.max(0, cap.clinic - need.clinic);
+    var spareSign = Math.max(0, cap.signoff - need.signoff);
+    if (!spareClinic && !spareSign) {
+      announce(from.coach + " has no spare slots. " + from.name + " still needs the slots that are left.");
       return false;
     }
     var move = {
       type: "lend",
       from: fromId,
       to: toId,
-      clinic: cap.clinic,
-      signoff: cap.signoff,
-      text: from.coach + " lent " + cap.clinic + " clinic slot" + (cap.clinic === 1 ? "" : "s") +
-        " and " + cap.signoff + " sign-off slot" + (cap.signoff === 1 ? "" : "s") +
-        " to " + to.name + ". " + from.name + " loses that capacity this week."
+      clinic: spareClinic,
+      signoff: spareSign,
+      text: from.coach + " lent " +
+        (spareClinic ? spareClinic + " spare clinic slot" + (spareClinic === 1 ? "" : "s") : "") +
+        (spareClinic && spareSign ? " and " : "") +
+        (spareSign ? spareSign + " spare sign-off slot" + (spareSign === 1 ? "" : "s") : "") +
+        " to " + to.name + ". " + from.name + " keeps the slots its own queue still needs."
     };
     plan.push(move);
     armed = null;
@@ -399,7 +404,7 @@
     document.getElementById("kicker").textContent = "Week " + week + " · sample quarter";
     if (week !== 12) {
       var started = baseline.filter(function (p) { return p.startWeek <= week; }).length;
-      headline.textContent = ready + " of " + started + " started were ready in week " + week;
+      headline.textContent = ready + " of " + started + " were ready in week " + week;
       lede.textContent = "This is the sample history. Return to week 12 to place clinics, sign-offs, and coach loans.";
       return;
     }
@@ -492,15 +497,15 @@
       }
       var clinicLeft = Math.max(0, clinicCap - clinicUsed);
       var signLeft = Math.max(0, signCap - signUsed);
-      return '<article class="site-board' + (site.id === "west" ? " is-west" : "") + (dim ? " is-dim" : "") + '" data-site="' + site.id + '">' +
+      return '<article class="site-board' + (site.id === "west" ? " is-west" : "") + (dim ? " is-dim" : "") + (canPlace ? " is-armed-target" : "") + '" data-site="' + site.id + '">' +
         "<header><h2>" + site.name + '</h2><span class="ready-share">' + share + "%</span></header>" +
         '<p class="site-meta">' + site.coach + " · " + ready + " of " + subset.length + " ready</p>" +
+        (canPlace ? '<button type="button" class="btn place-btn" data-place="' + site.id + '">Place on ' + site.name + "</button>" : "") +
         '<div class="meters">' +
           meter("Clinic", clinicUsed, Math.max(clinicCap, 0), clinicLeft, need.clinic) +
           meter("Sign-off", signUsed, Math.max(signCap, 0), signLeft, need.signoff) +
         "</div>" +
         '<div class="tokens">' + tokens + "</div>" +
-        (canPlace ? '<button type="button" class="btn place-btn" data-place="' + site.id + '">Place on ' + site.name + "</button>" : "") +
         "</article>";
     }).join("");
     host.querySelectorAll("[data-person]").forEach(function (btn) {
@@ -511,6 +516,13 @@
     });
     host.querySelectorAll("[data-place]").forEach(function (btn) {
       btn.addEventListener("click", function () { placeArmed(btn.getAttribute("data-place")); });
+    });
+    host.querySelectorAll(".site-board").forEach(function (board) {
+      board.addEventListener("click", function (e) {
+        if (!armed || week !== 12) return;
+        if (e.target.closest(".token, .place-btn")) return;
+        placeArmed(board.getAttribute("data-site"));
+      });
     });
   }
 
@@ -524,9 +536,10 @@
 
   function renderDock() {
     var locked = week !== 12;
+    document.getElementById("dock").classList.toggle("is-armed", !!armed && !locked);
     document.getElementById("dock-note").textContent = locked
       ? "Return to week 12 to place this week's moves."
-      : "Drag a session onto a site, or select it and then choose Place on a site.";
+      : (armed ? "Now tap a site, or use Place on that site." : "Drag a session onto a site, or select it and then tap the site.");
     document.getElementById("sessions").innerHTML = sessions.map(function (session) {
       var waiting = people.filter(function (p) {
         if (session.id === "device") return !p.certs.device;
@@ -542,7 +555,7 @@
       var cap = capacityFor(site.id);
       return '<button type="button" class="coach-chip' + (armed === "coach:" + site.id ? " is-armed" : "") + '" data-coach="' + site.id + '"' +
         (locked ? " disabled" : "") + ' aria-pressed="' + (armed === "coach:" + site.id ? "true" : "false") + '">' +
-        site.coach + "<small>" + site.name + " · " + cap.clinic + " clinic, " + cap.signoff + " sign-off left</small></button>";
+        site.coach + "<small>" + site.name + " · lend spare slots</small></button>";
     }).join("");
     document.getElementById("monday-plan").disabled = locked;
     document.getElementById("reset-plan").disabled = !plan.length && week === 12;
@@ -606,7 +619,7 @@
         var id = "coach:" + btn.getAttribute("data-coach");
         armed = armed === id ? null : id;
         render();
-        announce(armed ? "Coach selected. Choose a site to lend unused slots." : "Coach cleared.");
+        announce(armed ? "Coach selected. Choose a site to lend spare slots." : "Coach cleared.");
       });
       bindDrag(btn, "coach:" + btn.getAttribute("data-coach"));
     });
@@ -723,8 +736,8 @@
     document.querySelectorAll("#quick-filters [data-skill]").forEach(function (btn) {
       btn.classList.toggle("is-on", filters.skill === btn.getAttribute("data-skill"));
     });
-    document.querySelectorAll("#quick-filters [data-site]").forEach(function (btn) {
-      btn.classList.toggle("is-on", filters.site === btn.getAttribute("data-site"));
+    document.querySelectorAll("#quick-filters [data-filter-site]").forEach(function (btn) {
+      btn.classList.toggle("is-on", filters.site === btn.getAttribute("data-filter-site"));
     });
   }
 
@@ -1122,8 +1135,8 @@
       filters.skill = filters.skill === skill ? null : skill;
       filters.status = "all";
     }
-    if (btn.hasAttribute("data-site")) {
-      var site = btn.getAttribute("data-site");
+    if (btn.hasAttribute("data-filter-site")) {
+      var site = btn.getAttribute("data-filter-site");
       filters.site = filters.site === site ? "all" : site;
     }
     render();

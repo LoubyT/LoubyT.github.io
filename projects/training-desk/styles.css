@@ -172,8 +172,9 @@ h3 { font-size: 0.95rem; }
 .token.is-match { transform: translateY(-1px); }
 .token.just-changed { outline: 2px solid #fff; outline-offset: 1px; }
 .place-btn {
-  width: 100%; margin-top: 8px; min-height: 44px;
+  width: 100%; margin: 0 0 8px; min-height: 44px;
 }
+.site-board.is-armed-target { cursor: pointer; }
 .dock, .result { padding: 10px 12px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--line); }
 .dock-head { align-items: flex-start; margin-bottom: 8px; }
 .dock-head .note { max-width: 40rem; }
@@ -326,6 +327,7 @@ body.is-planning .token { cursor: pointer; }
   .coach-chip small { font-size: 0.68rem; }
   .dock, .result { margin-bottom: 10px; }
   .dock-head .note { display: none; }
+  .dock.is-armed .dock-head .note { display: block; margin-top: 4px; }
   .assumptions { font-size: 0.78rem; }
   .floor { display: flex; flex-direction: column; }
   .site-board[data-site="west"] { order: -1; }

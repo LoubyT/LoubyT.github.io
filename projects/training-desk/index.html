@@ -34,7 +34,7 @@
     <section class="dock" id="dock" aria-labelledby="dock-title">
       <div class="dock-head">
         <h2 id="dock-title">This week's moves</h2>
-        <p class="note" id="dock-note">Drag a session onto a site, or select it and then choose Place on a site.</p>
+        <p class="note" id="dock-note">Drag a session onto a site, or select it and then tap the site.</p>
       </div>
       <div class="sessions" id="sessions" role="toolbar" aria-label="Sessions to place"></div>
     </section>
@@ -52,12 +52,12 @@
       <button type="button" class="chip-btn" data-status="overdue">Overdue recert</button>
       <button type="button" class="chip-btn" data-status="due">Due in 21 days</button>
       <button type="button" class="chip-btn" data-skill="device">Missing device check</button>
-      <button type="button" class="chip-btn" data-site="west">West clinic</button>
+      <button type="button" class="chip-btn" data-filter-site="west">West clinic</button>
     </div>
 
     <section class="floor" id="floor" aria-label="Clinic floor. Each mark is one person."></section>
 
-    <div class="coach-row" id="coach-row" aria-label="Coaches. Drag a coach to another site to lend unused slots."></div>
+      <div class="coach-row" id="coach-row" aria-label="Coaches. Drag a coach to another site to lend spare slots."></div>
 
     <section class="quarter" aria-labelledby="quarter-title">
       <div class="quarter-head">
@@ -226,7 +226,7 @@
     <h3>Needs analysis this design assumes</h3>
     <p>This concept sample assumes three sites, four roles, three onboarding cohorts, and one coach per site. Blocks have different causes: an unfinished course, a missing skill check, a lapsed recert, a recert about to expire, or a wait on coach sign-off. Those causes need different actions, so the desk separates them. A training manager would confirm those causes against the live roster before using this layout for the weekly briefing. This is an assumed picture for the sample. It is not a live needs study.</p>
     <h3>Approach</h3>
-    <p>One readiness definition ties training to the handoff into independent work. The floor shows all 72 people by site, so a gap is a group of people rather than a percentage alone. The sample quarter can be played or scrubbed, including the week 12 drop when three recerts lapsed. This week's sessions can be placed on a site. The sample model then applies that site's remaining clinic or sign-off slots, moves the people who were served, and leaves the rest blocked. Clearing a check does not sign a person off. A coach can lend unused slots to another site, and the home site loses that capacity. The forecast is that sample model, with its assumptions on the desk. Role targets differ, so days to ready are read against the role. The desk assumes the course and skill checks already exist. It does not redesign the learning path.</p>
+    <p>One readiness definition ties training to the handoff into independent work. The floor shows all 72 people by site, so a gap is a group of people rather than a percentage alone. The sample quarter can be played or scrubbed, including the week 12 drop when three recerts lapsed. This week's sessions can be placed on a site. The sample model then applies that site's remaining clinic or sign-off slots, moves the people who were served, and leaves the rest blocked. Clearing a check does not sign a person off. A coach can lend spare slots to another site, and the home site keeps the slots its own queue still needs. The forecast is that sample model, with its assumptions on the desk. Role targets differ, so days to ready are read against the role. The desk assumes the course and skill checks already exist. It does not redesign the learning path.</p>
     <h3>How success would be measured</h3>
     <p>Ready-to-work rate, people still not ready after the role target, median days to ready against that target, certification currency, recerts recovered before they lapse, and whether coach sign-off demand fits the week's capacity. A cleared gap would show up as people moving to ready, and as a weekly move closing on its target day. Opening the desk is not the measure. The sample does not report a live result.</p>
     <h3>Tradeoff</h3>
