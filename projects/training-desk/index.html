@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Training Desk · Clinic floor</title>
   <meta name="description" content="A concept training-operations desk. Fictional sample data for a fictional care organization. Built for the weekly staffing and coaching decision.">
-  <meta name="theme-color" content="#f4f0e8">
+  <meta name="theme-color" content="#f3efe6">
   <meta name="robots" content="noindex">
   <link rel="icon" href="../../icons/favicon.ico" sizes="any">
   <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,42 +26,43 @@
 
   <main id="desk" class="wrap">
     <section class="command">
-      <div>
-        <p class="kicker" id="kicker">Week 12 · sample quarter</p>
-        <h1 id="headline">35 of 72 can take a full assignment</h1>
-        <p class="lede" id="lede">West clinic is strained. Drop a session on a room.</p>
-      </div>
-      <div class="goal" id="goal">
-        <p class="goal-label">Monday sample shifts</p>
-        <p class="goal-count" id="goal-count">35 of 72 seats filled</p>
-        <div class="seat-bar" id="seat-bar" aria-hidden="true"></div>
-        <p class="note">A seat fills when that person is ready. Sample target from this roster.</p>
-      </div>
+      <p class="kicker" id="kicker">Week 12 · sample quarter</p>
+      <h1 id="headline">35 of 72 can take a full assignment</h1>
+      <p class="lede" id="lede">West clinic is mostly dark. A lit post is a Monday seat.</p>
+      <p class="goal-count" id="goal-count" hidden>35 of 72 seats filled</p>
+      <div class="seat-bar" id="seat-bar" hidden aria-hidden="true"></div>
     </section>
 
-    <section class="dock" id="dock" aria-labelledby="dock-title">
-      <div class="dock-head">
-        <h2 id="dock-title">This week's moves</h2>
-        <p class="note" id="dock-note">Drag a session onto a room, or select it and tap the room.</p>
+    <section class="floor" id="floor" aria-label="Clinic floor. Each figure is one person.">
+      <div class="area-tabs" id="area-tabs">
+        <button type="button" class="area-tab is-on" data-area="east">East</button>
+        <button type="button" class="area-tab" data-area="west">West</button>
+        <button type="button" class="area-tab" data-area="mobile">Mobile</button>
+        <div class="mini-floor" id="mini-floor" aria-hidden="true"></div>
       </div>
-      <div class="sessions" id="sessions" role="toolbar" aria-label="Sessions to place"></div>
+      <canvas id="stage" width="1200" height="680" tabindex="0" aria-label="Clinic floor. Use the person list for names and details."></canvas>
+      <div class="floor-tip" id="floor-tip" hidden></div>
+      <div class="floor-sr" id="floor-sr"></div>
+      <section class="dock" id="dock" aria-labelledby="dock-title">
+        <h2 id="dock-title" class="sr-only">This week's moves</h2>
+        <p class="note" id="dock-note" hidden>Drag a kit onto an area.</p>
+        <div class="sessions" id="sessions" role="toolbar" aria-label="Session kits"></div>
+      </section>
+      <div class="week-strip" id="week-strip">
+        <button type="button" class="btn" id="play-quarter">Play the quarter</button>
+        <label class="scrub-label" for="week-scrub">Week <span id="week-readout">12</span></label>
+        <input id="week-scrub" type="range" min="1" max="12" value="12" step="1" aria-valuemin="1" aria-valuemax="12" aria-valuenow="12" aria-valuetext="Week 12 of the sample quarter">
+        <button type="button" class="btn" id="run-week">Run the week</button>
+        <p class="note" id="week-note" hidden>Week 12 is the staffing week.</p>
+      </div>
     </section>
-
-    <div class="week-strip" id="week-strip">
-      <button type="button" class="btn" id="play-quarter">Play the quarter</button>
-      <label class="scrub-label" for="week-scrub">Week <span id="week-readout">12</span></label>
-      <input id="week-scrub" type="range" min="1" max="12" value="12" step="1" aria-valuemin="1" aria-valuemax="12" aria-valuenow="12" aria-valuetext="Week 12 of the sample quarter">
-      <p class="note" id="week-note">Week 12 is the staffing week.</p>
-    </div>
-
-    <section class="floor" id="floor" aria-label="Clinic floor. Each figure is one person."></section>
 
     <section class="ending" id="ending" hidden>
       <p id="ending-line"></p>
+      <button type="button" class="btn" id="try-again">Try another plan</button>
     </section>
 
     <div class="floor-actions">
-      <button type="button" class="btn" id="run-week">Run the week</button>
       <button type="button" class="btn" id="monday-plan">Place the Monday plan</button>
       <button type="button" class="btn" id="reset-plan">Reset the plan</button>
     </div>
@@ -222,7 +223,7 @@
     <h3>Needs analysis this design assumes</h3>
     <p>This concept sample assumes three sites, four roles, three onboarding cohorts, and one coach per site. Blocks have different causes: an unfinished course, a missing skill check, a lapsed recert, a recert about to expire, or a wait on coach sign-off. Those causes need different actions, so the desk separates them. A training manager would confirm those causes against the live roster before using this layout for the weekly briefing. This is an assumed picture for the sample. It is not a live needs study.</p>
     <h3>Approach</h3>
-    <p>One readiness definition ties training to the handoff into independent work. The floor is three rooms. Each person is a figure in a ready bay, a hold area, or the coach's sign-off queue. A certification gap and an overdue recert use different marks, not color alone. The sample quarter can be played or scrubbed, including the week 12 drop when three recerts lapsed. A session sends the people it can serve to that room's station, then back to the zone their new status requires. Clearing a check does not sign a person off, so those people stop in the sign-off queue. A coach on the floor can lend spare slots to another room, and the preview shows that loan before release. Monday sample shifts fill as people become ready. The target is the 72-person sample roster. Running the week states what the plan covered and what still blocks people. The forecast is that sample model, with its assumptions in the notes. The desk assumes the course and skill checks already exist. It does not redesign the learning path.</p>
+    <p>One readiness definition ties training to the handoff into independent work. The floor is one building: East clinic, West clinic, and the Mobile bay. Ready people work at lit posts, people on hold sit in the waiting area, and the sign-off queue is a line in front of the coach. A lit post is a Monday seat, so an unfilled seat stays dark. A certification gap and an overdue recert use different marks, not color alone. The sample quarter can be played or scrubbed, including the week 12 drop when three recerts lapsed. A session kit opens a station, people walk over one at a time, then walk to the coach's line or to a post. Clearing a check does not sign a person off. A coach can be carried to another area, and the target shows who that coach could sign off. Running the week opens Monday: filled posts run and dark posts do not, then the desk states what the plan covered and what still blocks people. The forecast is that sample model, with its assumptions in the notes. The desk assumes the course and skill checks already exist. It does not redesign the learning path.</p>
     <h3>How success would be measured</h3>
     <p>Ready-to-work rate, people still not ready after the role target, median days to ready against that target, certification currency, recerts recovered before they lapse, and whether coach sign-off demand fits the week's capacity. A cleared gap would show up as people moving to ready, and as a weekly move closing on its target day. Opening the desk is not the measure. The sample does not report a live result.</p>
     <h3>Tradeoff</h3>
@@ -230,6 +231,7 @@
   </dialog>
 
   <script src="data.js" defer></script>
+  <script src="floor.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

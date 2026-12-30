@@ -15,6 +15,18 @@
   var stationIds = {};
   var previewSite = null;
   var weekEnded = false;
+  var actors = {};
+  var coachPos = {};
+  var hoverId = null;
+  var focusId = null;
+  var carry = null;
+  var dropSite = null;
+  var previewIds = {};
+  var stationView = null;
+  var doorsOpen = false;
+  var floorTime = 0;
+  var focusSite = null;
+  var floorLoop = 0;
 
   var filters = { site: "all", role: "all", cohort: "all", status: "all", skill: null };
   var week = 12;
@@ -277,40 +289,70 @@
     }
   }
 
+  function walkPerson(person, dest, done) {
+    var start = actors[person.id] || window.TRAINING_FLOOR.homeOf(person, people, week);
+    if (reduceMotion) {
+      actors[person.id] = { x: dest.x, y: dest.y, pose: dest.pose || "stand" };
+      renderFloor();
+      done();
+      return;
+    }
+    var t0 = performance.now();
+    var dur = 460;
+    function frame(now) {
+      var t = Math.min(1, (now - t0) / dur);
+      var ease = t * (2 - t);
+      actors[person.id] = {
+        x: start.x + (dest.x - start.x) * ease,
+        y: start.y + (dest.y - start.y) * ease,
+        pose: "stand"
+      };
+      renderFloor();
+      if (t < 1) requestAnimationFrame(frame);
+      else done();
+    }
+    requestAnimationFrame(frame);
+  }
+
   function playServe(sessionId, siteId, ids, move, beforeReady) {
     busy = true;
     workingSite = siteId;
     var session = sessions.filter(function (s) { return s.id === sessionId; })[0];
     var site = siteById(siteId);
     var index = 0;
-    function arrive() {
+    stationView = { site: siteId, slot: session.slot, label: session.name };
+    renderDock();
+    revealSite(siteId);
+    function next() {
       if (index >= ids.length) {
         var served = ids.map(function (id) { return personById(id); });
         finishMove(move, session, site, served, beforeReady);
         busy = false;
         workingSite = null;
         stationIds = {};
+        stationView = null;
+        actors = {};
         render();
         announce(move.text);
         return;
       }
-      stationIds = {};
-      stationIds[ids[index]] = true;
-      render();
-      if (index === 0) revealSite(siteId);
-      setTimeout(clearStation, 220);
-    }
-    function clearStation() {
       var person = personById(ids[index]);
-      serve(sessionId, person);
-      stationIds = {};
-      changedIds = {};
-      changedIds[person.id] = true;
-      index += 1;
-      render();
-      setTimeout(arrive, 140);
+      var dest = window.TRAINING_FLOOR.stationSpot(siteId, session.slot);
+      walkPerson(person, dest, function () {
+        serve(sessionId, person);
+        changedIds = {};
+        changedIds[person.id] = true;
+        renderCommand();
+        var home = window.TRAINING_FLOOR.homeOf(person, people, week);
+        walkPerson(person, home, function () {
+          delete actors[person.id];
+          index += 1;
+          renderFloor();
+          next();
+        });
+      });
     }
-    arrive();
+    next();
   }
 
   function applyLend(fromId, toId, silent) {
@@ -349,22 +391,56 @@
     armed = null;
     previewSite = null;
     if (!silent) {
-      render();
-      revealSite(toId);
-      announce(move.text);
+      walkCoach(fromId, toId, function () {
+        render();
+        revealSite(toId);
+        announce(move.text);
+      });
     }
     return true;
   }
 
+  function coachSite(siteId) {
+    var at = siteId;
+    plan.forEach(function (move) {
+      if (move.type === "lend" && move.from === siteId) at = move.to;
+    });
+    return at;
+  }
+
+  function walkCoach(fromId, toId, done) {
+    var destSite = toId;
+    var start = coachPos[fromId] || window.TRAINING_FLOOR.coachHome(fromId, { time: 0, reduced: true });
+    var dest = window.TRAINING_FLOOR.coachHome(destSite, { time: 0, reduced: true });
+    dest = { x: dest.x - 0.7, y: dest.y + 0.8 };
+    if (reduceMotion) {
+      coachPos[fromId] = dest;
+      done();
+      return;
+    }
+    busy = true;
+    renderDock();
+    var t0 = performance.now();
+    function frame(now) {
+      var t = Math.min(1, (now - t0) / 700);
+      coachPos[fromId] = {
+        x: start.x + (dest.x - start.x) * t,
+        y: start.y + (dest.y - start.y) * t
+      };
+      renderFloor();
+      if (t < 1) requestAnimationFrame(frame);
+      else {
+        busy = false;
+        done();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
   function revealSite(siteId) {
     if (window.innerWidth >= 860) return;
-    var room = document.querySelector('.room[data-site="' + siteId + '"]');
-    if (!room) return;
-    var dockTop = document.getElementById("dock").getBoundingClientRect().top;
-    var box = room.getBoundingClientRect();
-    if (box.top < 52 || box.top + 160 > dockTop) {
-      window.scrollBy(0, box.top - 56);
-    }
+    focusSite = siteId;
+    renderFloor();
   }
 
   function resetPlan() {
@@ -375,6 +451,13 @@
     previewSite = null;
     weekEnded = false;
     busy = false;
+    actors = {};
+    coachPos = {};
+    carry = null;
+    dropSite = null;
+    previewIds = {};
+    stationView = null;
+    doorsOpen = false;
     resetPeople();
     armed = null;
     week = 12;
@@ -492,9 +575,9 @@
     if (plan.length) {
       lede.textContent = plan[plan.length - 1].text;
     } else if (queue) {
-      lede.textContent = "West clinic is at " + pct(westReady, west.length) + "% ready. " + queue + " people are waiting at a coach.";
+      lede.textContent = "West clinic is mostly dark. " + queue + " people are in a coach's line.";
     } else {
-      lede.textContent = "West clinic is strained. Drop a session on a room.";
+      lede.textContent = "West clinic is mostly dark. A lit post is a Monday seat.";
     }
     if (anyFilter() && rows.length !== 72) {
       lede.textContent = plural(rows.length, "person", "people") + " match the floor filter.";
@@ -622,7 +705,54 @@
     });
   }
 
+  function roomLights(siteId) {
+    var rows = (week === 12 ? people : baseline).filter(function (p) { return p.site === siteId; });
+    var ready = readyCount(rows);
+    if (ready >= 16) return 3;
+    if (ready >= 10) return 2;
+    return 1;
+  }
+
+  function syncCoaches() {
+    data.sites.forEach(function (site) {
+      if (carry && carry.id === site.id) return;
+      var at = week === 12 ? coachSite(site.id) : site.id;
+      var home = window.TRAINING_FLOOR.coachHome(at, { time: floorTime, reduced: reduceMotion || document.hidden });
+      if (at !== site.id) home = { x: home.x - 0.7, y: home.y + 0.8 };
+      if (!coachPos[site.id] || !busy) coachPos[site.id] = home;
+    });
+  }
+
   function renderFloor() {
+    var canvas = document.getElementById("stage");
+    if (canvas && window.TRAINING_FLOOR) {
+      var roster = week === 12 ? people : baseline;
+      var phone = window.innerWidth < 860;
+      if (phone && !focusSite) focusSite = "east";
+      if (!phone) focusSite = null;
+      syncCoaches();
+      window.TRAINING_FLOOR.draw(canvas, {
+        people: roster,
+        week: week,
+        actors: actors,
+        coaches: coachPos,
+        hoverId: hoverId,
+        focusId: focusId,
+        carry: carry,
+        dropSite: dropSite,
+        previewIds: previewIds,
+        station: stationView,
+        lights: { east: roomLights("east"), west: roomLights("west"), mobile: roomLights("mobile") },
+        doorsOpen: doorsOpen,
+        time: floorTime,
+        reduced: reduceMotion || document.hidden,
+        insetBottom: phone ? 10 : 124,
+        focusSite: phone ? focusSite : null
+      });
+      renderFloorAccess(roster);
+      renderAreaChrome();
+      return;
+    }
     var host = document.getElementById("floor");
     var canPlace = week === 12 && !!armed && !busy;
     host.innerHTML = data.sites.map(function (site) {
@@ -719,7 +849,7 @@
       }).length;
       return '<button type="button" class="session' + (armed === session.id ? " is-armed" : "") + '" data-session="' + session.id + '"' +
         (locked || busy ? " disabled" : "") + ' aria-pressed="' + (armed === session.id ? "true" : "false") + '">' +
-        session.name + "<small>" + session.hint + " · " + waiting + " waiting</small></button>";
+        session.name + "<small>" + waiting + " waiting</small></button>";
     }).join("");
     document.getElementById("monday-plan").disabled = locked || busy;
     document.getElementById("reset-plan").disabled = (!plan.length && week === 12) || busy;
@@ -830,38 +960,81 @@
   }
 
   function siteAt(x, y) {
-    var boards = document.querySelectorAll(".room");
-    for (var i = 0; i < boards.length; i++) {
-      var box = boards[i].getBoundingClientRect();
-      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return boards[i].getAttribute("data-site");
-    }
+    var canvas = document.getElementById("stage");
+    if (canvas && window.TRAINING_FLOOR) return window.TRAINING_FLOOR.siteAt(canvas, x, y);
     return null;
+  }
+  function signoffPreview(fromId, toId) {
+    var spare = spareFor(fromId);
+    var pool = eligible("signoff", toId);
+    var ids = {};
+    pool.slice(0, spare.signoff).forEach(function (p) { ids[p.id] = true; });
+    return ids;
   }
   function highlightDrop(x, y) {
     var id = siteAt(x, y);
     previewSite = id;
-    document.querySelectorAll(".room").forEach(function (board) {
-      var siteId = board.getAttribute("data-site");
-      board.classList.toggle("is-drop", siteId === id);
-      var preview = board.querySelector(".preview");
-      if (armed && armed.indexOf("coach:") === 0 && siteId === id) {
-        if (!preview) {
-          preview = document.createElement("p");
-          preview.className = "preview";
-          board.querySelector(".coach").insertAdjacentElement("afterend", preview);
-        }
-        preview.textContent = loanPreview(armed.slice(6), siteId);
-      } else if (preview) {
-        preview.remove();
-      }
-    });
+    dropSite = id;
+    if (armed && armed.indexOf("coach:") === 0 && id) previewIds = signoffPreview(armed.slice(6), id);
+    else previewIds = {};
+    renderFloor();
+    if (armed && armed.indexOf("coach:") === 0 && id) announce(loanPreview(armed.slice(6), id));
   }
   function clearDrop() {
     previewSite = null;
-    document.querySelectorAll(".room").forEach(function (board) {
-      board.classList.remove("is-drop");
-      var preview = board.querySelector(".preview");
-      if (preview) preview.remove();
+    dropSite = null;
+    previewIds = {};
+  }
+
+  function renderAreaChrome() {
+    var tabs = document.getElementById("area-tabs");
+    if (!tabs) return;
+    tabs.querySelectorAll("[data-area]").forEach(function (btn) {
+      btn.classList.toggle("is-on", btn.getAttribute("data-area") === focusSite);
+    });
+    var mini = document.getElementById("mini-floor");
+    if (!mini) return;
+    mini.innerHTML = data.sites.map(function (site) {
+      var ready = readyCount((week === 12 ? people : baseline).filter(function (p) { return p.site === site.id; }));
+      var cls = ready < 10 ? "is-dark" : "is-lit";
+      return '<i class="' + cls + '" title="' + site.name + '"></i>';
+    }).join("");
+  }
+
+  function renderFloorAccess(roster) {
+    var host = document.getElementById("floor-sr");
+    if (!host) return;
+    var html = '<p>Clinic floor list. Each person can be opened. Coaches can be selected, then a site chosen to lend spare slots.</p>';
+    data.sites.forEach(function (site) {
+      html += '<button type="button" class="btn" data-place="' + site.id + '">Place on ' + site.name + "</button>";
+      html += '<button type="button" class="btn" data-coach="' + site.id + '">' + site.coach + ", coach at " + site.name + "</button>";
+    });
+    roster.forEach(function (p) {
+      var status = week === 12 ? labelStatus(p.status) : labelStatus(window.TRAINING_FLOOR.statusOf(p, week));
+      html += '<button type="button" data-person="' + p.id + '">' + p.name + ", " + p.siteName + ", " + status + "</button>";
+    });
+    if (host.getAttribute("data-sig") === html) return;
+    host.setAttribute("data-sig", html);
+    host.innerHTML = html;
+    host.querySelectorAll("[data-person]").forEach(function (btn) {
+      btn.addEventListener("focus", function () {
+        focusId = btn.getAttribute("data-person");
+        renderFloor();
+      });
+      btn.addEventListener("click", function () {
+        var person = roster.filter(function (p) { return p.id === btn.getAttribute("data-person"); })[0];
+        if (person) openPerson(person, btn);
+      });
+    });
+    host.querySelectorAll("[data-coach]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        armed = "coach:" + btn.getAttribute("data-coach");
+        render();
+        announce(siteById(btn.getAttribute("data-coach")).coach + " selected. Choose a site to lend spare slots.");
+      });
+    });
+    host.querySelectorAll("[data-place]").forEach(function (btn) {
+      btn.addEventListener("click", function () { placeArmed(btn.getAttribute("data-place")); });
     });
   }
 
@@ -1204,21 +1377,15 @@
     var west = people.filter(function (p) { return p.site === "west"; });
     var westReady = west.filter(function (p) { return p.status === "ready"; }).length;
     var gained = ready - baseline.filter(function (p) { return p.status === "ready"; }).length;
-    var bits = [];
-    if (!plan.length) {
-      bits.push("No moves were placed. 35 of 72 Monday sample seats are filled.");
-    } else {
-      bits.push("The plan filled " + ready + " of 72 Monday sample seats" + (gained ? ", " + gained + " more than the week 12 start" : "") + ".");
-      if (gained > 0) bits.push("What the plan got right: people who were already clear moved onto a shift after sign-off, and cleared checks sent the rest to the coach.");
-      else bits.push("What the plan got right: it used the week's slots without pretending a cleared check is a sign-off.");
-    }
+    var covered = !plan.length
+      ? "No moves were placed, so 35 of 72 Monday seats stay filled."
+      : "The plan covered " + ready + " of 72 Monday seats" + (gained ? ", " + gained + " more than the week 12 start" : "") + ".";
     var blocks = [];
     if (queue) blocks.push(queue + " still waiting on coach sign-off");
     if (gap) blocks.push(gap + " still missing a certification");
     if (overdue) blocks.push(overdue + " still overdue for recert");
-    bits.push(blocks.length ? "What still blocks people: " + blocks.join(", ") + "." : "Every person on this sample roster can take a full assignment.");
-    bits.push("West clinic is at " + westReady + " of " + west.length + " ready. Sample model, not a live result.");
-    return bits.join(" ");
+    var blocked = blocks.length ? "What still blocks people: " + blocks.join(", ") + "." : "Every person on this sample roster can take a full assignment.";
+    return covered + " " + blocked;
   }
 
   function runWeek() {
@@ -1227,9 +1394,32 @@
       announce("Return to week 12 to run the week.");
       return;
     }
-    weekEnded = true;
-    render();
-    announce(endingText());
+    if (reduceMotion) {
+      doorsOpen = true;
+      weekEnded = true;
+      render();
+      announce(endingText());
+      return;
+    }
+    busy = true;
+    doorsOpen = false;
+    weekEnded = false;
+    var t0 = performance.now();
+    function frame(now) {
+      var t = Math.min(1, (now - t0) / 1400);
+      floorTime = now;
+      doorsOpen = t > 0.45;
+      renderFloor();
+      document.getElementById("kicker").textContent = t < 0.45 ? "Week 12 · closing" : "Monday · sample shifts";
+      if (t < 1) requestAnimationFrame(frame);
+      else {
+        busy = false;
+        weekEnded = true;
+        render();
+        announce(endingText());
+      }
+    }
+    requestAnimationFrame(frame);
   }
 
   function setWeek(next, fromPlay) {
@@ -1306,6 +1496,114 @@
   document.getElementById("monday-plan").addEventListener("click", placeMondayPlan);
   document.getElementById("reset-plan").addEventListener("click", resetPlan);
   document.getElementById("run-week").addEventListener("click", runWeek);
+  document.getElementById("try-again").addEventListener("click", function () {
+    resetPlan();
+  });
+  document.getElementById("area-tabs").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-area]");
+    if (!btn) return;
+    focusSite = btn.getAttribute("data-area");
+    renderFloor();
+  });
+
+  (function bindStage() {
+    var canvas = document.getElementById("stage");
+    var dragCoach = null;
+    var dragStart = null;
+    canvas.addEventListener("pointermove", function (e) {
+      if (dragCoach) {
+        var world = window.TRAINING_FLOOR.worldFromClient(canvas, e.clientX, e.clientY);
+        if (world) carry = { id: dragCoach, x: world.x, y: world.y };
+        armed = "coach:" + dragCoach;
+        highlightDrop(e.clientX, e.clientY);
+        return;
+      }
+      var hit = window.TRAINING_FLOOR.hit(canvas, e.clientX, e.clientY);
+      var next = hit && hit.kind === "person" ? hit.id : null;
+      if (next !== hoverId) {
+        hoverId = next;
+        renderFloor();
+      }
+    });
+    canvas.addEventListener("pointerleave", function () {
+      if (!dragCoach) {
+        hoverId = null;
+        renderFloor();
+      }
+    });
+    canvas.addEventListener("pointerdown", function (e) {
+      var hit = window.TRAINING_FLOOR.hit(canvas, e.clientX, e.clientY);
+      if (hit && hit.kind === "coach" && week === 12 && !busy) {
+        dragCoach = hit.id;
+        dragStart = { x: e.clientX, y: e.clientY };
+        canvas.setPointerCapture(e.pointerId);
+      }
+    });
+    canvas.addEventListener("pointerup", function (e) {
+      if (dragCoach) {
+        var siteId = siteAt(e.clientX, e.clientY);
+        var from = dragCoach;
+        var moved = dragStart && (Math.abs(e.clientX - dragStart.x) + Math.abs(e.clientY - dragStart.y) > 8);
+        dragCoach = null;
+        dragStart = null;
+        carry = null;
+        clearDrop();
+        if (moved && siteId) applyLend(from, siteId);
+        else {
+          armed = armed === "coach:" + from ? null : "coach:" + from;
+          render();
+          announce(armed ? "Coach selected. Choose a site to lend spare slots." : "Coach cleared.");
+        }
+        return;
+      }
+      var hit = window.TRAINING_FLOOR.hit(canvas, e.clientX, e.clientY);
+      if (hit && hit.kind === "person") {
+        var person = (week === 12 ? people : baseline).filter(function (p) { return p.id === hit.id; })[0];
+        if (person) openPerson(person, canvas);
+        return;
+      }
+      if (hit && hit.kind === "coach" && week === 12 && !busy) {
+        armed = armed === "coach:" + hit.id ? null : "coach:" + hit.id;
+        render();
+        announce(armed ? "Coach selected. Choose a site to lend spare slots." : "Coach cleared.");
+        return;
+      }
+      if (armed && week === 12 && !busy) {
+        var siteId = siteAt(e.clientX, e.clientY);
+        if (siteId) placeArmed(siteId);
+      }
+    });
+    var touchX = null;
+    canvas.addEventListener("touchstart", function (e) {
+      touchX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    canvas.addEventListener("touchend", function (e) {
+      if (touchX == null || window.innerWidth >= 860) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) < 40) return;
+      var order = ["east", "west", "mobile"];
+      var i = order.indexOf(focusSite || "east");
+      focusSite = order[Math.max(0, Math.min(2, i + (dx < 0 ? 1 : -1)))];
+      renderFloor();
+    }, { passive: true });
+  })();
+
+  function startFloorLoop() {
+    if (floorLoop) return;
+    function tick(now) {
+      floorLoop = requestAnimationFrame(tick);
+      if (document.hidden || reduceMotion || busy || carry) return;
+      if (now - floorTime < 80) return;
+      floorTime = now;
+      if (document.getElementById("stage")) renderFloor();
+    }
+    floorLoop = requestAnimationFrame(tick);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) renderFloor();
+  });
+  startFloorLoop();
   document.getElementById("open-notes").addEventListener("click", function () {
     var notes = document.getElementById("notes");
     notes.open = true;
