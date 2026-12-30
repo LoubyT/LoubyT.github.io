@@ -1996,8 +1996,8 @@ body.reduce-motion .showcase-card .thumb img { filter: none; }
   .power-actions .btn { min-height: 32px; }
   body:not([data-station="0"]) { --power: 42px; }
   body[data-station="0"] .power-strip { min-height: 48px; padding-left: 118px; }
-  body[data-station="0"] .power-stage { height: 372px; width: 96px; left: 6px; }
-  body[data-station="0"] #station-0 .station-scroll { padding-left: 118px; }
+  body[data-station="0"] .power-stage { height: 404px; width: 96px; left: 6px; }
+  body[data-station="0"] #station-0 .station-scroll { padding-left: 124px; }
 }
 
 @media (max-width: 719px) {
@@ -2034,15 +2034,24 @@ body.reduce-motion .showcase-card .thumb img { filter: none; }
   }
   body[data-station="0"] .power-stage {
     left: 2px;
-    width: 68px;
-    height: 318px;
+    width: 62px;
+    height: 372px;
   }
-  body[data-station="0"] .jack { width: 54px; height: 32px; margin-left: -27px; }
+  body[data-station="0"] .jack { width: 46px; height: 30px; margin-left: -23px; }
   body[data-station="0"] .jack .slot { width: 5px; height: 11px; }
   body[data-station="0"] .jack .slot.l { left: 14px; }
   body[data-station="0"] .jack .slot.r { right: 14px; }
   body[data-station="0"] .plug { width: 40px; height: 56px; }
-  body[data-station="0"] #station-0 .station-scroll { padding-left: 78px; padding-right: 8px; }
+  body[data-station="0"] #station-0 .station-scroll { padding-left: 72px; padding-right: 8px; }
+  body[data-station="0"] .welcome-grid { gap: 6px; }
+  body[data-station="0"] .welcome-title { padding: 8px 9px 7px; }
+  body[data-station="0"] .welcome-title .btn-row { margin-top: 6px; }
+  body[data-station="0"] .welcome-title .proof-row { margin-top: 8px; }
+  body[data-station="0"] .work-strip-head { margin-bottom: 4px; }
+  body[data-station="0"] .work-strip-head b,
+  body[data-station="0"] .work-strip-head .ghost-link { font-size: 0.82rem; white-space: nowrap; }
+  body[data-station="0"] .work-chip img { height: 46px; }
+  body[data-station="0"] .sample-note { display: none; }
   body[data-station="0"] .power-copy { flex-wrap: wrap; gap: 4px 8px; }
   body[data-station="0"] .power-actions { margin-left: 0; }
   body.is-live .id-tile.can-tilt {
