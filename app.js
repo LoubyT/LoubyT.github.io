@@ -460,7 +460,7 @@
         return { x: a.x, y: Math.max(1, jackTop - size.h - 3) };
       }
       var hang = Math.min(stageBoxNow.height - size.h - 10, a.y + (stageBoxNow.height < 140 ? 52 : 78));
-      return { x: a.x, y: Math.max(a.y + 36, hang) };
+      return { x: a.x - 8, y: Math.max(a.y + 36, hang) };
     }
     function plugTip() {
       var size = plugSize();
@@ -479,7 +479,7 @@
       var a = anchorPoint();
       var rest = hangRest();
       var hang = Math.hypot(rest.x - a.x, rest.y + 5 - a.y);
-      return Math.max(compact() ? 28 : 96, hang * (compact() ? 1.12 : 1.42));
+      return Math.max(compact() ? 34 : 118, hang * (compact() ? 1.22 : 1.58));
     }
 
     function makeRope() {
@@ -490,7 +490,7 @@
       for (var i = 0; i < ROPE; i++) {
         var t = i / (ROPE - 1);
         var x = a.x + (b.x - a.x) * t;
-        var y = a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * (8 + slack * 0.35);
+        var y = a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * (14 + slack * 0.55);
         rope.push({ x: x, y: y, px: x, py: y });
       }
     }
@@ -508,7 +508,7 @@
         p.px = p.x;
         p.py = p.y;
         p.x += vx;
-        p.y += vy + (reduce ? 0 : 0.38);
+        p.y += vy + (reduce ? 0 : 0.62);
       }
       rope[0].x = a.x;
       rope[0].y = a.y;
@@ -634,7 +634,7 @@
         plug.vy += 0.28;
         plug.vx += (rest.x - plug.x) * 0.03;
         plug.vy += (rest.y - plug.y) * 0.038;
-        if (!reduce) plug.vx += Math.sin(now / 980) * 0.028;
+        if (!reduce) plug.vx += Math.sin(now / 860) * 0.055;
         var dx = plug.x - a.x;
         var dy = (plug.y + 8) - a.y;
         var dist = Math.hypot(dx, dy) || 0.001;
