@@ -467,7 +467,22 @@
       var size = plugSize();
       return { x: plug.x, y: plug.y + size.h - 2 };
     }
-    function plugBoot() { return { x: plug.x, y: plug.y + 5 }; }
+    function plugBoot() { return { x: plug.x, y: plug.y + 2 }; }
+    function seatedY() {
+      var body = plugEl.querySelector(".body");
+      var bodyBottom = body ? body.offsetTop + body.offsetHeight : plugSize().h - 22;
+      var jackTop = jackEl.getBoundingClientRect().top - stageBox().top;
+      return jackTop - bodyBottom + 1;
+    }
+    function narrow() {
+      return window.matchMedia("(max-width: 719px)").matches;
+    }
+    function liveStatus() {
+      return narrow() ? "Board live." : "Board live. Current is running to the pins.";
+    }
+    function standbyStatus() {
+      return narrow() ? "Pull the plug down." : "Standby. Pull the plug down into the jack.";
+    }
 
     function setStatus(text) {
       if (statusEl) statusEl.textContent = text;
@@ -511,8 +526,8 @@
         p.py = p.y;
         p.x += vx;
         p.y += vy + (reduce ? 0 : 0.55);
-        if (!reduce && !compact()) p.x -= 0.08;
-        if (!reduce) p.x += Math.sin((performance.now() / 820) + i * 0.35) * 0.05;
+        if (!reduce && !compact() && i < ROPE - 3) p.x -= 0.08;
+        if (!reduce && i < ROPE - 3) p.x += Math.sin((performance.now() / 820) + i * 0.35) * 0.05;
       }
       rope[0].x = a.x;
       rope[0].y = a.y;
@@ -522,6 +537,11 @@
       rope[ROPE - 1].y = boot.y;
       rope[ROPE - 1].px = boot.x;
       rope[ROPE - 1].py = boot.y;
+      for (var k = 1; k <= 4; k++) {
+        var idx = ROPE - 1 - k;
+        rope[idx].x = boot.x;
+        rope[idx].y = Math.min(rope[idx].y, boot.y - k * 7);
+      }
       for (var iter = 0; iter < 14; iter++) {
         rope[0].x = a.x;
         rope[0].y = a.y;
@@ -618,7 +638,7 @@
       if (locked) {
         var j = jackPoint();
         plug.x += (j.x - plug.x) * 0.32;
-        plug.y += (j.y - size.h + 10 - plug.y) * 0.32;
+        plug.y += (seatedY() - plug.y) * 0.32;
         plug.rot *= 0.7;
         plug.vx = 0;
         plug.vy = 0;
@@ -664,7 +684,7 @@
         if (d < reach) {
           var pull = (1 - d / reach) * (dragging ? 0.26 : 0.12);
           plug.x += (jack.x - plug.x) * pull;
-          plug.y += (jack.y - size.h + 10 - plug.y) * pull;
+          plug.y += (seatedY() - plug.y) * pull;
         }
       }
       clampPlug();
@@ -807,7 +827,7 @@
       jackEl.classList.add("locked");
       jackEl.classList.remove("hot");
       plugEl.classList.add("seated");
-      setStatus("Board live. Current is running to the pins.");
+      setStatus(liveStatus());
       setLive("The board is powered. Stations, stats, and links stay available either way.");
       if (seatBtn) seatBtn.hidden = true;
       if (unplugBtn) unplugBtn.hidden = false;
@@ -828,7 +848,7 @@
       plug.vy = -3.4;
       plug.x = rest.x + 10;
       plug.y = rest.y + 6;
-      setStatus("Standby. Pull the plug down into the jack.");
+      setStatus(standbyStatus());
       setLive("The board is on standby. All content is still readable.");
       if (seatBtn) seatBtn.hidden = false;
       if (unplugBtn) unplugBtn.hidden = true;
@@ -916,7 +936,7 @@
       if (nearJack()) seat(true);
       else {
         setHot(false);
-        setStatus("Standby. Pull the plug down into the jack.");
+        setStatus(standbyStatus());
         plug.vy += 0.8;
         plug.vx *= 0.4;
         startLoop();
@@ -1043,7 +1063,7 @@
         var j = jackPoint();
         var size = plugSize();
         plug.x = j.x;
-        plug.y = j.y - size.h + 10;
+        plug.y = seatedY();
         plug.rot = 0;
       } else if (!dragging) {
         var rest = hangRest();
@@ -1084,6 +1104,7 @@
       layoutPlug();
     } else {
       powerDown();
+      setStatus(standbyStatus());
       layoutPlug();
       startLoop();
     }
