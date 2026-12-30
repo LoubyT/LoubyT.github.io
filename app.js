@@ -51,11 +51,19 @@
     }
   }
 
+  function syncOpen() {
+    var open = document.body.classList.contains("is-docked")
+      || document.body.classList.contains("is-docking")
+      || document.body.getAttribute("data-station") !== "0";
+    document.body.classList.toggle("is-open", open);
+  }
+
   function go(n, opts) {
     opts = opts || {};
     var prev = station;
     station = clamp(Number(n), 0, LAST);
     document.body.setAttribute("data-station", String(station));
+    syncOpen();
     var world = document.getElementById("world");
     if (world) world.classList.remove("is-travel", "from-back");
     stations.forEach(function (el) {
@@ -540,9 +548,10 @@
         return { x: a.x, y: Math.max(1, jackTop - size.h - 3) };
       }
       var shortStage = stageBoxNow.height < 320;
-      var hang = jackTop - size.h - (shortStage ? 34 : 46);
-      hang = Math.max(a.y + (shortStage ? 22 : 48), hang);
-      hang = Math.min(hang, stageBoxNow.height - size.h - (shortStage ? 28 : 52));
+      var gap = shortStage ? 22 : 46;
+      var hang = jackTop - size.h - gap;
+      hang = Math.max(a.y + (shortStage ? 18 : 48), hang);
+      hang = Math.min(hang, jackTop - size.h - (shortStage ? 18 : 28));
       return { x: a.x + 2, y: hang };
     }
     function plugTip() {
@@ -765,7 +774,7 @@
         var tip = plugTip();
         var d = Math.hypot(tip.x - jack.x, tip.y - jack.y);
         var reach = compact() ? 40 : 96;
-        if (d < reach) {
+        if (dragging && d < reach) {
           var pull = (1 - d / reach) * (dragging ? 0.26 : 0.12);
           plug.x += (jack.x - plug.x) * pull;
           plug.y += (seatedY() - plug.y) * pull;
@@ -829,7 +838,8 @@
         tracesEl.innerHTML = "";
         return;
       }
-      var spineX = compact() ? 12 : 18;
+      var phone = window.matchMedia("(max-width: 959px)").matches;
+      var spineX = docked ? (phone ? 11 : 16) : (compact() ? 12 : 18);
       var busY = clamp(origin.y + 18, 18, br.height - 20);
       var html = "";
       html += '<path d="M ' + origin.x.toFixed(1) + " " + origin.y.toFixed(1) +
@@ -843,10 +853,13 @@
         if (on && p < (i + 0.4) / (targets.length + 0.6)) return;
         var y = clamp(t.y, 12, br.height - 12);
         var x = clamp(t.x, 12, br.width - 12);
+        var reach = docked ? spineX + (phone ? 7 : 10) : Math.min(x, spineX + 16);
         html += '<path d="M ' + spineX.toFixed(1) + " " + y.toFixed(1) +
-          " L " + x.toFixed(1) + " " + y.toFixed(1) +
+          " L " + reach.toFixed(1) + " " + y.toFixed(1) +
           '" fill="none" stroke="' + stroke + '" stroke-width="' + (on ? 2.2 : 1.5) + '" stroke-linecap="round"/>';
-        html += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (on ? 3.6 : 2.2) + '" fill="' + (on ? "rgba(239,234,255,0.95)" : "rgba(138,130,112,0.55)") + '"/>';
+        if (!docked) {
+          html += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (on ? 3.6 : 2.2) + '" fill="' + (on ? "rgba(239,234,255,0.95)" : "rgba(138,130,112,0.55)") + '"/>';
+        }
       });
       if (on) {
         html += '<path class="trace-pulse" d="M ' + origin.x.toFixed(1) + " " + origin.y.toFixed(1) +
@@ -876,6 +889,7 @@
         document.body.classList.add("is-live", "wake-1", "wake-2", "wake-3", "wake-4");
         setPowerLabel("Live");
         document.body.classList.add("is-docked");
+        syncOpen();
         stopLoop();
         drawTraces(1);
         fitPhotoScan();
@@ -896,11 +910,13 @@
             if (window.__boardMomentsLive) window.__boardMomentsLive();
             setPowerLabel("Live");
             document.body.classList.add("is-docking");
+            syncOpen();
             drawTraces(1);
             window.clearTimeout(dockTimer);
             dockTimer = window.setTimeout(function () {
               document.body.classList.remove("is-docking");
               document.body.classList.add("is-docked");
+              syncOpen();
               stopLoop();
               drawTraces(1);
               fitPhotoScan();
@@ -918,6 +934,7 @@
       window.clearTimeout(dockTimer);
       document.body.classList.remove("is-live", "is-powering", "is-docking", "is-docked");
       document.body.classList.add("is-standby");
+      syncOpen();
       if (window.__boardMoments) window.__boardMoments(-1);
       setPowerLabel("Standby");
       drawTraces(0);
