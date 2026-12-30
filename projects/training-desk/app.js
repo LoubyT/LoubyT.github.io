@@ -1495,7 +1495,7 @@
       if (queue) shortBlocks.push(queue + " wait on sign-off");
       if (gap) shortBlocks.push(gap + " missing a certification");
       if (overdue) shortBlocks.push(overdue + " overdue");
-      return ready + " of 72 Monday seats. " + (shortBlocks.length ? shortBlocks.join(", ") + "." : "Every seat can take a full assignment.");
+      return ready + " of 72 seats. " + (shortBlocks.length ? shortBlocks.join(", ") + "." : "Every seat can take a full assignment.");
     }
     return covered + " " + blocked;
   }

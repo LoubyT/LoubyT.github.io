@@ -561,17 +561,24 @@
       minY = Math.min(minY, p.y);
       maxY = Math.max(maxY, p.y);
     });
+    var floorMinY = minY;
     minY -= 58;
     var insetBottom = state.insetBottom || 0;
     var scale = Math.min((cssW - 8) / (maxX - minX), (cssH - insetBottom - 8) / (maxY - minY));
     if (state.focusSite) {
-      scale = (cssW - 16) / (maxX - minX);
-      var roomH = (maxY - minY) * scale;
-      if (roomH > cssH - 36) scale *= (cssH - 36) / roomH;
+      scale = (cssW - 8) / (maxX - minX);
+      var floorH = (maxY - floorMinY) * scale;
+      if (floorH > cssH - 40) scale *= (cssH - 40) / floorH;
     } else if (cameraT > 0) scale *= 1.22 + 0.38 * cameraT;
     else scale *= 1.16;
     var ox = (cssW - (maxX - minX) * scale) / 2 - minX * scale;
     var oy = ((cssH - insetBottom) - (maxY - minY) * scale) / 2 - minY * scale;
+    if (state.focusSite) {
+      var placedH = (maxY - floorMinY) * scale;
+      var floorTop = Math.max(20, (cssH - placedH) / 2);
+      if (floorTop + placedH > cssH - 18) floorTop = Math.max(16, cssH - 18 - placedH);
+      oy = floorTop - floorMinY * scale;
+    }
     ctx.save();
     ctx.translate(ox, oy);
     ctx.scale(scale, scale);
