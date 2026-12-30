@@ -140,19 +140,26 @@ h2:focus, h1 { outline: none; }
 .steam-lever { left: 70%; top: 38%; width: 10%; height: 12%; }
 .lever.is-held { cursor: grabbing; }
 .lever.is-held span { border-color: var(--wood); color: var(--wood); }
+.group-lever.is-held { transform: translateY(6px); }
 .steam-veil {
   background:
-    radial-gradient(ellipse at 72% 62%, rgba(255,255,255,0.28), transparent 28%),
-    radial-gradient(ellipse at 74% 48%, rgba(255,255,255,0.16), transparent 24%);
+    radial-gradient(ellipse at 72% 62%, rgba(255,255,255,0.42), transparent 26%),
+    radial-gradient(ellipse at 74% 46%, rgba(255,255,255,0.24), transparent 22%);
   animation: steam-drift 2.6s ease-in-out infinite;
   z-index: 2;
 }
+.photo-wrap.is-steaming .steam-veil {
+  background:
+    radial-gradient(ellipse at 73% 58%, rgba(255,255,255,0.7), transparent 30%),
+    radial-gradient(ellipse at 76% 42%, rgba(255,255,255,0.4), transparent 26%);
+}
 .water-stream {
-  left: 58.6%; top: 50%; width: 3.2%; height: 16%; right: auto; bottom: auto;
-  background: linear-gradient(180deg, rgba(210,230,240,0.0), rgba(190,220,235,0.7) 30%, rgba(160,200,220,0.15));
-  filter: blur(0.4px);
+  inset: auto; left: 57.8%; top: 49%; width: 4.4%; height: 18%; right: auto; bottom: auto;
+  background: linear-gradient(180deg, rgba(230,242,248,0.15), rgba(186,220,236,0.92) 28%, rgba(150,196,216,0.2));
+  filter: blur(0.3px);
   animation: water-run 0.28s linear infinite;
   z-index: 2;
+  border-radius: 40%;
 }
 @keyframes steam-drift {
   0%, 100% { transform: translateY(6px); opacity: 0.35; }
@@ -258,7 +265,7 @@ h2:focus, h1 { outline: none; }
 .lean-hint { color: var(--mute); font-weight: 500; }
 .lean-stage {
   position: relative; min-height: 0; display: grid; place-items: center;
-  background: #070504; overflow: hidden;
+  background: #070504; overflow: hidden; padding: 8px;
 }
 .lean-stage img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
 .lean-gauges {
@@ -382,7 +389,8 @@ h2:focus, h1 { outline: none; }
   .fault-overlay { position: absolute; inset: 0; height: 100%; }
   .power-plate { width: min(210px, 58%); }
   .power-plate img { height: 72px; }
-  .ticket { width: 78px; right: 10%; top: 5%; bottom: auto; height: auto; }
+  .ticket { width: 72px; left: 6%; right: auto; top: 6%; bottom: auto; height: auto; }
+  .lean-stage img { width: 100%; height: auto; max-height: 100%; object-fit: contain; }
   .rail { padding: 8px 12px 14px; }
   .lamps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .live-gauge.big { width: min(42vw, 180px); }

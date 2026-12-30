@@ -57,6 +57,7 @@
       heatT: 0,
       purged: false,
       flushing: false,
+      lastBrew: 0,
       steamed: false,
       steaming: false,
       trayPulled: false,
@@ -198,6 +199,8 @@
   }
 
   function coachText() {
+    if (state.flushing) return "Water is running. Read the brew needle now, while it is under load.";
+    if (state.steaming) return "Steam is clearing the wand. Keep holding until the steel is readable.";
     if (mode === "assess") {
       if (!state.powered) return "Assessment. Throw the switch, then work the bar. The first call on each station stands.";
       if (state.heating) return "Heat-up is underway. Watch the boiler needle.";
@@ -209,7 +212,7 @@
     if (!state.heated) return "Power is on. Wait for heat.";
     if (!state.calls.power) return "HEAT is dark and READY is lit. Read the lamps, then call the panel.";
     if (!state.purged) return "Read the boiler dial. Then hold the brew lever and read brew pressure under the flush.";
-    if (!state.calls.gauge) return "Read both dials against the green bands, then call the gauges.";
+    if (!state.calls.gauge) return "The last flush put brew near " + state.lastBrew.toFixed(0) + " bar. Read both dials, then call the gauges.";
     if (!state.calls.group) return "Look at the gasket and the rim, then call the group.";
     if (!state.steamed) return "Hold the steam lever, then look at the steel and the tip.";
     if (!state.calls.wand) return "Look at the steel and the tip, then call the wand.";
@@ -230,6 +233,7 @@
     var wrap = $("photo-wrap");
     wrap.classList.toggle("is-heating", !!state.heating);
     wrap.classList.toggle("is-hot", !!state.heated);
+    wrap.classList.toggle("is-steaming", !!state.steaming);
     wrap.classList.remove("wake-1", "wake-2", "wake-3");
     var wake = wakeLevel();
     if (wake) wrap.classList.add("wake-" + wake);
@@ -315,7 +319,8 @@
           ? "The boiler needle is below the 1.0 to 1.5 band. Brew stays at 0 until you flush the group."
           : "The boiler needle is in the 1.0 to 1.5 band. Brew stays at 0 until you flush the group.";
       }
-      return "The flush is done. Brew has fallen back to 0. The last loaded reading still counts.";
+      if (state.brewBar > 1) return "The flush just finished. Brew is still showing the loaded reading, near " + state.lastBrew.toFixed(0) + " bar.";
+      return "The flush is done. Brew has fallen back to 0. Under load it sat near " + state.lastBrew.toFixed(0) + " bar.";
     }
     if (id === "group") {
       if (!state.purged) return "The portafilter is still locked. Hold the brew lever to flush the group.";
@@ -526,12 +531,21 @@
   }
 
   function endHold() {
+    var finishedFlush = false;
+    var finishedSteam = false;
     if (holdKind === "flush") {
       state.flushing = false;
       state.brewTarget = 0;
       if (holdMs >= (reduceMotion ? 200 : 900)) {
         state.purged = true;
+        state.lastBrew = brewFlushValue();
+        state.brewBar = state.lastBrew;
+        state.brewTarget = state.lastBrew;
         clockMin = Math.max(clockMin, 5 * 60 + 57);
+        finishedFlush = true;
+        window.setTimeout(function () {
+          if (!state.flushing) state.brewTarget = 0;
+        }, reduceMotion ? 0 : 1400);
       } else if (!state.purged) {
         setNote("Hold the lever longer. A flush needs a few seconds of water.");
       }
@@ -541,6 +555,7 @@
       if (holdMs >= (reduceMotion ? 200 : 800)) {
         state.steamed = true;
         clockMin = Math.max(clockMin, 5 * 60 + 58);
+        finishedSteam = true;
       } else if (!state.steamed) {
         setNote("Hold the steam lever until the wand clears.");
       }
@@ -552,6 +567,10 @@
       if (leanId !== "gauge" && leanId !== "power") $("lean-img").src = imageFor(leanId);
       $("lean-note").textContent = inspectNote(leanId);
       paintLeanActions();
+    } else if (finishedFlush) {
+      openLean(state.calls.gauge ? "group" : "gauge");
+    } else if (finishedSteam) {
+      openLean("wand");
     }
   }
 
@@ -768,6 +787,7 @@
       $("moment-lede").textContent = "The stations met the standard. The first guests are still waiting on a bar that could have opened.";
       visual.innerHTML = '<div class="cups"><div class="cup"></div><div class="cup"></div></div>';
     }
+    $("moment").style.backgroundImage = 'linear-gradient(180deg, rgba(18,14,11,0.42), #120e0b), url("' + (ready ? "art/bar-ready.webp" : "art/bar-boiler-low.webp") + '")';
     $("moment-title").focus();
   }
 
