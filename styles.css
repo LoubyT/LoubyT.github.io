@@ -1356,10 +1356,10 @@ body.is-standby .plug .body {
 }
 .plug .pin {
   position: absolute;
-  top: 46px;
+  top: 42px;
   bottom: auto;
   width: 7px;
-  height: 26px;
+  height: 30px;
   border-radius: 1px 1px 2px 2px;
   background: linear-gradient(180deg, #efeae0, #b7b1a4 55%, #8a8478);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
@@ -1368,13 +1368,14 @@ body.is-standby .plug .body {
 .plug .body::after {
   content: "";
   position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: -3px;
-  height: 6px;
-  border-radius: 0 0 4px 4px;
-  background: #2c2744;
+  left: 7px;
+  right: 7px;
+  bottom: -2px;
+  height: 5px;
+  border-radius: 0 0 3px 3px;
+  background: #4a3ea8;
 }
+body.is-standby .plug .body::after { background: #4a463e; }
 body.is-live .plug .pin,
 .power-stage.is-dragging .plug .pin,
 .jack.hot ~ .plug .pin {
@@ -1452,7 +1453,7 @@ body:not([data-station="0"]) .jack-led { bottom: 3px; width: 5px; height: 5px; m
 body:not([data-station="0"]) .plug { width: 34px; height: 48px; }
 body:not([data-station="0"]) .plug .boot { left: 50%; width: 10px; height: 11px; margin-left: -5px; }
 body:not([data-station="0"]) .plug .body { left: 4px; top: 8px; width: 26px; height: 24px; }
-body:not([data-station="0"]) .plug .pin { top: 30px; width: 5px; height: 16px; }
+body:not([data-station="0"]) .plug .pin { top: 28px; width: 5px; height: 18px; }
 body:not([data-station="0"]) .plug .pin.l { left: 9px; }
 body:not([data-station="0"]) .plug .pin.r { right: 9px; }
 body:not([data-station="0"]) .power-copy {
@@ -2032,7 +2033,7 @@ body.reduce-motion .showcase-card .thumb img { filter: none; }
   .plug { width: 46px; height: 68px; }
   .plug .boot { width: 12px; height: 14px; margin-left: -6px; }
   .plug .body { left: 6px; top: 11px; width: 34px; height: 32px; }
-  .plug .pin { top: 41px; height: 24px; }
+  .plug .pin { top: 38px; height: 28px; }
   .plug .pin.l { left: 12px; }
   .plug .pin.r { right: 12px; }
   .power-kicker { display: none; }
@@ -2062,7 +2063,7 @@ body.reduce-motion .showcase-card .thumb img { filter: none; }
   body[data-station="0"] .plug { width: 40px; height: 58px; }
   body[data-station="0"] .plug .boot { width: 11px; height: 13px; margin-left: -5.5px; }
   body[data-station="0"] .plug .body { left: 5px; top: 10px; width: 30px; height: 28px; }
-  body[data-station="0"] .plug .pin { top: 36px; width: 5px; height: 20px; }
+  body[data-station="0"] .plug .pin { top: 34px; width: 5px; height: 22px; }
   body[data-station="0"] .plug .pin.l { left: 11px; }
   body[data-station="0"] .plug .pin.r { right: 11px; }
   body[data-station="0"] #station-0 .station-scroll { padding-left: 72px; padding-right: 8px; }
