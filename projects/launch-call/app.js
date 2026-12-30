@@ -305,9 +305,16 @@
     var call = document.getElementById("call");
     var fit = document.getElementById("call-fit");
     if (!call || !fit || call.hidden) return;
+    if (window.innerWidth <= 860) {
+      fit.style.width = "";
+      fit.style.height = "";
+      fit.style.left = "";
+      fit.style.top = "";
+      return;
+    }
     var rw = call.clientWidth;
     var rh = call.clientHeight;
-    var ratio = isPortrait() ? 9 / 16 : 16 / 9;
+    var ratio = 16 / 9;
     var w;
     var h;
     if (rw / rh > ratio) {
@@ -749,9 +756,12 @@
     state.nightAsked = true;
     advance(3);
     addChat("Overnight lead", "Does nightdesk stay up? We open the intake board with it at 5:40 a.m.");
-    if (!state.listOpen || !bothKnown()) {
+    if (!state.listOpen) {
       revealAccountsFromNight();
       setSpeaker("mara", "The overnight lead just asked if the shared login stays up. I never showed you the list, so I need to say this plainly: one unsigned account is nightdesk, a shared login, and the other is Priya Shah, who starts at 6:30. What do I tell them?");
+    } else if (state.review === "complete") {
+      if (!bothKnown()) revealAccountsFromNight();
+      setSpeaker("mara", "You stamped it with the list open in front of you. The overnight lead just asked if the shared login stays up. What do I tell them?");
     } else {
       setSpeaker("mara", "The overnight lead just asked if nightdesk stays up. They open the intake board with it at 5:40 a.m. What do I tell them?");
     }
