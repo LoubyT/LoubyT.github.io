@@ -1996,8 +1996,8 @@ body.reduce-motion .showcase-card .thumb img { filter: none; }
   .power-actions .btn { min-height: 32px; }
   body:not([data-station="0"]) { --power: 42px; }
   body[data-station="0"] .power-strip { min-height: 48px; padding-left: 118px; }
-  body[data-station="0"] .power-stage { height: 404px; width: 96px; left: 6px; }
-  body[data-station="0"] #station-0 .station-scroll { padding-left: 124px; }
+  body[data-station="0"] .power-stage { height: 448px; width: 96px; left: 6px; }
+  body[data-station="0"] #station-0 .station-scroll { padding-left: 132px; }
 }
 
 @media (max-width: 719px) {
