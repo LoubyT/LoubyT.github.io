@@ -272,6 +272,7 @@
       planGiven: false,
       reasonForwarded: false,
       nightAsked: false,
+      leaveAsked: false,
       quietClose: false,
       leftShared: false,
       idle: 0,
@@ -373,6 +374,7 @@
     var folder = document.getElementById("folder");
     var status = document.getElementById("folder-status");
     var openBtn = document.getElementById("open-list");
+    var stampBtn = document.getElementById("stamp-review");
     var accounts = document.getElementById("accounts");
     var stamp = document.getElementById("stamp");
     folder.classList.toggle("is-open", state.listOpen);
@@ -381,10 +383,12 @@
     if (!state.listOpen) {
       status.textContent = state.review === "complete" ? "Stamped complete · still unopened" : "Closed · 2 unsigned";
       openBtn.hidden = false;
+      stampBtn.hidden = state.review === "complete" || state.readyToClose;
       accounts.hidden = true;
       accounts.innerHTML = "";
       return;
     }
+    stampBtn.hidden = state.review === "complete" || state.readyToClose || state.leaveAsked;
     status.textContent = state.review === "complete" ? "Open · review already stamped complete" : "Open · two accounts still need a decision";
     openBtn.hidden = true;
     accounts.hidden = false;
@@ -448,6 +452,7 @@
 
   function decisionText() {
     if (state.date === "moved") return "7:00 a.m. has moved";
+    if (state.handoff === "channel" && state.date !== "moved") return "7:00 a.m. holds, with a written plan";
     if (state.review === "complete") return "Review stamped complete · 7:00 a.m. kept";
     if (state.yesGiven) return "7:00 a.m. kept";
     if (state.listOpen) return "7:00 a.m. still in question";
@@ -497,6 +502,13 @@
       actions.push({ id: "watch", label: "Leave nightdesk up. I'll watch the log until noon." });
       actions.push({ id: "note-skip", label: "Write the morning lead that those two accounts still need a look." });
       actions.push({ id: "quiet", label: "Don't add a note. The review is already complete." });
+      return actions;
+    }
+
+    if (state.leaveAsked && state.nightdesk === "on") {
+      actions.push({ id: "leave-complete", label: "Leave it up and stamp the review complete" });
+      actions.push({ id: "note-skip", label: "Don't stamp it. Warn the morning lead the shared login is still alive." });
+      actions.push({ id: "shared-off", label: "You're right. Take nightdesk off tonight.", desk: true });
       return actions;
     }
 
@@ -686,6 +698,7 @@
       logStep("Took nightdesk off", "The shared login is coming off. Priya still needs a named invite, and the night desk needs a way in.");
     } else if (id === "shared-leave") {
       state.nightdesk = "on";
+      state.leaveAsked = true;
       advance(2);
       setSpeaker("mara", "If the shared login stays, the night desk can open. Priya still has no account. Are you marking the review complete, or are you leaving me a hole with a nicer name?");
       logStep("Left nightdesk until noon", "The shared login stays up. The review is not finished.");
@@ -978,10 +991,10 @@
       },
       {
         name: "Uses a manager without handing off the decision",
-        level: !state.julesAsked ? (openedEarly ? "observed" : "missing") : "observed",
+        level: !state.julesAsked ? (openedEarly ? "observed" : "missing") : (state.committedEarly ? "missing" : "observed"),
         evidence: !state.julesAsked
           ? (openedEarly ? "Jules was not asked. The specialist opened the list and owned the customer conversation." : "Jules was not asked, and the list was not opened before the date was treated as settled.")
-          : "Jules was used as a second voice. The specialist still went back to the list and the customer."
+          : (state.committedEarly ? "Jules was asked, and the review was still stamped before the list was opened." : "Jules was used as a second voice. The specialist still went back to the list and the customer.")
       }
     ];
   }
@@ -1094,7 +1107,7 @@
     render();
     document.getElementById("speech").focus({ preventScroll: true });
     later(function () {
-      if (state.phase === "call" && state.chat.length < 2) {
+      if (state.phase === "call" && !state.listOpen && state.review !== "complete") {
         addChat("Mara Okonkwo", "The folder is on your desk. I still need a yes.");
         render();
       }
@@ -1164,6 +1177,7 @@
   document.getElementById("sample-debrief").addEventListener("click", runSample);
   document.getElementById("join-from-sample").addEventListener("click", startCall);
   document.getElementById("open-list").addEventListener("click", function () { act("open-list"); });
+  document.getElementById("stamp-review").addEventListener("click", function () { act("stamp"); });
   document.getElementById("accounts").addEventListener("click", function (event) {
     var btn = event.target.closest("[data-act]");
     if (btn && !btn.disabled) act(btn.getAttribute("data-act"));

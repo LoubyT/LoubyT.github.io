@@ -173,10 +173,13 @@ blockquote:focus { outline: none; }
 }
 .folder-head h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--paper-ink); }
 .folder-head p { margin: 0; color: #5c4e3a; font-size: 0.88rem; }
-.folder-open {
-  margin-top: 12px; min-height: 44px; width: 100%;
+.folder-open, .folder-stamp {
+  margin-top: 10px; min-height: 44px; width: 100%;
   border: 1px dashed #8a7044; background: #e7d7b4; color: #2a2116;
   font: inherit; font-weight: 700; cursor: pointer;
+}
+.folder-stamp {
+  border-style: solid; border-color: #9b2f2f; background: #f3e2d4; color: #9b2f2f;
 }
 .folder.is-needed .folder-open { animation: need 1.8s ease-in-out infinite; }
 @keyframes need {
@@ -184,6 +187,7 @@ blockquote:focus { outline: none; }
   50% { box-shadow: 0 0 0 4px rgba(138, 112, 68, 0.28); }
 }
 .folder.is-open .folder-open { display: none; }
+.folder-stamp[hidden] { display: none !important; }
 .stamp {
   position: absolute; right: 12px; top: 18px;
   border: 3px solid #9b2f2f; color: #9b2f2f;
@@ -210,12 +214,12 @@ blockquote:focus { outline: none; }
 .account:disabled { cursor: default; }
 .chat h2, .pad h2 { color: var(--gold); margin-bottom: 6px; }
 .chat ol {
-  list-style: none; margin: 0; padding: 0; max-height: 132px; overflow: auto;
+  list-style: none; margin: 0; padding: 0; max-height: 132px; overflow-x: hidden; overflow-y: auto;
   display: grid; gap: 6px;
 }
 .chat li {
   margin: 0; padding: 7px 8px; background: #161c26; border: 1px solid #314054;
-  font-size: 0.86rem; color: #efe6d6;
+  font-size: 0.86rem; color: #efe6d6; overflow-wrap: anywhere;
 }
 .chat li.is-new { animation: slidein 0.35s ease both; }
 @keyframes slidein {
@@ -339,7 +343,7 @@ blockquote:focus { outline: none; }
   .videos { flex-direction: row; flex-wrap: wrap; }
   .tile { min-width: 0; flex: 1 1 120px; }
   .tile img { height: 112px; object-position: center 16%; }
-  .talk { padding: 8px 10px; position: sticky; top: 0; z-index: 2; }
+  .talk { padding: 8px 10px; }
   .speaker-line span { display: none; }
   .folder-body { min-height: 0; padding: 10px; }
   .chat, .pad { padding: 8px; }
