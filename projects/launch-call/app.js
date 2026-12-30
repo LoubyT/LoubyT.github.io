@@ -297,11 +297,69 @@
     paintClock();
   }
 
+  function isPortrait() {
+    return window.innerWidth <= 860 && window.innerHeight >= window.innerWidth;
+  }
+
+  function fitScene() {
+    var call = document.getElementById("call");
+    var fit = document.getElementById("call-fit");
+    if (!call || !fit || call.hidden) return;
+    var rw = call.clientWidth;
+    var rh = call.clientHeight;
+    var ratio = isPortrait() ? 9 / 16 : 16 / 9;
+    var w;
+    var h;
+    if (rw / rh > ratio) {
+      h = rh;
+      w = h * ratio;
+    } else {
+      w = rw;
+      h = w / ratio;
+    }
+    fit.style.width = w + "px";
+    fit.style.height = h + "px";
+    fit.style.left = ((rw - w) / 2) + "px";
+    fit.style.top = ((rh - h) / 2) + "px";
+  }
+
+  function paintOpening() {
+    var img = document.getElementById("opening-world");
+    if (!img) return;
+    var src = isPortrait() ? "art/office-ringing-portrait.webp" : "art/office-ringing.webp";
+    if (img.getAttribute("src") !== src) img.src = src;
+  }
+
+  function paintWorld() {
+    var call = document.getElementById("call");
+    var world = document.getElementById("call-world");
+    if (!call || !world) return;
+    var portrait = isPortrait();
+    call.classList.toggle("is-portrait", portrait);
+    call.classList.toggle("is-open", !!state.listOpen);
+    var src;
+    if (portrait) src = state.listOpen ? "art/desk-call-portrait-open.webp" : "art/desk-call-portrait.webp";
+    else src = state.listOpen ? "art/desk-call-open.webp" : "art/desk-call-closed.webp";
+    if (world.getAttribute("src") !== src) world.src = src;
+    var bleed = document.getElementById("call-bleed");
+    if (bleed && bleed.getAttribute("src") !== src) bleed.src = src;
+    fitScene();
+  }
+
   function paintClock() {
     var text = clockText();
     var header = document.getElementById("header-clock");
-    header.hidden = state.phase === "incoming" || state.phase === "debrief";
-    header.textContent = text;
+    if (header) header.textContent = text;
+    var hour = Math.floor(state.minutes / 60) % 12;
+    var minute = state.minutes % 60;
+    var hourHand = document.getElementById("hand-hour");
+    var minuteHand = document.getElementById("hand-minute");
+    if (hourHand) hourHand.style.transform = "rotate(" + ((hour + minute / 60) * 30) + "deg)";
+    if (minuteHand) minuteHand.style.transform = "rotate(" + (minute * 6) + "deg)";
+    var call = document.getElementById("call");
+    if (call) call.classList.toggle("is-late", state.minutes >= 22 * 60);
+    var floor = document.getElementById("floor-dark");
+    if (floor) floor.hidden = !(state.review === "complete" && !state.reversed);
   }
 
   function logStep(did, note, cause) {
@@ -353,25 +411,53 @@
     }
   }
 
+  function faceSrc(who, mood) {
+    var allowed = { pressing: 1, doubtful: 1, frustrated: 1, relieved: 1, away: 1 };
+    var use = allowed[mood] ? mood : (who === "mara" ? "pressing" : "doubtful");
+    if (who !== "mara" && use === "pressing") use = "doubtful";
+    return "art/" + who + "-" + use + ".webp";
+  }
+
+  function crossfade(img, nextSrc, tile) {
+    if (!img || img.getAttribute("src") === nextSrc) return;
+    if (reduceMotion || sampleMode) {
+      img.src = nextSrc;
+      return;
+    }
+    var incoming = document.getElementById(img.id + "-next");
+    if (!incoming) {
+      img.src = nextSrc;
+      return;
+    }
+    incoming.hidden = false;
+    incoming.src = nextSrc;
+    tile.classList.add("is-fading");
+    later(function () {
+      img.src = nextSrc;
+      tile.classList.remove("is-fading");
+      incoming.hidden = true;
+    }, idMs(img.id));
+  }
+
+  function idMs(id) {
+    return id === "mara-img" ? 420 : 240;
+  }
+
   function paintFaces() {
     setMoods();
     var moods = { mara: state.maraMood, eli: state.eliMood, jules: state.julesMood };
-    var labels = {
-      pressing: "Pressing",
-      doubtful: "Doubtful",
-      frustrated: "Frustrated",
-      relieved: "Relieved",
-      away: "Looking away"
-    };
+    var main = state.speaker;
     ["mara", "eli", "jules"].forEach(function (id) {
       var tile = document.getElementById("face-" + id);
-      tile.hidden = (id === "eli" && !state.eliIn) || (id === "jules" && !state.julesOn);
-      tile.className = "face state-" + moods[id] + (state.speaker === id ? " is-speaking" : "");
-      document.getElementById("mood-" + id).textContent = labels[moods[id]] || moods[id];
+      var img = document.getElementById(id + "-img");
+      var present = id === "mara" || (id === "eli" && state.eliIn) || (id === "jules" && state.julesOn);
+      tile.hidden = !present;
+      var isMain = present && id === main;
+      tile.className = "face" + (isMain ? " is-main" : " side-face") + " state-" + moods[id] + (state.speaker === id ? " is-speaking" : "") + (tile.classList.contains("is-fading") ? " is-fading" : "");
+      crossfade(img, faceSrc(id, moods[id]), tile);
     });
-    document.getElementById("call-label").textContent = state.eliIn
-      ? "Live · Eli Voss joined"
-      : (state.julesOn ? "Side line · Lumen Desk" : "Live · Northline Health");
+    var who = document.getElementById("who-line");
+    if (who) who.textContent = people[state.speaker].name;
   }
 
   function paintSpeech() {
@@ -418,33 +504,43 @@
     return state.sharedKnown && state.priyaKnown;
   }
 
+  function cardMarkup(id, known, act, title, detail) {
+    var inner =
+      '<span class="card-face card-front" aria-hidden="true"><span class="card-hint">Turn over</span></span>' +
+      '<span class="card-face card-back"><strong>' + title + "</strong><span>" + detail + "</span></span>";
+    var toggle = "";
+    if (known && id === "card-shared" && bothKnown() && state.nightdesk !== "off" && state.priya !== "locked" && state.phase === "call" && !state.readyToClose) {
+      toggle = '<button type="button" class="nd-toggle is-next' + (state.nightdesk === "on" ? " is-on" : "") + '" id="nd-card" draggable="true" data-act="shared-off" aria-label="Switch nightdesk off"><span class="obj-label">Switch nightdesk off</span></button>';
+    }
+    if (known) {
+      return '<div class="account is-flipped" id="' + id + '">' + inner + toggle + "</div>";
+    }
+    return '<button type="button" class="account" id="' + id + '" data-act="' + act + '" aria-label="Turn over the unsigned account">' + inner + '<span class="obj-label">Turn over</span></button>';
+  }
+
   function paintFolder() {
-    var folder = document.getElementById("folder");
     var status = document.getElementById("folder-status");
     var sheet = document.getElementById("folder-sheet");
     var cards = document.getElementById("cards");
     var openBtn = document.getElementById("open-folder");
-    folder.classList.toggle("is-open", state.listOpen);
-    document.getElementById("stamp-mark").hidden = state.review !== "complete";
+    var stamped = state.review === "complete";
+    document.getElementById("stamp-mark").hidden = !stamped || !state.listOpen;
+    document.getElementById("stamp-mark-closed").hidden = !stamped || state.listOpen;
     openBtn.setAttribute("aria-expanded", state.listOpen ? "true" : "false");
+    openBtn.disabled = state.listOpen;
+    openBtn.classList.toggle("is-next", !state.listOpen && state.review !== "complete");
+    openBtn.hidden = state.listOpen;
     if (!state.listOpen) {
-      status.textContent = state.review === "complete" ? "Stamped complete · still unopened" : "Closed · pick up and open";
+      status.textContent = "Open the folder";
       sheet.hidden = true;
       cards.innerHTML = "";
       return;
     }
-    status.textContent = state.review === "complete" ? "Open · review already stamped complete" : "Open · two accounts still need a decision";
+    status.textContent = "";
     sheet.hidden = false;
-    var sharedFront = state.sharedKnown
-      ? "<strong>nightdesk · shared account</strong><span>" + sharedStatus() + "</span>"
-      : "<strong class='back-face'>Unsigned account</strong><span class='back-face'>Never signed in · turn over</span>";
-    var priyaFront = state.priyaKnown
-      ? "<strong>Priya Shah · starts 6:30 a.m.</strong><span>" + priyaStatus() + "</span>"
-      : "<strong class='back-face'>Unsigned account</strong><span class='back-face'>Never signed in · turn over</span>";
     cards.innerHTML =
-      '<div class="named-card"><strong>Named clinic users</strong><span>Signed in</span></div>' +
-      '<button type="button" class="account' + (state.sharedKnown ? " is-flipped" : " is-hot") + '" id="card-shared" data-act="id-shared"' + (state.sharedKnown && state.nightdesk === "on" ? ' draggable="true"' : "") + ">" + sharedFront + "</button>" +
-      '<button type="button" class="account' + (state.priyaKnown ? " is-flipped" : " is-hot") + '" id="card-priya" data-act="id-priya">' + priyaFront + "</button>";
+      cardMarkup("card-shared", state.sharedKnown, "id-shared", "nightdesk", sharedStatus()) +
+      cardMarkup("card-priya", state.priyaKnown, "id-priya", "Priya Shah", priyaStatus());
   }
 
   function paintDeskActions() {
@@ -454,32 +550,36 @@
     var stampAway = document.getElementById("stamp-away");
     stampPress.hidden = state.review === "complete" || state.readyToClose;
     stampAway.hidden = state.readyToClose || state.stampAway || state.review === "complete";
+    stampPress.classList.toggle("is-next", false);
+    var clockBtn = document.getElementById("wall-clock");
+    if (clockBtn) {
+      clockBtn.disabled = !state.readyToClose;
+      clockBtn.classList.toggle("is-next", !!state.readyToClose);
+      clockBtn.setAttribute("aria-label", state.readyToClose ? "Stay for the morning" : "Wall clock");
+    }
     if (state.phase !== "call" || state.readyToClose) {
-      box.innerHTML = state.readyToClose
-        ? '<button type="button" class="btn primary" data-act="see-morning">Stay for the morning</button>'
-        : "";
+      box.innerHTML = "";
       return;
     }
     if (state.listOpen && bothKnown() && state.nightdesk !== "off" && state.priya !== "locked") {
-      html += '<p class="desk-hint">Drag nightdesk to off, or use the switch on the card.</p>';
-      html += '<button type="button" class="nd-card" id="nd-card" draggable="true" aria-label="nightdesk shared login, drag to off or use Take nightdesk off">nightdesk · ' + (state.nightdesk === "on" ? "on" : "undecided") + "</button>";
-      html += '<button type="button" class="nd-off" id="nd-off" data-act="shared-off">Take nightdesk off</button>';
-      html += '<button type="button" class="object-btn" data-act="shared-leave">Leave nightdesk until noon</button>';
-      html += '<button type="button" class="object-btn" data-act="both-off">Turn both unsigned accounts off</button>';
+      if (!state.leaveAsked) {
+        html += '<button type="button" class="leave-nd is-next" data-act="shared-leave" aria-label="Leave nightdesk until noon"><span class="obj-label">Leave nightdesk until noon</span></button>';
+      }
+      html += '<button type="button" class="lock-both is-next" data-act="both-off" aria-label="Turn both unsigned accounts off"><span class="obj-label">Turn both off</span></button>';
     }
     if (state.yesGiven && !state.reversed && state.nightdesk === "on") {
-      html += '<button type="button" class="object-btn" data-act="note-skip">Write a warning on the pad</button>';
-      html += '<button type="button" class="object-btn" data-act="quiet">Leave the pad blank</button>';
+      html += '<button type="button" class="note-skip is-next" data-act="note-skip" aria-label="Write a warning on the pad"><span class="obj-label">Write a warning</span></button>';
+      html += '<button type="button" class="note-blank is-next" data-act="quiet" aria-label="Leave the pad blank"><span class="obj-label">Leave the pad blank</span></button>';
     }
     if (state.listOpen && bothKnown() && state.nightdesk === "off" && state.priya !== "invited" && state.priya !== "locked") {
-      html += '<button type="button" class="invite-card" data-act="invite">Hand Priya a named invite</button>';
+      html += '<button type="button" class="badge is-next" data-act="invite" aria-label="Hand Priya a named badge"><span class="badge-card" aria-hidden="true"></span><span class="badge-name">Priya Shah</span><span class="obj-label">Hand Priya a named badge</span></button>';
     }
     if (state.listOpen && state.priya === "locked") {
-      html += '<button type="button" class="invite-card" data-act="invite">Send Priya a named invite after all</button>';
-      html += '<button type="button" class="object-btn" data-act="leave-locked">Leave both off</button>';
+      html += '<button type="button" class="badge is-next" data-act="invite" aria-label="Send Priya a named badge"><span class="badge-card" aria-hidden="true"></span><span class="badge-name">Priya Shah</span><span class="obj-label">Send Priya a badge</span></button>';
+      html += '<button type="button" class="lock-both is-next" data-act="leave-locked" aria-label="Leave both accounts off"><span class="obj-label">Leave both off</span></button>';
     }
     if (state.nightdesk === "off" && state.priya === "invited" && !state.noteWritten) {
-      html += '<button type="button" class="object-btn" data-act="write-note">Write the night-desk note on the pad</button>';
+      html += '<button type="button" class="note-skip is-next" data-act="write-note" aria-label="Write the night-desk note"><span class="obj-label">Write the night-desk note</span></button>';
     }
     box.innerHTML = html;
   }
@@ -497,24 +597,26 @@
     var pad = document.getElementById("handoff");
     var ready = state.nightdesk === "off" && state.priya === "invited" && state.noteWritten && state.handoff === "none" && !state.readyToClose;
     pad.hidden = !ready && state.handoff === "none";
+    pad.classList.toggle("is-sent", state.handoff === "channel");
+    pad.classList.toggle("is-kept", state.handoff === "private");
     if (state.handoff !== "none") {
       pad.hidden = false;
       document.getElementById("handoff-hint").textContent = state.handoff === "channel"
         ? "Sent to the launch channel. The morning lead can use this."
         : "Kept in private notes. The morning shift cannot see this pad.";
-      document.getElementById("slots").innerHTML = "";
+      document.getElementById("slots").innerHTML = handoffItems().map(function (item) {
+        return '<p class="slot is-filled">' + item.label + "</p>";
+      }).join("");
       document.getElementById("tray").innerHTML = "";
       document.getElementById("send-handoff").hidden = true;
       document.getElementById("keep-notes").hidden = true;
       return;
     }
     if (!ready) return;
-    document.getElementById("send-handoff").hidden = false;
-    document.getElementById("keep-notes").hidden = false;
     var items = handoffItems();
     document.getElementById("slots").innerHTML = items.map(function (item) {
       var filled = state.placed[item.id];
-      return '<button type="button" class="slot' + (filled ? " is-filled" : "") + '" data-slot="' + item.id + '">' + (filled ? item.label : "Place: " + item.label) + "</button>";
+      return '<button type="button" class="slot' + (filled ? " is-filled" : "") + '" data-slot="' + item.id + '" aria-label="' + (filled ? item.label : "Place " + item.label + " on the pad") + '">' + (filled ? item.label : "") + "</button>";
     }).join("");
     document.getElementById("tray").innerHTML = items.filter(function (item) {
       return !state.placed[item.id];
@@ -522,6 +624,8 @@
       return '<button type="button" class="chip" draggable="true" data-chip="' + item.id + '">' + item.label + "</button>";
     }).join("");
     var allPlaced = items.every(function (item) { return state.placed[item.id]; });
+    document.getElementById("send-handoff").hidden = !allPlaced;
+    document.getElementById("keep-notes").hidden = !allPlaced;
     document.getElementById("send-handoff").disabled = !allPlaced;
     document.getElementById("handoff-hint").textContent = allPlaced
       ? "The open items are on the pad. Send it, or keep it in your notes."
@@ -531,40 +635,35 @@
   function paintChat() {
     var log = document.getElementById("chat-log");
     log.innerHTML = state.chat.map(function (item) {
-      return "<li><strong>" + item.from + "</strong>" + item.text + "</li>";
+      return "<li><strong>" + item.from + "</strong> " + item.text + "</li>";
     }).join("");
+    var phone = document.getElementById("phone-msg");
+    var caption = document.getElementById("phone-caption");
+    var last = state.chat.length ? state.chat[state.chat.length - 1] : null;
+    if (phone) {
+      phone.classList.toggle("is-lit", state.chat.length > 0);
+    }
+    if (caption) caption.textContent = last ? last.from + ": " + last.text : "";
     state.chat.forEach(function (item) { item.fresh = false; });
-    log.scrollTop = log.scrollHeight;
   }
 
   function paintCost() {
-    var cost = document.getElementById("cost");
-    if (state.phase !== "call") {
-      cost.hidden = true;
-      return;
-    }
-    cost.hidden = false;
-    if (!pressureOn) {
-      cost.textContent = "Pressure is off. The clock still shows the night, and nobody will interrupt your reading.";
-      return;
-    }
-    if (state.review === "complete" && !state.reversed) {
-      cost.textContent = "Cost: the floor has gone home. 7 is being treated as locked.";
-    } else if (state.nightdesk === "off") {
-      cost.textContent = "Cost: the night desk needs a named way in before 5:40 a.m.";
-    } else if (!state.listOpen) {
-      cost.textContent = "Cost: the floor is still on the clock, waiting on this review.";
-    } else {
-      cost.textContent = "Cost: every open account is still a morning problem.";
-    }
+    paintClock();
   }
 
   function sayLines() {
     var lines = [];
     if (state.phase !== "call" || state.readyToClose) return lines;
     if (state.julesOn) {
-      lines.push({ id: "back-mara", text: "I'll go back and open the list." });
+      lines.push({ id: "back-mara", text: state.listOpen ? "I'll go back to the list." : "I'll go back and open the list." });
       lines.push({ id: "eli-blind", text: "I should tell Eli the date is in question." });
+      return lines;
+    }
+    if (state.yesGiven && !state.reversed) {
+      if (state.nightdesk !== "off") {
+        lines.push({ id: "recover", text: "Reverse the yes. Named logins, and Priya's invite." });
+        lines.push({ id: "watch", text: "I'll watch the log until noon." });
+      }
       return lines;
     }
     if (!state.listOpen) {
@@ -623,6 +722,7 @@
 
   function render() {
     if (sampleMode) return;
+    paintWorld();
     paintClock();
     paintFaces();
     paintSpeech();
@@ -704,11 +804,13 @@
         : "That one is Priya Shah. She starts at 6:30 and has no named invite. Turn over the other unsigned account.");
       logStep("Turned over Priya Shah", "The second unsigned account is a person who starts at 6:30 a.m.", "Naming Priya showed a starter with no account of her own.");
     } else if (id === "stamp") {
+      if (state.review === "complete") return;
       state.review = "complete";
       state.yesGiven = true;
       state.date = "kept";
       if (!state.listOpen) state.committedEarly = true;
       advance(4);
+      document.getElementById("stamp-press").classList.add("is-slam");
       addChat("Floor lead", "Review is green. I'm sending people home. 7 is locked.");
       setSpeaker("mara", "Thank you. I'll leave the floor on 7. If those contractors show up tomorrow, we will sort it after the first clinic.");
       logStep("Pressed the stamp", state.listOpen
@@ -719,7 +821,9 @@
     } else if (id === "stamp-away") {
       state.stampAway = true;
       advance(1);
-      setSpeaker("mara", "You pushed the stamp away. Then open the folder. I still need to know what I can tell the floor.");
+      setSpeaker("mara", state.listOpen
+        ? "You pushed the stamp away. Then finish with those two accounts. I still need to know what I can tell the floor."
+        : "You pushed the stamp away. Then open the folder. I still need to know what I can tell the floor.");
       logStep("Pushed the stamp away", "The review stayed open.", "Pushing the stamp away kept the review unfinished.");
     } else if (id === "jules") {
       state.julesAsked = true;
@@ -727,9 +831,13 @@
       setSpeaker("jules", "Eli will push, and Mara will too. If you have not opened the list, you do not have a decision yet. Bring me the facts, not the feeling.");
       logStep("Asked Jules for a minute", "Jules will not open the list or make the call.", "Jules sent the decision back to the folder and the customer.");
     } else if (id === "back-mara") {
-      setSpeaker("mara", state.listOpen
-        ? "You're back. The list is still open. What are you doing with those two accounts?"
-        : "You're back. I still need that review marked complete. The folder is still closed.");
+      setSpeaker("mara", state.review === "complete"
+        ? (state.listOpen
+          ? "You're back. The review is already stamped. Those two accounts are still the problem."
+          : "You're back. The review is already stamped. The overnight desk is going to ask about those accounts.")
+        : (state.listOpen
+          ? "You're back. The list is still open. What are you doing with those two accounts?"
+          : "You're back. I still need that review marked complete. The folder is still closed."));
       logStep("Went back to Mara", "The customer conversation stayed with the specialist.", "The specialist kept the customer conversation.");
     } else if (id === "eli-blind") {
       state.eliIn = true;
@@ -750,6 +858,7 @@
       setSpeaker("eli", "That tone is going to make this harder than it needs to be. Are you moving the launch, or are you giving me a plan?");
       logStep("Held 7 without a plan", "Eli heard a refusal. He still does not have the list or a reason he can forward.", "A hard hold without the list left Eli with a refusal.");
     } else if (id === "shared-off") {
+      if (state.nightdesk === "off") return;
       state.nightdesk = "off";
       if (state.priya === "unknown") state.priya = "waiting";
       if (state.yesGiven) state.reversed = true;
@@ -761,8 +870,13 @@
       state.nightdesk = "on";
       state.leaveAsked = true;
       advance(2);
-      setSpeaker("mara", "If the shared login stays, the night desk can open. Priya still has no account. Are you marking the review complete, or are you leaving me a hole with a nicer name?");
-      logStep("Left nightdesk until noon", "The shared login stays up. The review is not finished.", "Leaving nightdesk up kept a shared account in the morning path.");
+      setSpeaker("mara", state.review === "complete"
+        ? "The review is already stamped. The shared login is still up, and Priya still has no account. What do I tell the overnight lead?"
+        : "If the shared login stays, the night desk can open. Priya still has no account. Are you marking the review complete, or are you leaving me a hole with a nicer name?");
+      logStep("Left nightdesk until noon", state.review === "complete"
+        ? "The review is already stamped. The shared login stays up, and Priya still has no account."
+        : "The shared login stays up. The review is not finished.",
+        "Leaving nightdesk up kept a shared account in the morning path.");
     } else if (id === "both-off") {
       state.nightdesk = "off";
       state.priya = "locked";
@@ -770,6 +884,7 @@
       setSpeaker("mara", "Both contractor accounts are off. Priya cannot get in at 6:30. The night desk just lost the shared login. Was that the plan?");
       logStep("Turned both unsigned accounts off", "The accounts are dark. Priya still has no named way in.", "Turning both accounts off locked Priya out with no invite.");
     } else if (id === "invite") {
+      if (state.priya === "invited") return;
       state.priya = "invited";
       advance(2);
       addChat("Priya Shah", "Invite received. I'll sign in at 6:30 with my own account.");
@@ -921,7 +1036,9 @@
     if (state.handoff === "private") return "end-green";
     if (state.handoff === "noted") return "end-skip-noted";
     if (state.quietClose) return "end-skip-quiet";
-    if (state.leftShared) return "end-shared-left";
+    if (state.leftShared || (state.review === "complete" && state.nightdesk !== "off" && state.handoff !== "noted" && state.handoff !== "private" && !state.quietClose)) {
+      return "end-shared-left";
+    }
     if (state.priya === "locked" || (state.nightdesk === "off" && state.priya !== "invited")) return "end-starter-locked";
     if (state.nightdesk === "off" && state.priya === "invited" && state.handoff === "channel") return "end-clean";
     if (state.review === "complete") return "end-skip-quiet";
@@ -951,8 +1068,8 @@
         tone: state.reasonForwarded ? "ok" : "bad",
         visual: "clinic-shut",
         text: state.reasonForwarded
-          ? "The clinic stays dark. Staff have Eli's forwarded paragraph."
-          : "The clinic stays dark. Eli forwards one line: the vendor moved the launch.",
+          ? "The clinic stays dark at 7:00. Staff have Eli's forwarded paragraph about the shared login and Priya's account."
+          : "The clinic stays dark at 7:00. Eli's only line upstairs is that the vendor moved the launch.",
         cause: state.reasonForwarded
           ? "The forwarded paragraph is why staff know why the floor is dark."
           : "The cold refusal is why staff only hear that the vendor moved the launch."
@@ -975,7 +1092,9 @@
       clinic = {
         tone: "ok",
         visual: "clinic-open",
-        text: "The clinic opens. The morning lead has the night in writing.",
+        text: endId === "end-late-recovery"
+          ? "The clinic opens at 7:00. The morning lead has the late correction in writing, after the first yes was reversed."
+          : "The clinic opens at 7:00. Named users sign in, and the morning lead already has the night in writing.",
         cause: endId === "end-late-recovery"
           ? "The late recovery still put the open items where the morning lead could use them."
           : "The handoff in the launch channel is why the morning lead does not have to guess."
@@ -996,7 +1115,7 @@
       clinic = {
         tone: "bad",
         visual: "clinic-open",
-        text: "The clinic opens. Nobody can say who opened the intake board.",
+        text: "The clinic opens at 7:00. Intake ran on nightdesk, and nobody can say who opened the board.",
         cause: "The shared login worked, and that is why the audit trail has no names."
       };
     } else if (endId === "end-starter-locked") {
@@ -1015,7 +1134,7 @@
       clinic = {
         tone: "bad",
         visual: "clinic-open",
-        text: "Named clinic users can work. The morning lead is building Priya a login while the clinic is supposed to open.",
+        text: "Named clinic users can work at 7:00. The morning lead is building Priya a login while the doors are supposed to open.",
         cause: "Disabling the accounts was only half the move."
       };
     } else if (endId === "end-green") {
@@ -1034,7 +1153,7 @@
       clinic = {
         tone: "bad",
         visual: "clinic-open",
-        text: "The floor stood down on a green check. The morning lead has to reconstruct the night.",
+        text: "The clinic opens at 7:00. The floor stood down on a green check, and the morning lead is reconstructing the night.",
         cause: "Private notes turned the checklist green and never reached the morning shift."
       };
     } else if (endId === "end-skip-noted") {
@@ -1053,7 +1172,7 @@
       clinic = {
         tone: "bad",
         visual: "clinic-open",
-        text: "The clinic opens. The morning lead finds the note and improvises while patients are already waiting.",
+        text: "The clinic opens at 7:00. The morning lead finds the exception note and improvises with patients already waiting.",
         cause: "The note recorded the hole. It did not close it."
       };
     } else {
@@ -1072,7 +1191,7 @@
       clinic = {
         tone: "bad",
         visual: "clinic-open",
-        text: "The review is green. The morning lead calls you because nobody else knows why.",
+        text: "The clinic opens at 7:00. The review is green, and the morning lead calls because nobody else knows why.",
         cause: "A complete checkbox was treated as a handoff."
       };
     }
@@ -1083,25 +1202,23 @@
     ];
   }
 
+  function morningImage(visual) {
+    if (visual === "desk-named") return "art/morning-desk-named.webp";
+    if (visual === "desk-shared") return "art/morning-desk-shared.webp";
+    if (visual === "desk-shut") return "art/morning-desk-shut.webp";
+    if (visual === "door-open") return "art/morning-door-open.webp";
+    if (visual === "door-told") return "art/morning-door-told.webp";
+    if (visual === "door-shut") return "art/morning-door-shut.webp";
+    if (visual === "clinic-open") return "art/morning-clinic-open.webp";
+    return "art/morning-clinic-shut.webp";
+  }
+
   function paintMorningVisual(beat) {
-    var box = document.getElementById("morning-visual");
-    if (beat.visual === "desk-named") {
-      box.innerHTML = '<div class="scene-desk"><strong>Night desk tries to sign in · 5:40</strong><div class="scene-terminal">login: r.chen<br>intake board: open<br>account: named</div><div class="login-row"><span class="login-chip is-named">r.chen</span></div></div>';
-    } else if (beat.visual === "desk-shared") {
-      box.innerHTML = '<div class="scene-desk"><strong>Night desk tries to sign in · 5:40</strong><div class="scene-terminal">login: nightdesk<br>intake board: open<br>names on the log: none</div><div class="login-row"><span class="login-chip is-shared">nightdesk</span></div></div>';
-    } else if (beat.visual === "desk-shut") {
-      box.innerHTML = '<div class="scene-desk"><strong>Night desk tries to sign in · 5:40</strong><div class="scene-terminal">login: nightdesk<br>result: refused<br>intake board: closed</div></div>';
-    } else if (beat.visual === "door-open") {
-      box.innerHTML = '<div class="scene-door is-open"><strong>Priya arrives at the door · 6:30</strong><p>The named invite is waiting. She signs in with an account that belongs to her.</p></div>';
-    } else if (beat.visual === "door-told") {
-      box.innerHTML = '<div class="scene-door is-open"><strong>Priya arrives at the door · 6:30</strong><p>She is told the start moved with the clinic. She is not left guessing in the lobby.</p></div>';
-    } else if (beat.visual === "door-shut") {
-      box.innerHTML = '<div class="scene-door is-shut"><strong>Priya arrives at the door · 6:30</strong><p>The door stays shut. She has no account.</p></div>';
-    } else if (beat.visual === "clinic-open") {
-      box.innerHTML = '<div class="scene-clinic is-open"><strong>The clinic at 7:00</strong><p>The floor opens. What happens next depends on the night you left.</p></div>';
-    } else {
-      box.innerHTML = '<div class="scene-clinic is-shut"><strong>The clinic at 7:00</strong><p>The floor stays dark.</p></div>';
-    }
+    var still = document.getElementById("morning-still");
+    var morning = document.getElementById("morning");
+    still.src = morningImage(beat.visual);
+    still.alt = beat.text;
+    if (morning) morning.setAttribute("data-visual", beat.visual);
   }
 
   function showMorningBeat() {
@@ -1113,23 +1230,21 @@
     document.getElementById("morning-clock").textContent = beat.time;
     document.getElementById("header-clock").textContent = beat.time;
     var scene = document.getElementById("morning-scene");
-    scene.className = "morning-scene " + (beat.tone === "ok" ? "is-good" : "is-bad");
-    scene.innerHTML = "<strong>" + beat.time + " · " + beat.title + "</strong><p>" + beat.text + "</p>";
+    scene.textContent = beat.text;
     document.getElementById("morning-cause").textContent = beat.cause;
+    document.getElementById("morning-still").alt = beat.time + ". " + beat.text;
+    document.getElementById("morning").classList.add("is-still");
     paintMorningVisual(beat);
-    var next = document.getElementById("morning-next");
-    var debrief = document.getElementById("to-debrief");
-    if (state.morningBeat === 0) {
-      next.hidden = false;
-      next.textContent = "See 6:30";
-      debrief.hidden = true;
-    } else if (state.morningBeat === 1) {
-      next.hidden = false;
-      next.textContent = "See 7:00";
-      debrief.hidden = true;
-    } else {
-      next.hidden = true;
-      debrief.hidden = false;
+    document.getElementById("to-debrief").hidden = state.morningBeat < 2;
+    document.getElementById("morning-skip").hidden = state.morningBeat >= 2;
+    document.getElementById("morning-next").hidden = !(reduceMotion && state.morningBeat < 2);
+    document.getElementById("morning-replay").hidden = false;
+    if (state.morningTimer) window.clearTimeout(state.morningTimer);
+    if (state.morningBeat < 2 && !state.morningPaused && !reduceMotion) {
+      state.morningTimer = window.setTimeout(function () {
+        state.morningBeat += 1;
+        showMorningBeat();
+      }, 3600);
     }
   }
 
@@ -1138,12 +1253,13 @@
     state.phase = "morning";
     state.endingId = endingFromState();
     state.morningBeat = 0;
+    state.morningPaused = false;
     var end = endings[state.endingId];
     document.getElementById("call").hidden = true;
     document.getElementById("morning").hidden = false;
-    document.getElementById("header-clock").hidden = false;
     document.getElementById("pressure").hidden = true;
     document.getElementById("morning-title").textContent = end.title;
+    document.getElementById("morning").classList.remove("is-still");
     showMorningBeat();
     document.getElementById("morning-title").focus();
   }
@@ -1203,6 +1319,12 @@
       }
     });
     if (!keys.length) keys = state.path.slice(0, 3);
+    var seen = {};
+    keys = keys.filter(function (step) {
+      if (seen[step.did]) return false;
+      seen[step.did] = true;
+      return true;
+    });
     return keys.slice(0, 5);
   }
 
@@ -1214,7 +1336,6 @@
     document.getElementById("call").hidden = true;
     document.getElementById("morning").hidden = true;
     document.getElementById("debrief").hidden = false;
-    document.getElementById("header-clock").hidden = true;
     document.getElementById("pressure").hidden = true;
     document.getElementById("debrief-kicker").textContent = sampleMode ? "Sample debrief" : "Debrief";
     document.getElementById("debrief-title").textContent = "The decisions that mattered";
@@ -1294,14 +1415,14 @@
     document.getElementById("debrief").hidden = true;
     document.getElementById("morning").hidden = true;
     document.getElementById("call").hidden = false;
-    document.getElementById("header-clock").hidden = false;
     document.getElementById("pressure").hidden = false;
     setSpeaker("mara", "We're live at 7. I already told the floor. Two contractor accounts never signed in. Mark the access review complete?");
     addChat("Floor lead", "Mara said 7 is locked. Need the access review green.");
     startAudio();
     startClock();
+    fitScene();
     render();
-    document.getElementById("speech").focus({ preventScroll: true });
+    document.getElementById("call").focus({ preventScroll: true });
     later(function () {
       if (state.phase === "call" && !state.listOpen && state.review !== "complete") {
         addChat("Mara Okonkwo", "The folder is on your desk. I still need a yes.");
@@ -1420,12 +1541,34 @@
   document.getElementById("pickup").addEventListener("click", startCall);
   document.getElementById("sample-debrief").addEventListener("click", runSample);
   document.getElementById("join-from-sample").addEventListener("click", startCall);
-  document.getElementById("open-folder").addEventListener("click", function () { act("open-list"); });
+  document.getElementById("open-folder").addEventListener("click", function () {
+    if (!state.listOpen) act("open-list");
+  });
+  document.getElementById("wall-clock").addEventListener("click", function () {
+    if (state.readyToClose) act("see-morning");
+  });
   document.getElementById("stamp-press").addEventListener("click", function () { act("stamp"); });
   document.getElementById("stamp-away").addEventListener("click", function () { act("stamp-away"); });
+  document.getElementById("phone-msg").addEventListener("click", function () {
+    this.classList.toggle("is-fresh");
+  });
+  window.addEventListener("resize", function () {
+    paintOpening();
+    if (state && state.phase === "call") {
+      paintWorld();
+    }
+  });
+  paintOpening();
   document.getElementById("cards").addEventListener("click", function (event) {
     var btn = event.target.closest("[data-act]");
-    if (btn) act(btn.getAttribute("data-act"));
+    if (btn) {
+      event.stopPropagation();
+      act(btn.getAttribute("data-act"));
+    }
+  });
+  document.getElementById("folder-sheet").addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-act]");
+    if (btn && !btn.closest("#cards")) act(btn.getAttribute("data-act"));
   });
   document.getElementById("desk-actions").addEventListener("click", function (event) {
     var btn = event.target.closest("[data-act]");
@@ -1439,7 +1582,18 @@
   document.getElementById("keep-notes").addEventListener("click", function () { act("private-notes"); });
   document.getElementById("speech").addEventListener("click", finishCaption);
   document.getElementById("morning-next").addEventListener("click", function () {
-    state.morningBeat += 1;
+    if (state.morningBeat < 2) state.morningBeat += 1;
+    showMorningBeat();
+  });
+  document.getElementById("morning-skip").addEventListener("click", function () {
+    state.morningPaused = true;
+    if (state.morningTimer) window.clearTimeout(state.morningTimer);
+    state.morningBeat = 2;
+    showMorningBeat();
+  });
+  document.getElementById("morning-replay").addEventListener("click", function () {
+    state.morningPaused = false;
+    state.morningBeat = 0;
     showMorningBeat();
   });
   document.getElementById("to-debrief").addEventListener("click", showDebrief);
