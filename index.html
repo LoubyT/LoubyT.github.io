@@ -35,7 +35,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="is-standby" data-station="0">
   <a class="skip" href="#board">Skip to the board</a>
   <a class="skip skip-contact" href="#contact">Skip to contact</a>
 
@@ -47,6 +47,11 @@
       </a>
       <p class="top-meta">Training board</p>
       <div class="top-actions">
+        <div class="power-dock" id="power-dock">
+          <span class="dock-state" id="dock-state"><i class="rail-led" aria-hidden="true"></i><b id="dock-state-label">Standby</b></span>
+          <button type="button" class="btn btn-ghost" id="seat-cable" aria-label="Power the board">Power</button>
+          <button type="button" class="btn btn-ghost" id="unplug-cable" hidden aria-label="Unplug the board">Unplug</button>
+        </div>
         <a class="btn-skip" href="#station-2" id="skip-work"><span class="skip-long">See the work</span><span class="skip-short">Work</span></a>
         <a class="btn-skip" href="#contact" id="skip-contact">Contact</a>
       </div>
@@ -56,19 +61,46 @@
       <nav class="rail-nav" aria-label="Stations">
         <p class="rail-kicker">Stations</p>
         <ol>
-          <li><button type="button" data-go="0"><span>00</span> Welcome</button></li>
-          <li><button type="button" data-go="1"><span>01</span> Experience</button></li>
-          <li><button type="button" data-go="2"><span>02</span> Work</button></li>
-          <li><button type="button" data-go="3"><span>03</span> Approach</button></li>
-          <li><button type="button" data-go="4"><span>04</span> The job</button></li>
-          <li><button type="button" data-go="5"><span>05</span> Contact</button></li>
+          <li><button type="button" data-go="0"><i class="nav-led" aria-hidden="true"></i><span>00</span> Welcome</button></li>
+          <li><button type="button" data-go="1"><i class="nav-led" aria-hidden="true"></i><span>01</span> Experience</button></li>
+          <li><button type="button" data-go="2"><i class="nav-led" aria-hidden="true"></i><span>02</span> Work</button></li>
+          <li><button type="button" data-go="3"><i class="nav-led" aria-hidden="true"></i><span>03</span> Approach</button></li>
+          <li><button type="button" data-go="4"><i class="nav-led" aria-hidden="true"></i><span>04</span> The job</button></li>
+          <li><button type="button" data-go="5"><i class="nav-led" aria-hidden="true"></i><span>05</span> Contact</button></li>
         </ol>
       </nav>
 
       <div class="board" id="board">
         <div class="board-rail">
           <span>Training board · LT</span>
+          <span class="rail-power" id="rail-power"><i class="rail-led" aria-hidden="true"></i><b id="rail-power-label">Standby</b></span>
           <b id="station-label">Station 00</b>
+        </div>
+
+        <svg class="board-traces" id="board-traces" aria-hidden="true"></svg>
+
+        <div class="power-strip" id="power-strip">
+          <div class="power-stage" id="power-stage">
+            <i class="power-anchor" id="power-anchor" aria-hidden="true"></i>
+            <svg class="cable" id="cable" aria-hidden="true"></svg>
+            <button type="button" class="jack" id="jack" aria-label="Jack. Seat the plug here to power the board.">
+              <i class="slot l" aria-hidden="true"></i>
+              <i class="slot r" aria-hidden="true"></i>
+              <i class="jack-led" aria-hidden="true"></i>
+              <span>Jack</span>
+            </button>
+            <button type="button" class="plug" id="plug" aria-label="Power plug. Drag it down into the jack, or press Enter to seat it. Arrow keys move the plug.">
+              <i class="boot" aria-hidden="true"></i>
+              <i class="body" aria-hidden="true"></i>
+              <i class="pin l" aria-hidden="true"></i>
+              <i class="pin r" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="power-copy">
+            <p class="power-kicker">Board power</p>
+            <p class="power-status" id="power-status">Standby. Pull the plug down into the jack.</p>
+          </div>
+          <p class="sr-only" id="power-live" aria-live="polite"></p>
         </div>
 
         <div class="world" id="world">
@@ -76,8 +108,9 @@
           <section class="station" data-s="0" id="station-0" aria-labelledby="t0">
             <div class="station-scroll">
               <div class="welcome-grid">
-                <figure class="tile id-tile">
+                <figure class="tile id-tile" data-wake="1">
                   <i class="magnet" aria-hidden="true"></i>
+                  <i class="photo-scan" aria-hidden="true"></i>
                   <img src="assets/headshot.webp" alt="Louby Trahan" width="751" height="770" fetchpriority="high">
                   <figcaption>
                     <div class="cap">Instructional Designer II</div>
@@ -86,13 +119,13 @@
                   </figcaption>
                 </figure>
 
-                <aside class="tile note-tile welcome-note">
+                <aside class="tile note-tile welcome-note" data-wake="2">
                   <i class="magnet" aria-hidden="true"></i>
                   <p>I led learning and development at EA.</p>
                   <small>Now I design learning at SpaceX.</small>
                 </aside>
 
-                <div class="tile title-tile welcome-title">
+                <div class="tile title-tile welcome-title" data-wake="2">
                   <i class="magnet l" aria-hidden="true"></i>
                   <i class="magnet r" aria-hidden="true"></i>
                   <div class="welcome-copy">
@@ -106,13 +139,15 @@
                     </div>
                   </div>
                   <ul class="proof-row">
-                    <li class="tile proof-tile">
+                    <li class="tile proof-tile" data-wake="3">
+                      <i class="stat-current" aria-hidden="true"></i>
                       <small>Onboarding</small>
                       <strong>3,500+</strong>
                       <span class="proof-full">people onboarded across EA and SpaceX, 2,000+ of them at SpaceX</span><span class="proof-short">people onboarded · 2,000+ at SpaceX</span>
                     </li>
-                    <li class="tile proof-tile lead-tile">
+                    <li class="tile proof-tile lead-tile" data-wake="3">
                       <i class="magnet" aria-hidden="true"></i>
+                      <i class="stat-current" aria-hidden="true"></i>
                       <small>EA · leadership</small>
                       <strong>12 trainers</strong>
                       <span>led across 5 studios worldwide</span>
@@ -120,13 +155,14 @@
                   </ul>
                 </div>
 
-                <div class="work-strip">
+                <div class="work-strip" data-wake="4">
                   <div class="work-strip-head">
                     <b>Sample work you can open</b>
                     <button type="button" class="ghost-link" data-go="2">All three pieces</button>
                   </div>
                   <div class="work-preview">
                     <a class="tile work-chip" href="projects/launch-call/">
+                      <i class="chip-led" aria-hidden="true"></i>
                       <img src="home-assets/launch-call.webp" alt="" width="960" height="540">
                       <span>
                         <small>Scenario</small>
@@ -134,6 +170,7 @@
                       </span>
                     </a>
                     <a class="tile work-chip" href="projects/open-the-bar/">
+                      <i class="chip-led" aria-hidden="true"></i>
                       <img src="home-assets/open-the-bar.webp" alt="" width="960" height="540">
                       <span>
                         <small>Inspection</small>
@@ -141,6 +178,7 @@
                       </span>
                     </a>
                     <a class="tile work-chip desk" href="projects/training-desk/">
+                      <i class="chip-led" aria-hidden="true"></i>
                       <img src="home-assets/training-desk.webp" alt="Training Desk briefing: 35 of 72 can take a full assignment" width="960" height="540">
                       <span>
                         <small>Operations</small>
@@ -176,6 +214,14 @@
                     <small>EA · training leadership</small>
                     <strong>Quality Verification at EA</strong>
                     <p>Before SpaceX I led learning and development operations for Quality Verification at EA, supporting teams across Apex Legends, Battlefield 6, and Star Wars Jedi. I led 12 trainers across 5 studios worldwide. Those games end up in real people's hands, and that mattered to me.</p>
+                    <div class="studio-web" aria-hidden="true">
+                      <div class="trainer-row">
+                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                      </div>
+                      <div class="studio-row">
+                        <b></b><b></b><b></b><b></b><b></b>
+                      </div>
+                    </div>
                   </div>
                   <div class="tile">
                     <i class="magnet" aria-hidden="true"></i>
@@ -188,6 +234,15 @@
                 <article class="tile stat-tile">
                   <small>EA · QA onboarding</small>
                   <strong>10 days down to 4</strong>
+                  <div class="compress" aria-hidden="true">
+                    <div class="compress-labels">
+                      <b class="from">10 days</b>
+                      <b class="to">4 days</b>
+                    </div>
+                    <div class="day-row">
+                      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    </div>
+                  </div>
                   <p>After we rebuilt QA onboarding, new folks stood on their own a lot sooner.</p>
                 </article>
                 <article class="tile stat-tile">
@@ -195,28 +250,6 @@
                   <strong>About 5,000 to 6,000 people</strong>
                   <p>We built a role-based AI hub with leadership, matched to how folks actually work.</p>
                 </article>
-              </div>
-              <div class="tile builds-tile">
-                <i class="magnet" aria-hidden="true"></i>
-                <b>Outside work</b>
-                <p>I also build small apps for my household. They're encrypted and PIN gated, with a demo mode so nothing real walks out.</p>
-                <ul class="build-list">
-                  <li>
-                    <strong>Family budget dashboard</strong>
-                    <span>A live look at the household money picture, without putting private data on blast.</span>
-                    <em>Encrypted · PIN · Demo</em>
-                  </li>
-                  <li>
-                    <strong>Equity vest tracker</strong>
-                    <span>Keeps the grant story honest so I'm not guessing what vests when.</span>
-                    <em>Encrypted · PIN · Demo</em>
-                  </li>
-                  <li>
-                    <strong>Savings and deals desk</strong>
-                    <span>Tracks what actually saves us money, without turning into another noisy app.</span>
-                    <em>Encrypted · PIN · Demo</em>
-                  </li>
-                </ul>
               </div>
               <div class="station-nav">
                 <button type="button" class="ghost-link" data-go="0">Back</button>
@@ -240,6 +273,11 @@
                   <i class="magnet" aria-hidden="true"></i>
                   <span class="thumb">
                     <img src="home-assets/launch-call.webp" alt="" width="960" height="540">
+                    <i class="piece-preview preview-branch" aria-hidden="true">
+                      <b class="fork"></b>
+                      <b class="path a"></b>
+                      <b class="path b"></b>
+                    </i>
                   </span>
                   <small>Branching scenario · concept sample</small>
                   <strong>The Launch Call</strong>
@@ -251,6 +289,9 @@
                   <i class="magnet" aria-hidden="true"></i>
                   <span class="thumb">
                     <img src="home-assets/open-the-bar.webp" alt="" width="960" height="540">
+                    <i class="piece-preview preview-stations" aria-hidden="true">
+                      <b></b><b></b><b></b><b></b><b></b><b></b>
+                    </i>
                   </span>
                   <small>Visual inspection · concept sample</small>
                   <strong>Open the Bar</strong>
@@ -262,6 +303,10 @@
                   <i class="magnet" aria-hidden="true"></i>
                   <span class="thumb thumb-desk">
                     <img src="home-assets/training-desk.webp" alt="Training Desk briefing: 35 of 72 can take a full assignment" width="960" height="540">
+                    <i class="piece-preview preview-ready" aria-hidden="true">
+                      <b class="ready-fill"></b>
+                      <em>35 of 72</em>
+                    </i>
                   </span>
                   <small>Training operations · concept sample</small>
                   <strong>Training Desk</strong>
@@ -303,21 +348,25 @@
               <p class="fb approach-fb" id="fb1" role="status">Pick the move you'd choose. I'll tell you how I'd start.</p>
               <ol class="method-row" aria-label="How I run a training program">
                 <li class="tile">
+                  <i class="step-led" aria-hidden="true"></i>
                   <small>01 · Need</small>
                   <strong>Start with the job</strong>
                   <span>Talk to the people who do the work. Name the hard moment, who gets stuck, and what good looks like.</span>
                 </li>
                 <li class="tile">
+                  <i class="step-led" aria-hidden="true"></i>
                   <small>02 · Practice</small>
                   <strong>Build the practice</strong>
                   <span>Give people a chance to work through the hard part before they're on their own.</span>
                 </li>
                 <li class="tile">
+                  <i class="step-led" aria-hidden="true"></i>
                   <small>03 · Check</small>
                   <strong>Watch the work</strong>
                   <span>Ask whether they can do the hard thing the next day. A completion report is only a start.</span>
                 </li>
                 <li class="tile">
+                  <i class="step-led" aria-hidden="true"></i>
                   <small>04 · Fix</small>
                   <strong>Fix what the check shows</strong>
                   <span>Change the training, the tools, or the handoff after you see the work.</span>
@@ -332,6 +381,11 @@
                 <div class="cut-layout">
                   <div>
                     <div class="wf" id="wf" aria-label="Sample workflow">
+                      <svg class="tangle-wires" viewBox="0 0 320 220" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M18 18 C 90 40, 40 70, 150 78 S 250 40, 300 96"></path>
+                        <path d="M300 28 C 220 60, 280 110, 160 118 S 40 90, 20 150"></path>
+                        <path d="M24 70 C 120 50, 80 140, 200 148 S 270 170, 292 196"></path>
+                      </svg>
                       <div class="row">
                         <span class="n">01</span>
                         <span class="label">Figure out what people actually need</span>
@@ -399,21 +453,25 @@
               </div>
               <div class="cap-grid">
                 <article class="tile">
+                  <i class="job-led" aria-hidden="true"></i>
                   <small>Training leadership</small>
                   <strong>Lead a team that can hold the standard</strong>
                   <p>I've led 12 trainers across 5 studios worldwide, supporting Quality Verification at EA on Apex Legends, Battlefield 6, and Star Wars Jedi.</p>
                 </article>
                 <article class="tile">
+                  <i class="job-led" aria-hidden="true"></i>
                   <small>Course design</small>
                   <strong>Turn a hard procedure into practice</strong>
                   <p>I'm an expert in Articulate Storyline 360. I use it to build practice around the step that usually trips people up.</p>
                 </article>
                 <article class="tile">
+                  <i class="job-led" aria-hidden="true"></i>
                   <small>Training video</small>
                   <strong>Make the hard moment easy to follow</strong>
                   <p>I cut training video in Adobe Premiere Pro, so a learner can watch the hard moment, pause it, and try it.</p>
                 </article>
                 <article class="tile">
+                  <i class="job-led" aria-hidden="true"></i>
                   <small>Training operations</small>
                   <strong>Keep the program visible</strong>
                   <p>We rebuilt QA onboarding and brought it from 10 days down to 4. I also use AI to build the tools and dashboards that keep training operations running clean.</p>
@@ -447,9 +505,10 @@
               <div class="contact-grid">
                 <div class="contact-host">
                   <figure class="tile host-tile">
+                    <i class="host-listen" aria-hidden="true"></i>
                     <img src="assets/headshot.webp" alt="" width="751" height="770">
                   </figure>
-                  <div class="tile bubble" id="speech">Hey. Tell me a little, one thing at a time. No giant form staring you down.</div>
+                  <div class="tile bubble" id="speech">Hey. Tell me a little, one thing at a time. No giant form staring you down.<i class="speech-caret" aria-hidden="true"></i></div>
                 </div>
 
                 <form class="tile noteform" id="contact-form" action="https://formspree.io/f/myyovwbz" method="POST">
@@ -481,6 +540,7 @@
                 <div class="contact-side">
                   <aside class="tile note-preview" id="note-preview" aria-live="polite">
                     <i class="magnet" aria-hidden="true"></i>
+                    <i class="note-wire" aria-hidden="true"><b class="wire-bit"></b><span class="wire-text"></span></i>
                     <b>Your note so far</b>
                     <div class="note-name" id="note-name"><span class="note-empty">Name</span></div>
                     <div class="note-email" id="note-email"><span class="note-empty">Email</span></div>
@@ -529,12 +589,12 @@
     </div>
 
     <nav class="dock-nav" id="stations" aria-label="Stations">
-      <button type="button" data-go="0" class="on" aria-label="Welcome"><span>00</span><small>Welcome</small></button>
-      <button type="button" data-go="1" aria-label="Experience"><span>01</span><small>Exp.</small></button>
-      <button type="button" data-go="2" aria-label="Work"><span>02</span><small>Work</small></button>
-      <button type="button" data-go="3" aria-label="Approach"><span>03</span><small>How</small></button>
-      <button type="button" data-go="4" aria-label="The job"><span>04</span><small>Job</small></button>
-      <button type="button" data-go="5" aria-label="Contact"><span>05</span><small>Contact</small></button>
+      <button type="button" data-go="0" class="on" aria-label="Welcome"><i class="nav-led" aria-hidden="true"></i><span>00</span><small>Welcome</small></button>
+      <button type="button" data-go="1" aria-label="Experience"><i class="nav-led" aria-hidden="true"></i><span>01</span><small>Exp.</small></button>
+      <button type="button" data-go="2" aria-label="Work"><i class="nav-led" aria-hidden="true"></i><span>02</span><small>Work</small></button>
+      <button type="button" data-go="3" aria-label="Approach"><i class="nav-led" aria-hidden="true"></i><span>03</span><small>How</small></button>
+      <button type="button" data-go="4" aria-label="The job"><i class="nav-led" aria-hidden="true"></i><span>04</span><small>Job</small></button>
+      <button type="button" data-go="5" aria-label="Contact"><i class="nav-led" aria-hidden="true"></i><span>05</span><small>Contact</small></button>
     </nav>
 
     <p class="sr-only" id="station-announce" aria-live="polite"></p>
